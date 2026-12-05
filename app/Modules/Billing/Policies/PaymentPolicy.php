@@ -24,6 +24,7 @@ class PaymentPolicy
 
         return $payment->created_by === $user->id
             || $invoice->created_by === $user->id
+            || ($user->customer !== null && (int) $invoice->customer_id === (int) $user->customer->id)
             || $invoice->reservation?->created_by === $user->id;
     }
 }

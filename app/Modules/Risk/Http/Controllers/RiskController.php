@@ -3,6 +3,7 @@
 namespace App\Modules\Risk\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Identity\Models\Customer;
 use App\Modules\Risk\Exceptions\RiskException;
 use App\Modules\Risk\Models\RiskAssessment;
 use App\Modules\Risk\Models\RiskRuleSet;
@@ -62,9 +63,21 @@ class RiskController extends Controller
                 'thresholds_json' => $r->thresholds_json,
             ]);
 
+        $customers = Customer::query()
+            ->with('user:id,name,email')
+            ->orderBy('id')
+            ->limit(100)
+            ->get()
+            ->map(fn (Customer $c) => [
+                'id' => $c->id,
+                'label' => $c->user ? "#{$c->id} — {$c->user->name} ({$c->user->email})" : "Customer #{$c->id}",
+            ])
+            ->all();
+
         return Inertia::render('risk/index', [
             'assessments' => $assessments,
             'ruleSets' => $ruleSets,
+            'customers' => $customers,
             'canReview' => $user->can('risk.review'),
             'canManageRules' => $user->can('risk.manage-rules'),
         ]);
@@ -89,7 +102,7 @@ class RiskController extends Controller
         abort_unless($user->can('risk.view') || $user->can('risk.review'), 403);
 
         $data = $request->validate([
-            'customer_id' => ['required', 'integer', 'min:1'],
+            'customer_id' => ['required', 'integer', 'exists:customers,id'],
             'multiple_rental_pattern' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'identity_inconsistency' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'late_return_history' => ['nullable', 'numeric', 'min:0', 'max:100'],

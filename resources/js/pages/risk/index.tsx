@@ -56,11 +56,13 @@ function levelVariant(level: string): 'default' | 'secondary' | 'destructive' | 
 export default function RiskIndex({
     assessments,
     ruleSets,
+    customers = [],
     canReview,
     canManageRules,
 }: {
     assessments: RiskAssessmentItem[];
     ruleSets: RiskRuleSetItem[];
+    customers?: { id: number; label: string }[];
     canReview: boolean;
     canManageRules: boolean;
 }) {
@@ -70,7 +72,7 @@ export default function RiskIndex({
         reason: '',
     });
     const simForm = useForm({
-        customer_id: '1',
+        customer_id: customers[0] ? String(customers[0].id) : '',
         multiple_rental_pattern: '80',
         identity_inconsistency: '90',
         late_return_history: '50',
@@ -126,14 +128,29 @@ export default function RiskIndex({
                     <CardContent>
                         <form onSubmit={submitSimulate} className="grid gap-3 sm:grid-cols-3 lg:grid-cols-7 lg:items-end">
                             <div>
-                                <Label htmlFor="sim_customer">Customer ID</Label>
-                                <Input
-                                    id="sim_customer"
-                                    type="number"
-                                    min={1}
-                                    value={simForm.data.customer_id}
-                                    onChange={(e) => simForm.setData('customer_id', e.target.value)}
-                                />
+                                <Label htmlFor="sim_customer">Customer</Label>
+                                {customers.length > 0 ? (
+                                    <Select value={simForm.data.customer_id} onValueChange={(v) => simForm.setData('customer_id', v)}>
+                                        <SelectTrigger id="sim_customer">
+                                            <SelectValue placeholder="Pilih customer" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {customers.map((c) => (
+                                                <SelectItem key={c.id} value={String(c.id)}>
+                                                    {c.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                ) : (
+                                    <Input
+                                        id="sim_customer"
+                                        type="number"
+                                        min={1}
+                                        value={simForm.data.customer_id}
+                                        onChange={(e) => simForm.setData('customer_id', e.target.value)}
+                                    />
+                                )}
                             </div>
                             <div>
                                 <Label htmlFor="f_multi">Multi Rental (25%)</Label>

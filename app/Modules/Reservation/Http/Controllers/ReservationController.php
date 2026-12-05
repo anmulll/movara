@@ -40,7 +40,13 @@ class ReservationController extends Controller
         if ($user->can('reservation.view')) {
             $query->visibleTo($user);
         } else {
-            $query->where('created_by', $user->id);
+            $customerId = $user->customer?->id;
+            $query->where(function ($q) use ($user, $customerId) {
+                $q->where('created_by', $user->id);
+                if ($customerId !== null) {
+                    $q->orWhere('customer_id', $customerId);
+                }
+            });
         }
 
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'code', 'name'])
