@@ -36,6 +36,8 @@ final class PermissionMatrix
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
                 'billing.invoice.view', 'billing.payment.view',
+                'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
+                'maintenance.verify', 'maintenance.manage-spare-parts',
             ],
             RoleName::ManagerCabang->value => [
                 'reservation.view', 'reservation.approve',
@@ -44,6 +46,8 @@ final class PermissionMatrix
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
                 'billing.invoice.view', 'billing.payment.view', 'billing.refund.approve',
+                'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
+                'maintenance.verify', 'maintenance.manage-spare-parts',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
@@ -52,7 +56,9 @@ final class PermissionMatrix
                 'billing.payment.view', 'billing.payment.reconcile',
                 'billing.refund.request', 'billing.refund.approve',
             ],
-            RoleName::Teknisi->value => [],
+            RoleName::Teknisi->value => [
+                'maintenance.view', 'maintenance.execute', 'maintenance.manage-spare-parts',
+            ],
             RoleName::Owner->value => [
                 'reservation.view',
                 'pricing.view', 'pricing.manage-rules',
@@ -60,6 +66,7 @@ final class PermissionMatrix
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view',
                 'billing.invoice.view', 'billing.payment.view',
+                'maintenance.view',
             ],
             RoleName::SystemAdministrator->value => [
                 'rbac.manage',

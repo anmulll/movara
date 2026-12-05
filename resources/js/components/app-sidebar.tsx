@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, Bell, Calculator, CalendarRange, ClipboardList, Compass, CreditCard, Folder, LayoutGrid, ShieldAlert, ShieldCheck, UserCheck, Users } from 'lucide-react';
+import { BarChart3, Bell, Calculator, CalendarRange, ClipboardList, Compass, CreditCard, Folder, LayoutGrid, ShieldAlert, ShieldCheck, UserCheck, Users, Wrench } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [
@@ -49,6 +49,9 @@ export function AppSidebar() {
             : []),
         ...(canAny('risk.view', 'risk.review', 'risk.manage-rules')
             ? [{ title: 'Risk & Fraud', url: '/risk', icon: ShieldAlert }]
+            : []),
+        ...(canAny('maintenance.view', 'maintenance.execute', 'maintenance.manage-work-orders', 'maintenance.manage-schedules')
+            ? [{ title: 'Maintenance', url: '/maintenance', icon: Wrench }]
             : []),
         ...(canAny('bi.view-full', 'bi.view-financial', 'bi.view-limited')
             ? [{ title: 'BI Dashboard', url: '/bi', icon: BarChart3 }]
