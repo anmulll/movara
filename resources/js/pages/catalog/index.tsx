@@ -1,3 +1,4 @@
+import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { EmptyState, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -72,13 +73,14 @@ export default function CatalogIndex({
         membership_discount: number;
     };
 }) {
-    const [search, setSearch] = useState('');
-    const [branchFilter, setBranchFilter] = useState<string>('all');
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const [search, setSearch] = useState(urlParams?.get('search') ?? '');
+    const [branchFilter, setBranchFilter] = useState<string>(urlParams?.get('branch_id') ?? 'all');
     const [categoryFilter, setCategoryFilter] = useState<string>('all');
     const [transmissionFilter, setTransmissionFilter] = useState<string>('all');
     const [onlyAvailable, setOnlyAvailable] = useState(false);
     const [sortBy, setSortBy] = useState<'cheapest' | 'expensive' | 'newest'>('cheapest');
-    const [days, setDays] = useState(3);
+    const [days, setDays] = useState(Math.min(14, Math.max(1, Number(urlParams?.get('days') ?? 3) || 3)));
     const [detailVehicle, setDetailVehicle] = useState<CatalogVehicle | null>(null);
 
     const discountPct = customerContext.membership_discount || 0;
@@ -331,30 +333,26 @@ export default function CatalogIndex({
                             const est = calcEstimate(v.daily_rate);
                             const isAvailable = v.status === 'available';
                             return (
-                                <Card key={v.id} className="interactive-card flex flex-col justify-between overflow-hidden">
+                                <Card key={v.id} className="interactive-card flex flex-col justify-between overflow-hidden rounded-2xl">
                                     <div>
-                                        <div className={`bg-gradient-to-br ${categoryGradient(v.category_code)} border-b p-5`}>
-                                            <div className="flex items-center justify-between gap-2">
-                                                <span className="bg-background/85 border-border rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm">
-                                                    {v.category_name}
-                                                </span>
+                                        <div className="relative">
+                                            <VehicleVisual categoryCode={v.category_code} className="h-44 border-b px-4" />
+                                            <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm">
+                                                {v.category_name}
+                                            </span>
+                                            <div className="absolute top-3 right-3">
                                                 <StatusBadge
                                                     status={v.status}
                                                     label={isAvailable ? 'Tersedia' : 'Sedang Disewa'}
                                                 />
                                             </div>
-                                            <div className="mt-5 flex items-center justify-between">
-                                                <div>
-                                                    <div className="text-muted-foreground text-xs">{v.brand} • {v.year}</div>
-                                                    <h3 className="text-xl font-semibold tracking-tight">{v.model}</h3>
-                                                </div>
-                                                <div className="bg-background/80 border-border flex size-12 items-center justify-center rounded-2xl border shadow-xs">
-                                                    <Car className="size-6" />
-                                                </div>
-                                            </div>
                                         </div>
 
                                         <CardHeader className="pb-3">
+                                            <div className="mb-2">
+                                                <div className="text-muted-foreground text-xs">{v.brand} • Tahun {v.year}</div>
+                                                <CardTitle className="text-lg font-semibold tracking-tight">{v.model}</CardTitle>
+                                            </div>
                                             <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
                                                 <span className="inline-flex items-center gap-1.5">
                                                     <MapPin className="size-3.5" /> {v.branch_name}

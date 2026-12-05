@@ -6,10 +6,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
-import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router, useForm } from '@inertiajs/react';
-import { CalendarCheck, CalendarClock, CalendarPlus, CalendarRange, CreditCard, KeyRound } from 'lucide-react';
-import { useState } from 'react';
+import { type BreadcrumbItem, type SharedData } from '@/types';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
+import { CalendarCheck, CalendarClock, CalendarPlus, CalendarRange, Car, CreditCard, KeyRound } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 interface ReservationChangeItem {
     id: number;
@@ -55,6 +55,16 @@ function statusVariant(status: string): 'default' | 'secondary' | 'destructive' 
     return 'secondary';
 }
 
+const STAFF_ROLES = new Set(['Admin Rental', 'Manager Cabang', 'Finance Staff', 'Teknisi', 'Owner', 'System Administrator']);
+
+function tripStepIndex(status: string, invoiceStatus: string | null): number {
+    if (status === 'cancelled' || status === 'expired') return 0;
+    if (status === 'confirmed') return 3;
+    if (invoiceStatus === 'PAID') return 3;
+    if (status === 'pending_payment' || status === 'on_hold' || status === 'booked') return 2;
+    return 1;
+}
+
 export default function ReservationsIndex({
     reservations,
     canCreate,
@@ -62,12 +72,24 @@ export default function ReservationsIndex({
     reservations: ReservationItem[];
     canCreate: boolean;
 }) {
+    const { auth } = usePage<SharedData>().props;
+    const roles = auth?.roles ?? [];
+    const isCustomerOnly = roles.includes('Customer') && !roles.some((r) => STAFF_ROLES.has(r));
+    const [tripTab, setTripTab] = useState<'all' | 'active' | 'closed'>('all');
     const [rescheduleTarget, setRescheduleTarget] = useState<ReservationItem | null>(null);
     const rescheduleForm = useForm({
         new_start_at: '',
         new_end_at: '',
         reason: '',
     });
+
+    const visibleReservations = useMemo(() => {
+        if (!isCustomerOnly || tripTab === 'all') return reservations;
+        if (tripTab === 'active') {
+            return reservations.filter((r) => !['cancelled', 'expired'].includes(r.status));
+        }
+        return reservations.filter((r) => ['cancelled', 'expired'].includes(r.status));
+    }, [reservations, isCustomerOnly, tripTab]);
 
     const handleCancel = (r: ReservationItem) => {
         router.post(`/reservations/${r.id}/cancel`, { reason: 'Dibatalkan pengguna' });
@@ -98,49 +120,94 @@ export default function ReservationsIndex({
                 <FlashBanner />
 
                 <PageHeader
-                    title="Daftar Reservasi"
-                    description="Menampilkan reservasi sesuai hak akses role dan cakupan cabang Anda."
+                    title={isCustomerOnly ? 'Perjalanan Saya' : 'Daftar Reservasi'}
+                    description={
+                        isCustomerOnly
+                            ? 'Pantau status booking, selesaikan pembayaran DOKU, atau ajukan perubahan jadwal perjalanan Anda.'
+                            : 'Menampilkan reservasi sesuai hak akses role dan cakupan cabang Anda.'
+                    }
                     actions={
-                        canCreate ? (
-                            <Button asChild size="sm">
-                                <Link href="/reservations/create">
-                                    <CalendarPlus className="size-4" />
-                                    Buat Booking
-                                </Link>
-                            </Button>
-                        ) : undefined
+                        <>
+                            {isCustomerOnly && (
+                                <Button asChild size="sm" variant="outline">
+                                    <Link href="/billing/invoices">
+                                        <CreditCard className="size-4" />
+                                        Semua Tagihan
+                                    </Link>
+                                </Button>
+                            )}
+                            {canCreate && (
+                                <Button asChild size="sm">
+                                    <Link href={isCustomerOnly ? '/catalog' : '/reservations/create'}>
+                                        {isCustomerOnly ? <Car className="size-4" /> : <CalendarPlus className="size-4" />}
+                                        {isCustomerOnly ? 'Cari Armada' : 'Buat Booking'}
+                                    </Link>
+                                </Button>
+                            )}
+                        </>
                     }
                 />
 
-                <div className="grid gap-4 sm:grid-cols-3">
-                    <StatCard label="Total Reservasi" value={reservations.length} icon={CalendarRange} />
-                    <StatCard label="Terkonfirmasi" value={confirmedCount} icon={CalendarCheck} />
-                    <StatCard label="Menunggu Pembayaran / Hold" value={pendingCount} icon={CalendarClock} />
-                </div>
+                {!isCustomerOnly ? (
+                    <div className="grid gap-4 sm:grid-cols-3">
+                        <StatCard label="Total Reservasi" value={reservations.length} icon={CalendarRange} />
+                        <StatCard label="Terkonfirmasi" value={confirmedCount} icon={CalendarCheck} />
+                        <StatCard label="Menunggu Pembayaran / Hold" value={pendingCount} icon={CalendarClock} />
+                    </div>
+                ) : (
+                    <div className="border-border inline-flex w-fit rounded-full border p-1 text-xs">
+                        {[
+                            { id: 'all', label: `Semua (${reservations.length})` },
+                            {
+                                id: 'active',
+                                label: `Aktif & Mendatang (${reservations.filter((r) => !['cancelled', 'expired'].includes(r.status)).length})`,
+                            },
+                            {
+                                id: 'closed',
+                                label: `Dibatalkan / Kedaluwarsa (${reservations.filter((r) => ['cancelled', 'expired'].includes(r.status)).length})`,
+                            },
+                        ].map((opt) => (
+                            <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setTripTab(opt.id as 'all' | 'active' | 'closed')}
+                                className={`rounded-full px-3.5 py-1 transition-colors ${
+                                    tripTab === opt.id ? 'bg-primary text-primary-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
+                )}
 
-                {reservations.length === 0 ? (
+                {visibleReservations.length === 0 ? (
                     <Card>
                         <EmptyState
                             icon={CalendarRange}
-                            title="Belum ada data reservasi"
+                            title="Belum ada data perjalanan"
                             description={
                                 canCreate
-                                    ? 'Silakan buat booking baru untuk menguji alur reservasi dan pengecekan availability.'
+                                    ? 'Jelajahi katalog armada kami dan mulai perjalanan pertama Anda.'
                                     : 'Belum ada reservasi pada cakupan akses Anda.'
                             }
                             action={
                                 canCreate ? (
                                     <Button asChild size="sm">
-                                        <Link href="/reservations/create">Buat Booking</Link>
+                                        <Link href={isCustomerOnly ? '/catalog' : '/reservations/create'}>
+                                            {isCustomerOnly ? 'Jelajahi Armada' : 'Buat Booking'}
+                                        </Link>
                                     </Button>
                                 ) : undefined
                             }
                         />
                     </Card>
                 ) : (
-                    <div className="grid gap-3">
-                        {reservations.map((r) => (
-                            <Card key={r.id}>
+                    <div className="grid gap-4">
+                        {visibleReservations.map((r) => {
+                            const step = tripStepIndex(r.status, r.invoice_status);
+                            return (
+                            <Card key={r.id} className={isCustomerOnly ? 'interactive-card rounded-2xl' : undefined}>
                                 <CardHeader className="pb-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
@@ -148,7 +215,7 @@ export default function ReservationsIndex({
                                             <StatusBadge status={r.status} />
                                         </div>
                                         <div className="text-muted-foreground text-xs">
-                                            Customer #{r.customer_id} • Kendaraan #{r.vehicle_id}
+                                            {isCustomerOnly ? `Unit #${r.vehicle_id}` : `Customer #${r.customer_id} • Kendaraan #${r.vehicle_id}`}
                                         </div>
                                     </div>
                                     <CardDescription>
@@ -157,6 +224,26 @@ export default function ReservationsIndex({
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3 text-sm">
+                                    {isCustomerOnly && step > 0 && (
+                                        <div className="grid grid-cols-3 gap-2 pb-1 text-[11px]">
+                                            {[
+                                                { n: 1, label: '1. Dipesan' },
+                                                { n: 2, label: '2. Pembayaran' },
+                                                { n: 3, label: '3. Siap Diambil' },
+                                            ].map((st) => (
+                                                <div key={st.n} className="space-y-1">
+                                                    <div
+                                                        className={`h-1.5 w-full rounded-full ${
+                                                            step >= st.n ? 'bg-primary' : 'bg-muted'
+                                                        }`}
+                                                    />
+                                                    <span className={step >= st.n ? 'font-medium text-foreground' : 'text-muted-foreground'}>
+                                                        {st.label}
+                                                    </span>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    )}
                                     <div className="flex flex-wrap gap-x-6 gap-y-1">
                                         <span>
                                             <strong>Mulai:</strong> {r.start_at}
@@ -269,7 +356,8 @@ export default function ReservationsIndex({
                                     </div>
                                 </CardContent>
                             </Card>
-                        ))}
+                            );
+                        })}
                     </div>
                 )}
 
