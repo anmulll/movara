@@ -1,10 +1,14 @@
 import { FlashBanner } from '@/components/flash-banner';
+import InputError from '@/components/input-error';
 import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, router, useForm } from '@inertiajs/react';
 import { ArrowLeft, Building2, Car, Gauge, History, Pencil, Trash2 } from 'lucide-react';
 
 interface StatusHistoryItem {
@@ -39,11 +43,13 @@ interface VehicleDetail {
 export default function FleetVehiclesShow({
     vehicle,
     effectiveDailyRate,
+    statuses = [],
     can,
 }: {
     vehicle: VehicleDetail;
     effectiveDailyRate: number | string;
-    can: { update: boolean; delete: boolean };
+    statuses?: { value: string; label: string }[];
+    can: { update: boolean; delete: boolean; change_status?: boolean };
 }) {
     const breadcrumbs: BreadcrumbItem[] = [
         { title: 'Dashboard', href: '/dashboard' },
@@ -51,8 +57,21 @@ export default function FleetVehiclesShow({
         { title: vehicle.vehicle_code, href: `/fleet/vehicles/${vehicle.id}` },
     ];
 
+    const statusForm = useForm({
+        status: statuses[0]?.value ?? vehicle.status,
+        reason: '',
+    });
+
     const handleDelete = () => {
         router.delete(`/fleet/vehicles/${vehicle.id}`);
+    };
+
+    const submitStatus = (e: React.FormEvent) => {
+        e.preventDefault();
+        statusForm.patch(`/fleet/vehicles/${vehicle.id}/status`, {
+            preserveScroll: true,
+            onSuccess: () => statusForm.reset('reason'),
+        });
     };
 
     return (
@@ -161,6 +180,50 @@ export default function FleetVehiclesShow({
                         </CardContent>
                     </Card>
                 </div>
+
+                {can.change_status && statuses.length > 0 && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-base">Ubah Status Kendaraan</CardTitle>
+                            <CardDescription>
+                                Status Booked dan Rented dikelola otomatis oleh proses reservasi &amp; rental.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={submitStatus} className="grid gap-3 sm:grid-cols-4 sm:items-end">
+                                <div>
+                                    <Label>Status Tujuan</Label>
+                                    <Select value={statusForm.data.status} onValueChange={(v) => statusForm.setData('status', v)}>
+                                        <SelectTrigger>
+                                            <SelectValue />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {statuses.map((s) => (
+                                                <SelectItem key={s.value} value={s.value}>
+                                                    {s.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                    <InputError message={statusForm.errors.status} />
+                                </div>
+                                <div className="sm:col-span-2">
+                                    <Label htmlFor="status_reason">Alasan</Label>
+                                    <Input
+                                        id="status_reason"
+                                        value={statusForm.data.reason}
+                                        onChange={(e) => statusForm.setData('reason', e.target.value)}
+                                        placeholder="Wajib untuk Maintenance atau Hilang"
+                                    />
+                                    <InputError message={statusForm.errors.reason} />
+                                </div>
+                                <Button type="submit" disabled={statusForm.processing}>
+                                    {statusForm.processing ? 'Memproses...' : 'Perbarui Status'}
+                                </Button>
+                            </form>
+                        </CardContent>
+                    </Card>
+                )}
             </PageShell>
         </AppLayout>
     );

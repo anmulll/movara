@@ -3,11 +3,13 @@
 namespace App\Modules\Identity\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Models\Invoice;
 use App\Modules\Identity\Enums\DocumentType;
 use App\Modules\Identity\Models\CustomerDocument;
 use App\Modules\Identity\Services\CustomerDocumentService;
 use App\Modules\Identity\Services\CustomerProfileService;
 use App\Modules\Identity\Services\CustomerReviewService;
+use App\Modules\Rental\Models\RentalTransaction;
 use App\Modules\Reservation\Models\Reservation;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -55,6 +57,38 @@ class CustomerPortalController extends Controller
                 'currency' => $r->currency,
             ]);
 
+        $rentals = RentalTransaction::query()
+            ->with(['vehicle:id,vehicle_code,plate_number,brand,model', 'branch:id,name'])
+            ->where('customer_id', $customer->id)
+            ->latest('id')
+            ->limit(25)
+            ->get()
+            ->map(fn (RentalTransaction $rt) => [
+                'id' => $rt->id,
+                'rental_code' => $rt->rental_code,
+                'vehicle_label' => $rt->vehicle
+                    ? "{$rt->vehicle->brand} {$rt->vehicle->model} ({$rt->vehicle->plate_number})"
+                    : '-',
+                'branch_name' => $rt->branch?->name ?? '-',
+                'status' => is_object($rt->status) ? $rt->status->value : (string) $rt->status,
+                'picked_up_at' => $rt->picked_up_at?->toDateTimeString(),
+                'returned_at' => $rt->returned_at?->toDateTimeString(),
+            ]);
+
+        $invoices = Invoice::query()
+            ->where('customer_id', $customer->id)
+            ->latest('id')
+            ->limit(25)
+            ->get()
+            ->map(fn (Invoice $inv) => [
+                'id' => $inv->id,
+                'invoice_number' => $inv->invoice_number,
+                'total_amount' => $inv->total_amount,
+                'currency' => $inv->currency,
+                'status' => is_object($inv->status) ? $inv->status->value : (string) $inv->status,
+                'issued_at' => $inv->issued_at?->toDateTimeString(),
+            ]);
+
         return Inertia::render('customer/profile', [
             'customer' => [
                 'id' => $customer->id,
@@ -96,6 +130,8 @@ class CustomerPortalController extends Controller
                 'notes' => $m->notes,
             ]),
             'reservations' => $reservations,
+            'rentals' => $rentals,
+            'invoices' => $invoices,
             'rentalModuleReady' => Schema::hasTable('rental_transactions'),
             'paymentModuleReady' => Schema::hasTable('payments'),
             'reviews' => $customer->reviews->sortByDesc('id')->values()->map(fn ($rv) => [

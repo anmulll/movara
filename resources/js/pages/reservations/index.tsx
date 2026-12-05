@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { CalendarCheck, CalendarClock, CalendarPlus, CalendarRange, CreditCard } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CalendarPlus, CalendarRange, CreditCard, KeyRound } from 'lucide-react';
 import { useState } from 'react';
 
 interface ReservationChangeItem {
@@ -38,6 +38,9 @@ interface ReservationItem {
     invoice_status: string | null;
     can_view_invoice: boolean;
     can_create_invoice: boolean;
+    rental_id?: number | null;
+    rental_code?: string | null;
+    can_pickup?: boolean;
     changes: ReservationChangeItem[];
 }
 
@@ -224,6 +227,22 @@ export default function ReservationsIndex({
                                             >
                                                 <CreditCard className="mr-2 h-4 w-4" />
                                                 Buat Invoice & Bayar
+                                            </Button>
+                                        )}
+                                        {r.can_pickup && (
+                                            <Button size="sm" asChild>
+                                                <Link href={`/reservations/${r.id}/pickup`}>
+                                                    <KeyRound className="mr-2 h-4 w-4" />
+                                                    Mulai Pickup
+                                                </Link>
+                                            </Button>
+                                        )}
+                                        {r.rental_id && (
+                                            <Button size="sm" variant="outline" asChild>
+                                                <Link href={`/rentals/${r.rental_id}`}>
+                                                    <KeyRound className="mr-2 h-4 w-4" />
+                                                    Rental ({r.rental_code ?? `#${r.rental_id}`})
+                                                </Link>
                                             </Button>
                                         )}
                                         {r.status !== 'cancelled' && r.status !== 'expired' && (

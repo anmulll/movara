@@ -4,17 +4,36 @@ import { PageHeader, PageShell } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, useForm } from '@inertiajs/react';
+import { Head, Link, router, usePage } from '@inertiajs/react';
+import { Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+
+interface DamageDraft {
+    severity: string;
+    part: string;
+    description: string;
+    estimated_cost: string;
+    charge: boolean;
+}
+
+interface ChargeDraft {
+    type: string;
+    description: string;
+    amount: string;
+}
 
 export default function RentalsReturn({
     rental,
     isLate,
     conditions,
+    severities = [],
+    chargeTypes = [],
     branches,
 }: {
     rental: {
@@ -26,6 +45,8 @@ export default function RentalsReturn({
     };
     isLate: boolean;
     conditions: { value: string; label: string }[];
+    severities?: { value: string; label: string }[];
+    chargeTypes?: { value: string; label: string }[];
     branches: { id: number; name: string }[];
 }) {
     const breadcrumbs: BreadcrumbItem[] = [
@@ -35,27 +56,92 @@ export default function RentalsReturn({
         { title: 'Pengembalian', href: `/rentals/${rental.id}/return` },
     ];
 
-    const { data, setData, post, processing, errors } = useForm<{
-        odometer_km: string;
-        condition: string;
-        fuel_level_percent: string;
-        return_branch_id: string;
-        notes: string;
-        photos: File[];
-    }>({
-        odometer_km: String(rental.start_odometer_km),
-        condition: conditions[0]?.value ?? 'good',
-        fuel_level_percent: '100',
-        return_branch_id: String(rental.branch_id),
-        notes: '',
-        photos: [],
-    });
+    const pageErrors = (usePage().props.errors ?? {}) as Record<string, string | undefined>;
+    const [odometerKm, setOdometerKm] = useState(String(rental.start_odometer_km));
+    const [condition, setCondition] = useState(conditions[0]?.value ?? 'good');
+    const [fuelLevel, setFuelLevel] = useState('100');
+    const [returnBranchId, setReturnBranchId] = useState(String(rental.branch_id));
+    const [notes, setNotes] = useState('');
+    const [photos, setPhotos] = useState<File[]>([]);
+    const [damages, setDamages] = useState<DamageDraft[]>([]);
+    const [charges, setCharges] = useState<ChargeDraft[]>([]);
+    const [processing, setProcessing] = useState(false);
 
-    const formErrors = errors as Record<string, string | undefined>;
+    const addDamage = () => {
+        setDamages((prev) => [
+            ...prev,
+            {
+                severity: severities[0]?.value ?? 'minor',
+                part: '',
+                description: '',
+                estimated_cost: '',
+                charge: true,
+            },
+        ]);
+    };
+
+    const updateDamage = (index: number, patch: Partial<DamageDraft>) => {
+        setDamages((prev) => prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row)));
+    };
+
+    const removeDamage = (index: number) => {
+        setDamages((prev) => prev.filter((_, idx) => idx !== index));
+    };
+
+    const addCharge = () => {
+        setCharges((prev) => [
+            ...prev,
+            {
+                type: chargeTypes[0]?.value ?? 'late_fee',
+                description: '',
+                amount: '',
+            },
+        ]);
+    };
+
+    const updateCharge = (index: number, patch: Partial<ChargeDraft>) => {
+        setCharges((prev) => prev.map((row, idx) => (idx === index ? { ...row, ...patch } : row)));
+    };
+
+    const removeCharge = (index: number) => {
+        setCharges((prev) => prev.filter((_, idx) => idx !== index));
+    };
 
     const submit = (e: React.FormEvent) => {
         e.preventDefault();
-        post(`/rentals/${rental.id}/return`, { forceFormData: true });
+        setProcessing(true);
+
+        const payload: Record<string, unknown> = {
+            odometer_km: odometerKm,
+            condition,
+            fuel_level_percent: fuelLevel,
+            return_branch_id: returnBranchId,
+            notes,
+            photos,
+        };
+
+        if (damages.length > 0) {
+            payload.damages = damages.map((d) => ({
+                severity: d.severity,
+                part: d.part || null,
+                description: d.description,
+                estimated_cost: d.estimated_cost !== '' ? d.estimated_cost : null,
+                charge: d.charge ? 1 : 0,
+            }));
+        }
+
+        if (charges.length > 0) {
+            payload.charges = charges.map((c) => ({
+                type: c.type,
+                description: c.description,
+                amount: c.amount,
+            }));
+        }
+
+        router.post(`/rentals/${rental.id}/return`, payload as never, {
+            forceFormData: true,
+            onFinish: () => setProcessing(false),
+        });
     };
 
     return (
@@ -75,7 +161,7 @@ export default function RentalsReturn({
                     </Alert>
                 )}
 
-                <Card className="max-w-2xl">
+                <Card className="max-w-3xl">
                     <CardHeader>
                         <CardTitle className="text-base">Inspeksi Pengembalian</CardTitle>
                         <CardDescription>
@@ -83,10 +169,10 @@ export default function RentalsReturn({
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <form onSubmit={submit} className="space-y-4">
-                            {formErrors.rental && (
+                        <form onSubmit={submit} className="space-y-6">
+                            {pageErrors.rental && (
                                 <Alert variant="destructive">
-                                    <AlertDescription>{formErrors.rental}</AlertDescription>
+                                    <AlertDescription>{pageErrors.rental}</AlertDescription>
                                 </Alert>
                             )}
 
@@ -97,15 +183,15 @@ export default function RentalsReturn({
                                         id="odometer_km"
                                         type="number"
                                         min={rental.start_odometer_km}
-                                        value={data.odometer_km}
-                                        onChange={(e) => setData('odometer_km', e.target.value)}
+                                        value={odometerKm}
+                                        onChange={(e) => setOdometerKm(e.target.value)}
                                         required
                                     />
-                                    <InputError message={errors.odometer_km} />
+                                    <InputError message={pageErrors.odometer_km} />
                                 </div>
                                 <div>
                                     <Label>Cabang Pengembalian</Label>
-                                    <Select value={data.return_branch_id} onValueChange={(v) => setData('return_branch_id', v)}>
+                                    <Select value={returnBranchId} onValueChange={setReturnBranchId}>
                                         <SelectTrigger>
                                             <SelectValue />
                                         </SelectTrigger>
@@ -117,13 +203,14 @@ export default function RentalsReturn({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <InputError message={pageErrors.return_branch_id} />
                                 </div>
                             </div>
 
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
                                     <Label>Kondisi Kendaraan</Label>
-                                    <Select value={data.condition} onValueChange={(v) => setData('condition', v)}>
+                                    <Select value={condition} onValueChange={setCondition}>
                                         <SelectTrigger>
                                             <SelectValue />
                                         </SelectTrigger>
@@ -135,6 +222,7 @@ export default function RentalsReturn({
                                             ))}
                                         </SelectContent>
                                     </Select>
+                                    <InputError message={pageErrors.condition} />
                                 </div>
                                 <div>
                                     <Label htmlFor="fuel">BBM (%)</Label>
@@ -143,9 +231,10 @@ export default function RentalsReturn({
                                         type="number"
                                         min={0}
                                         max={100}
-                                        value={data.fuel_level_percent}
-                                        onChange={(e) => setData('fuel_level_percent', e.target.value)}
+                                        value={fuelLevel}
+                                        onChange={(e) => setFuelLevel(e.target.value)}
                                     />
+                                    <InputError message={pageErrors.fuel_level_percent} />
                                 </div>
                             </div>
 
@@ -156,16 +245,144 @@ export default function RentalsReturn({
                                     type="file"
                                     multiple
                                     accept=".jpg,.jpeg,.png,.webp"
-                                    onChange={(e) => setData('photos', Array.from(e.target.files ?? []))}
+                                    onChange={(e) => setPhotos(Array.from(e.target.files ?? []))}
                                     required
                                 />
-                                <InputError message={errors.photos} />
+                                <InputError message={pageErrors.photos} />
                             </div>
 
                             <div>
                                 <Label htmlFor="notes">Catatan Pengembalian</Label>
-                                <Input id="notes" value={data.notes} onChange={(e) => setData('notes', e.target.value)} placeholder="Opsional" />
+                                <Input id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Opsional" />
                             </div>
+
+                            {severities.length > 0 && (
+                                <div className="space-y-3 border-t pt-4">
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <h3 className="text-sm font-medium">Laporan Kerusakan (Opsional)</h3>
+                                            <p className="text-muted-foreground text-xs">Tambahkan jika ditemukan kerusakan baru saat pengembalian.</p>
+                                        </div>
+                                        <Button type="button" size="sm" variant="outline" onClick={addDamage}>
+                                            <Plus className="size-3.5" />
+                                            Tambah Kerusakan
+                                        </Button>
+                                    </div>
+                                    {damages.map((d, idx) => (
+                                        <div key={idx} className="space-y-3 rounded-lg border p-3">
+                                            <div className="grid gap-3 sm:grid-cols-3">
+                                                <div>
+                                                    <Label className="text-xs">Tingkat Kerusakan</Label>
+                                                    <Select value={d.severity} onValueChange={(v) => updateDamage(idx, { severity: v })}>
+                                                        <SelectTrigger>
+                                                            <SelectValue />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {severities.map((s) => (
+                                                                <SelectItem key={s.value} value={s.value}>
+                                                                    {s.label}
+                                                                </SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                                <div>
+                                                    <Label className="text-xs">Bagian</Label>
+                                                    <Input
+                                                        value={d.part}
+                                                        onChange={(e) => updateDamage(idx, { part: e.target.value })}
+                                                        placeholder="Contoh: Bumper depan"
+                                                    />
+                                                </div>
+                                                <div>
+                                                    <Label className="text-xs">Estimasi Biaya (IDR)</Label>
+                                                    <Input
+                                                        type="number"
+                                                        min={0}
+                                                        value={d.estimated_cost}
+                                                        onChange={(e) => updateDamage(idx, { estimated_cost: e.target.value })}
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <Label className="text-xs">Deskripsi Kerusakan</Label>
+                                                <Input
+                                                    value={d.description}
+                                                    onChange={(e) => updateDamage(idx, { description: e.target.value })}
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="flex items-center justify-between">
+                                                <label className="flex items-center gap-2 text-xs">
+                                                    <Checkbox
+                                                        checked={d.charge}
+                                                        onCheckedChange={(checked) => updateDamage(idx, { charge: Boolean(checked) })}
+                                                    />
+                                                    Tagihkan estimasi biaya kerusakan ke pelanggan
+                                                </label>
+                                                <Button type="button" size="sm" variant="ghost" onClick={() => removeDamage(idx)}>
+                                                    <Trash2 className="size-3.5" />
+                                                </Button>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
+
+                            {chargeTypes.length > 0 && (
+                                <div className="space-y-3 border-t pt-4">
+                                    <div className="flex items-center justify-between">
+                                        <div>
+                                            <h3 className="text-sm font-medium">Biaya Tambahan / Denda (Opsional)</h3>
+                                            <p className="text-muted-foreground text-xs">Catat denda keterlambatan, selisih BBM, atau biaya lainnya.</p>
+                                        </div>
+                                        <Button type="button" size="sm" variant="outline" onClick={addCharge}>
+                                            <Plus className="size-3.5" />
+                                            Tambah Biaya
+                                        </Button>
+                                    </div>
+                                    {charges.map((c, idx) => (
+                                        <div key={idx} className="grid gap-3 rounded-lg border p-3 sm:grid-cols-7 sm:items-end">
+                                            <div className="sm:col-span-2">
+                                                <Label className="text-xs">Jenis Biaya</Label>
+                                                <Select value={c.type} onValueChange={(v) => updateCharge(idx, { type: v })}>
+                                                    <SelectTrigger>
+                                                        <SelectValue />
+                                                    </SelectTrigger>
+                                                    <SelectContent>
+                                                        {chargeTypes.map((ct) => (
+                                                            <SelectItem key={ct.value} value={ct.value}>
+                                                                {ct.label}
+                                                            </SelectItem>
+                                                        ))}
+                                                    </SelectContent>
+                                                </Select>
+                                            </div>
+                                            <div className="sm:col-span-2">
+                                                <Label className="text-xs">Keterangan</Label>
+                                                <Input
+                                                    value={c.description}
+                                                    onChange={(e) => updateCharge(idx, { description: e.target.value })}
+                                                    required
+                                                />
+                                            </div>
+                                            <div className="sm:col-span-2">
+                                                <Label className="text-xs">Nominal (IDR)</Label>
+                                                <Input
+                                                    type="number"
+                                                    min={1}
+                                                    value={c.amount}
+                                                    onChange={(e) => updateCharge(idx, { amount: e.target.value })}
+                                                    required
+                                                />
+                                            </div>
+                                            <Button type="button" size="sm" variant="ghost" onClick={() => removeCharge(idx)}>
+                                                <Trash2 className="size-3.5" />
+                                            </Button>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
 
                             <div className="flex gap-2">
                                 <Button type="submit" disabled={processing}>

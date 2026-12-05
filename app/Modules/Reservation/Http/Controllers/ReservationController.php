@@ -8,6 +8,8 @@ use App\Modules\Billing\Models\Invoice;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Fleet\Models\Vehicle;
 use App\Modules\Identity\Models\Customer;
+use App\Modules\Rental\Models\RentalTransaction;
+use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Exceptions\ReservationException;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Models\ReservationChange;
@@ -53,8 +55,14 @@ class ReservationController extends Controller
             ->unique('reservation_id')
             ->keyBy('reservation_id');
 
-        $reservations = $rows->map(function (Reservation $r) use ($user, $branches, $activeInvoices) {
+        $rentalsByReservation = RentalTransaction::query()
+            ->whereIn('reservation_id', $rows->pluck('id'))
+            ->get(['id', 'reservation_id', 'rental_code', 'status'])
+            ->keyBy('reservation_id');
+
+        $reservations = $rows->map(function (Reservation $r) use ($user, $branches, $activeInvoices, $rentalsByReservation) {
             $invoice = $activeInvoices->get($r->id);
+            $rental = $rentalsByReservation->get($r->id);
             $canPayOwn = $user->can('billing.payment.create-own') && $r->created_by === $user->id;
             $canCreateStaff = $user->can('billing.invoice.create') && $user->canAccessBranch($r->branch_id);
 
@@ -81,6 +89,11 @@ class ReservationController extends Controller
                 'can_create_invoice' => $invoice === null
                     && ! in_array($r->status->value, ['cancelled', 'expired'], true)
                     && (($canPayOwn && $r->quoted_total !== null) || $canCreateStaff),
+                'rental_id' => $rental?->id,
+                'rental_code' => $rental?->rental_code,
+                'can_pickup' => $rental === null
+                    && $r->status === ReservationStatus::Confirmed
+                    && $user->can('pickup', [RentalTransaction::class, $r]),
                 'changes' => $r->changes->map(fn (ReservationChange $c) => [
                     'id' => $c->id,
                     'new_start_at' => $c->new_start_at?->format('Y-m-d H:i'),

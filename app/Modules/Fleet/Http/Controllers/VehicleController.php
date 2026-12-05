@@ -83,12 +83,22 @@ class VehicleController extends Controller
 
         $vehicle->load(['category', 'branch', 'statusHistories.changedBy:id,name']);
 
+        $allowedStatuses = array_values(array_map(
+            fn (VehicleStatus $s) => ['value' => $s->value, 'label' => $s->label()],
+            array_filter(
+                [VehicleStatus::Available, VehicleStatus::Maintenance, VehicleStatus::Lost],
+                fn (VehicleStatus $s) => Gate::allows('changeStatus', [$vehicle, $s]),
+            ),
+        ));
+
         return Inertia::render('fleet/vehicles/show', [
             'vehicle' => $vehicle,
             'effectiveDailyRate' => $vehicle->effectiveDailyRate(),
+            'statuses' => $allowedStatuses,
             'can' => [
                 'update' => Gate::allows('update', $vehicle),
                 'delete' => Gate::allows('delete', $vehicle),
+                'change_status' => $allowedStatuses !== [],
             ],
         ]);
     }

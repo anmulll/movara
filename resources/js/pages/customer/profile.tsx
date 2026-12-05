@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { Award, CalendarRange, FileCheck2, ShieldCheck, Star, Upload, UserCheck } from 'lucide-react';
 
 interface ActiveMembership {
@@ -66,6 +66,25 @@ interface ReservationHistoryItem {
     currency: string;
 }
 
+interface RentalHistoryItem {
+    id: number;
+    rental_code: string;
+    vehicle_label: string;
+    branch_name: string;
+    status: string;
+    picked_up_at: string | null;
+    returned_at: string | null;
+}
+
+interface InvoiceHistoryItem {
+    id: number;
+    invoice_number: string;
+    total_amount: string;
+    currency: string;
+    status: string;
+    issued_at: string | null;
+}
+
 interface ReviewItem {
     id: number;
     rental_id: number | null;
@@ -98,8 +117,8 @@ export default function CustomerProfilePage({
     documents,
     membershipHistory,
     reservations,
-    rentalModuleReady,
-    paymentModuleReady,
+    rentals = [],
+    invoices = [],
     reviews,
     documentTypes,
 }: {
@@ -107,8 +126,10 @@ export default function CustomerProfilePage({
     documents: DocumentItem[];
     membershipHistory: MembershipHistoryItem[];
     reservations: ReservationHistoryItem[];
-    rentalModuleReady: boolean;
-    paymentModuleReady: boolean;
+    rentals?: RentalHistoryItem[];
+    invoices?: InvoiceHistoryItem[];
+    rentalModuleReady?: boolean;
+    paymentModuleReady?: boolean;
     reviews: ReviewItem[];
     documentTypes: string[];
 }) {
@@ -439,11 +460,53 @@ export default function CustomerProfilePage({
                                 )}
                             </div>
 
-                            {(!rentalModuleReady || !paymentModuleReady) && (
-                                <div className="rounded-md border border-dashed p-3 text-xs text-muted-foreground">
-                                    Histori rental detail & invoice pembayaran DOKU akan otomatis tampil setelah modul Rental (Yusuf) dan Billing (Gizalda) terintegrasi ke <code>develop</code>.
-                                </div>
-                            )}
+                            <div className="border-t pt-3">
+                                <h4 className="mb-2 font-medium">Histori Rental</h4>
+                                {rentals.length === 0 ? (
+                                    <p className="text-muted-foreground">Belum ada transaksi rental tercatat.</p>
+                                ) : (
+                                    <div className="space-y-2">
+                                        {rentals.map((rt) => (
+                                            <div key={rt.id} className="flex items-center justify-between rounded border p-2">
+                                                <div>
+                                                    <div className="font-medium">{rt.rental_code}</div>
+                                                    <div className="text-xs text-muted-foreground">
+                                                        {rt.vehicle_label} • {rt.branch_name}
+                                                    </div>
+                                                </div>
+                                                <StatusBadge status={rt.status} />
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="border-t pt-3">
+                                <h4 className="mb-2 font-medium">Histori Invoice &amp; Pembayaran</h4>
+                                {invoices.length === 0 ? (
+                                    <p className="text-muted-foreground">Belum ada invoice tercatat.</p>
+                                ) : (
+                                    <div className="space-y-2">
+                                        {invoices.map((inv) => (
+                                            <div key={inv.id} className="flex items-center justify-between gap-2 rounded border p-2">
+                                                <div>
+                                                    <div className="font-medium">{inv.invoice_number}</div>
+                                                    <div className="text-xs text-muted-foreground">
+                                                        {inv.currency} {Number(inv.total_amount).toLocaleString('id-ID')}
+                                                        {inv.issued_at ? ` • ${inv.issued_at}` : ''}
+                                                    </div>
+                                                </div>
+                                                <div className="flex items-center gap-2">
+                                                    <StatusBadge status={inv.status} />
+                                                    <Link href={`/billing/invoices/${inv.id}`} className="text-xs font-medium text-primary underline">
+                                                        Lihat Invoice
+                                                    </Link>
+                                                </div>
+                                            </div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
                         </CardContent>
                     </Card>
 
