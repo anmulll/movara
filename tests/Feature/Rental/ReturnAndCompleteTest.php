@@ -23,12 +23,13 @@ use Tests\TestCase;
 
 class ReturnAndCompleteTest extends TestCase
 {
-     use CreatesIntegrationFixtures;
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branch;
 
     private User $admin;
+
     private int $customerId;
 
     private Vehicle $vehicle;

@@ -152,7 +152,7 @@ class RentalController extends Controller
         return to_route('rentals.show', $rental)->with('success', 'Pengembalian kendaraan berhasil dicatat. Lanjutkan penyelesaian rental.');
     }
 
-        public function complete(CompleteRentalRequest $request, RentalTransaction $rental, CompleteRental $service): RedirectResponse
+    public function complete(CompleteRentalRequest $request, RentalTransaction $rental, CompleteRental $service): RedirectResponse
     {
         try {
             $service->handle($rental, $request->user()->id, $request->validated('notes'));
