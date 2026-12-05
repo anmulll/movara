@@ -11,8 +11,10 @@ import {
     Building2,
     Calculator,
     CalendarRange,
+    Car,
     ClipboardList,
     Compass,
+    KeyRound,
     LayoutGrid,
     Plus,
     ShieldAlert,
@@ -40,6 +42,20 @@ export default function Dashboard() {
             desc: 'Cari ketersediaan, buat booking, batalkan, dan ajukan perubahan jadwal.',
             href: '/reservations',
             icon: CalendarRange,
+        },
+        {
+            show: canAny('rental.view', 'rental.pickup', 'rental.return', 'rental.complete'),
+            title: 'Transaksi Rental',
+            desc: 'Catat serah terima pickup, pengembalian, inspeksi, dan penyelesaian rental.',
+            href: '/rentals',
+            icon: KeyRound,
+        },
+        {
+            show: canAny('fleet.view', 'fleet.create', 'fleet.update'),
+            title: 'Manajemen Armada',
+            desc: 'Kelola daftar kendaraan, kategori tarif, kondisi, dan riwayat status unit.',
+            href: '/fleet/vehicles',
+            icon: Car,
         },
         {
             show: canAny('pricing.view', 'pricing.manage-rules'),
@@ -177,7 +193,7 @@ export default function Dashboard() {
                         <CardHeader>
                             <CardTitle className="text-base">Belum ada modul aktif untuk role Anda</CardTitle>
                             <CardDescription>
-                                Modul operasional lainnya (Fleet/Maintenance, Billing) sedang disiapkan oleh anggota tim terkait.
+                                Hubungi System Administrator jika Anda memerlukan tambahan hak akses modul.
                             </CardDescription>
                         </CardHeader>
                     </Card>

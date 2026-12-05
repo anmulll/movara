@@ -5,9 +5,12 @@ import {
     Bell,
     Calculator,
     CalendarRange,
+    Car,
     ClipboardList,
     Compass,
     CreditCard,
+    FolderKanban,
+    KeyRound,
     LayoutGrid,
     MapPin,
     ShieldAlert,
@@ -32,6 +35,9 @@ export function buildNavGroups(permissions: string[]): NavGroup[] {
         ...(canAny('reservation.view', 'reservation.view-own', 'reservation.create')
             ? [{ title: 'Reservasi', url: '/reservations', icon: CalendarRange }]
             : []),
+        ...(canAny('rental.view', 'rental.pickup', 'rental.return', 'rental.complete')
+            ? [{ title: 'Transaksi Rental', url: '/rentals', icon: KeyRound }]
+            : []),
         ...(canAny('billing.invoice.view', 'billing.invoice.view-own', 'billing.payment.view', 'billing.payment.view-own')
             ? [{ title: 'Pembayaran & Invoice', url: '/billing/invoices', icon: CreditCard }]
             : []),
@@ -40,6 +46,10 @@ export function buildNavGroups(permissions: string[]): NavGroup[] {
     ];
 
     const analitikArmada: NavItem[] = [
+        ...(canAny('fleet.view', 'fleet.create', 'fleet.update') ? [{ title: 'Armada', url: '/fleet/vehicles', icon: Car }] : []),
+        ...(canAny('fleet.view', 'fleet.manage-categories')
+            ? [{ title: 'Kategori Armada', url: '/fleet/categories', icon: FolderKanban }]
+            : []),
         ...(canAny('maintenance.view', 'maintenance.execute', 'maintenance.manage-work-orders', 'maintenance.manage-schedules')
             ? [{ title: 'Maintenance', url: '/maintenance', icon: Wrench }]
             : []),
