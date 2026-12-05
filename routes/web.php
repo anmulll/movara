@@ -114,3 +114,4 @@ Route::post('api/monitoring/gps/ingest', [MonitoringController::class, 'ingestWe
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
 require __DIR__.'/fleet.php';
+require __DIR__.'/rental.php';
