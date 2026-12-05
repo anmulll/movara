@@ -16,6 +16,10 @@ use App\Shared\Support\Contracts\CustomerEligibility;
 use App\Shared\Support\Contracts\RiskSignals;
 use App\Shared\Support\Contracts\VehicleEligibility;
 use Illuminate\Support\ServiceProvider;
+use App\Modules\Fleet\Models\Vehicle;
+use App\Modules\Fleet\Models\VehicleCategory;
+use App\Modules\Fleet\Policies\VehicleCategoryPolicy;
+use App\Modules\Fleet\Policies\VehiclePolicy;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -36,6 +40,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Reservation::class, ReservationPolicy::class);
+        Gate::policy(Vehicle::class, VehiclePolicy::class);
+        Gate::policy(VehicleCategory::class, VehicleCategoryPolicy::class);
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
     }
