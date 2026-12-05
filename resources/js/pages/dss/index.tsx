@@ -1,4 +1,4 @@
-import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
+import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -153,9 +153,10 @@ export default function DssIndex({
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <CardTitle className="text-base">{r.analysis_type}</CardTitle>
-                                            <Badge variant={r.result_json.sufficient_data ? 'default' : 'secondary'}>
-                                                {r.result_json.sufficient_data ? 'Data Cukup' : 'Data Tidak Cukup'}
-                                            </Badge>
+                                            <StatusBadge
+                                                status={r.result_json.sufficient_data ? 'active' : 'pending'}
+                                                label={r.result_json.sufficient_data ? 'Data Cukup' : 'Data Terbatas'}
+                                            />
                                         </div>
                                         <span className="text-muted-foreground text-xs">
                                             Periode {r.period_start} s/d {r.period_end} • {r.generated_at}
@@ -171,11 +172,9 @@ export default function DssIndex({
                                         <>
                                             <p className="text-muted-foreground">{r.result_json.summary}</p>
                                             {r.result_json.recommendations?.map((rec, idx) => (
-                                                <div key={idx} className="rounded border p-2 text-xs">
-                                                    <Badge variant="outline" className="mr-2">
-                                                        {rec.priority}
-                                                    </Badge>
-                                                    {rec.message}
+                                                <div key={idx} className="bg-muted/40 flex items-start gap-2.5 rounded-lg border p-3 text-xs">
+                                                    <StatusBadge status={rec.priority} />
+                                                    <span className="leading-relaxed">{rec.message}</span>
                                                 </div>
                                             ))}
                                         </>

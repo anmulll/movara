@@ -122,6 +122,24 @@ export default function PredictiveMaintenancePage({
                                     <CardDescription>{p.recommended_action}</CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3 text-xs">
+                                    <div className="space-y-1">
+                                        <div className="flex justify-between text-[11px]">
+                                            <span className="text-muted-foreground">Skor Risiko Kebutuhan Servis</span>
+                                            <span className="font-semibold tabular-nums">{p.risk_score}/100</span>
+                                        </div>
+                                        <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
+                                            <div
+                                                className={`h-full rounded-full transition-all duration-500 ${
+                                                    p.predicted_risk === 'CRITICAL' || p.predicted_risk === 'HIGH'
+                                                        ? 'bg-rose-500'
+                                                        : p.predicted_risk === 'MEDIUM'
+                                                          ? 'bg-amber-500'
+                                                          : 'bg-emerald-500'
+                                                }`}
+                                                style={{ width: `${Math.min(100, Math.max(4, p.risk_score))}%` }}
+                                            />
+                                        </div>
+                                    </div>
                                     <div className="flex flex-wrap gap-x-5 gap-y-1">
                                         <span>Odometer: <strong>{Number(p.input_snapshot_json?.odometer_km ?? 0).toLocaleString('id-ID')} km</strong></span>
                                         <span>Umur: <strong>{p.input_snapshot_json?.vehicle_age_years ?? 0} thn</strong></span>

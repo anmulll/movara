@@ -227,16 +227,23 @@ export default function RiskIndex({
                                 </CardHeader>
                             </Card>
                         ) : (
-                            assessments.map((a) => (
-                                <Card key={a.id}>
+                            assessments.map((a) => {
+                                const barColor =
+                                    a.risk_level === 'CRITICAL' || a.risk_level === 'HIGH'
+                                        ? 'bg-rose-500'
+                                        : a.risk_level === 'MEDIUM'
+                                          ? 'bg-amber-500'
+                                          : 'bg-emerald-500';
+                                return (
+                                <Card key={a.id} className="interactive-card">
                                     <CardHeader className="pb-2">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
-                                                <CardTitle className="text-base">
-                                                    Assessment #{a.id} — Skor {a.score}
+                                                <CardTitle className="text-base tabular-nums">
+                                                    Assessment #{a.id} — Skor {a.score}/100
                                                 </CardTitle>
-                                                <Badge variant={levelVariant(a.risk_level)}>{a.risk_level}</Badge>
-                                                <Badge variant="outline">{a.status}</Badge>
+                                                <StatusBadge status={a.risk_level} />
+                                                <StatusBadge status={a.status} />
                                             </div>
                                             <span className="text-muted-foreground text-xs">{a.assessed_at}</span>
                                         </div>
@@ -246,14 +253,29 @@ export default function RiskIndex({
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent className="space-y-3 text-xs">
-                                        <div className="grid gap-1 sm:grid-cols-2">
+                                        <div className="space-y-1">
+                                            <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
+                                                <div
+                                                    className={`h-full rounded-full transition-all duration-500 ${barColor}`}
+                                                    style={{ width: `${Math.min(100, Math.max(4, a.score))}%` }}
+                                                />
+                                            </div>
+                                            <div className="text-muted-foreground flex justify-between text-[10px]">
+                                                <span>0 (Low)</span>
+                                                <span>31 (Medium)</span>
+                                                <span>61 (High)</span>
+                                                <span>81–100 (Critical)</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="grid gap-1.5 sm:grid-cols-2">
                                             {a.factors.map((f) => (
-                                                <div key={f.factor_code} className="bg-muted/50 flex justify-between rounded px-2 py-1">
+                                                <div key={f.factor_code} className="bg-muted/50 flex justify-between rounded-md border px-2.5 py-1.5">
                                                     <span>
                                                         {f.factor_code} ({f.weight}%)
                                                         {!f.available && ' [no data]'}
                                                     </span>
-                                                    <span className="font-medium">{f.weighted_score}</span>
+                                                    <span className="font-semibold tabular-nums">{f.weighted_score}</span>
                                                 </div>
                                             ))}
                                         </div>
@@ -281,7 +303,8 @@ export default function RiskIndex({
                                         )}
                                     </CardContent>
                                 </Card>
-                            ))
+                                );
+                            })
                         )}
                     </div>
 

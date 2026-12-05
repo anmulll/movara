@@ -169,27 +169,31 @@ export default function PricingIndex({
                             )}
 
                             {simulation && (
-                                <div className="space-y-2 rounded-md border p-3 text-sm">
-                                    <div className="flex justify-between">
-                                        <span>Subtotal</span>
-                                        <span>
-                                            {simulation.currency} {simulation.subtotal}
+                                <div className="metric-card-surface space-y-3 rounded-xl border p-4 text-sm">
+                                    <div className="flex items-baseline justify-between border-b pb-3">
+                                        <div>
+                                            <span className="text-muted-foreground block text-xs">Estimasi Total Akhir</span>
+                                            <span className="text-muted-foreground text-xs tabular-nums">
+                                                Subtotal: {simulation.currency} {Number(simulation.subtotal).toLocaleString('id-ID')}
+                                            </span>
+                                        </div>
+                                        <span className="text-2xl font-semibold tracking-tight tabular-nums">
+                                            {simulation.currency} {Number(simulation.total).toLocaleString('id-ID')}
                                         </span>
                                     </div>
-                                    <div className="flex justify-between font-semibold">
-                                        <span>Total Akhir</span>
-                                        <span>
-                                            {simulation.currency} {simulation.total}
-                                        </span>
-                                    </div>
-                                    <div className="border-t pt-2">
-                                        <div className="text-muted-foreground mb-1 text-xs font-medium">Komponen:</div>
+                                    <div className="space-y-2">
+                                        <div className="text-muted-foreground text-xs font-medium">Rincian Komponen Kalkulasi:</div>
                                         {simulation.components.map((c, idx) => (
-                                            <div key={idx} className="flex justify-between text-xs">
-                                                <span>
-                                                    {c.code} (×{c.multiplier}, qty {c.quantity})
+                                            <div key={idx} className="bg-background/80 flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
+                                                <div>
+                                                    <span className="font-mono font-semibold">{c.code}</span>
+                                                    <span className="text-muted-foreground ml-2">
+                                                        (×{c.multiplier}, qty {c.quantity})
+                                                    </span>
+                                                </div>
+                                                <span className="font-semibold tabular-nums">
+                                                    {simulation.currency} {Number(c.amount).toLocaleString('id-ID')}
                                                 </span>
-                                                <span>{c.amount}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -214,9 +218,7 @@ export default function PricingIndex({
                                                 {r.code} v{r.version} ({r.formula_key})
                                             </span>
                                             <div className="flex items-center gap-2">
-                                                <Badge variant={r.is_active ? 'default' : 'secondary'}>
-                                                    {r.is_active ? 'Aktif' : 'Draft / Non-aktif'}
-                                                </Badge>
+                                                <StatusBadge status={r.is_active ? 'active' : 'draft'} label={r.is_active ? 'Aktif' : 'Draft'} />
                                                 {!r.is_active && canManageRules && (
                                                     <Button
                                                         size="sm"
