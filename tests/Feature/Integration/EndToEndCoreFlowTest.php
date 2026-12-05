@@ -9,12 +9,17 @@ use App\Modules\Billing\Services\CreateInvoiceForReservation;
 use App\Modules\Billing\Services\CreatePaymentRequest;
 use App\Modules\Billing\Services\ProcessDokuNotification;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Fleet\Enums\VehicleCondition;
+use App\Modules\Fleet\Enums\VehicleStatus;
 use App\Modules\Identity\Enums\MembershipStatus;
-use App\Modules\Identity\Enums\RoleName;
 use App\Modules\Identity\Models\CustomerMembership;
 use App\Modules\Identity\Models\MembershipLevel;
 use App\Modules\Intelligence\Services\BiDashboardService;
 use App\Modules\Maintenance\Services\PredictiveMaintenanceService;
+use App\Modules\Rental\Enums\RentalStatus;
+use App\Modules\Rental\Services\CompleteRental;
+use App\Modules\Rental\Services\ReturnRental;
+use App\Modules\Rental\Services\StartRental;
 use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Services\CreateReservation;
 use Database\Seeders\DemoSeeder;
@@ -130,7 +135,29 @@ class EndToEndCoreFlowTest extends TestCase
         $this->assertSame(InvoiceStatus::Paid, $invoice->fresh()->status);
         $this->assertSame(ReservationStatus::Confirmed, $reservation->fresh()->status);
 
-        // 4. BI Dashboard & Predictive Maintenance membaca hasil transaksi nyata
+        // 4. Rental Lifecycle penuh: Pickup -> Active -> Return + Inspection -> Completed
+        $admin = User::where('email', 'admin@movara.test')->firstOrFail();
+        $startOdo = (int) $vehicle->odometer_km;
+        $rental = app(StartRental::class)->handle($reservation->fresh(), [
+            'odometer_km' => $startOdo,
+            'condition' => VehicleCondition::Good,
+        ], $admin->id);
+
+        $this->assertSame(RentalStatus::Active, $rental->status);
+        $this->assertSame(VehicleStatus::Rented, $vehicle->fresh()->status);
+
+        $rental = app(ReturnRental::class)->handle($rental, [
+            'odometer_km' => $startOdo + 150,
+            'condition' => VehicleCondition::Good,
+        ], $admin->id);
+
+        $this->assertSame(RentalStatus::Returned, $rental->status);
+
+        $rental = app(CompleteRental::class)->handle($rental, $admin->id, 'Selesai tanpa kendala');
+        $this->assertSame(RentalStatus::Completed, $rental->status);
+        $this->assertSame(VehicleStatus::Available, $vehicle->fresh()->status);
+
+        // 5. BI Dashboard & Predictive Maintenance membaca hasil transaksi nyata
         $bi = app(BiDashboardService::class)->build($owner, now()->startOfMonth(), now()->endOfMonth());
         $this->assertSame((float) $invoice->total_amount, $bi['revenue']['total']);
         $this->assertSame(100.0, $bi['reservations']['completion_rate_pct']);

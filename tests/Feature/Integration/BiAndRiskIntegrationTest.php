@@ -139,7 +139,50 @@ class BiAndRiskIntegrationTest extends TestCase
         $factors = $assessment->factors->keyBy('factor_code');
         $this->assertTrue($factors['identity_inconsistency']->raw_value_json['available']);
         $this->assertTrue($factors['suspicious_payment']->raw_value_json['available']);
-        $this->assertFalse($factors['late_return_history']->raw_value_json['available']);
-        $this->assertFalse($factors['damage_history']->raw_value_json['available']);
+        $this->assertTrue($factors['late_return_history']->raw_value_json['available']);
+        $this->assertTrue($factors['damage_history']->raw_value_json['available']);
+    }
+
+    public function test_risk_signals_score_late_returns_and_damage_reports(): void
+    {
+        $customer = $this->makeVerifiedCustomer();
+        $v = $this->makeOperationalVehicle($this->branch);
+
+        $res = Reservation::create([
+            'booking_code' => 'MVR-LATE-1', 'customer_id' => $customer->id, 'vehicle_id' => $v->id,
+            'branch_id' => $this->branch->id, 'start_at' => now()->subDays(5), 'end_at' => now()->subDays(3),
+            'status' => ReservationStatus::Confirmed,
+        ]);
+
+        $rental = \App\Modules\Rental\Models\RentalTransaction::create([
+            'rental_code' => 'RNT-LATE-1',
+            'reservation_id' => $res->id,
+            'vehicle_id' => $v->id,
+            'customer_id' => $customer->id,
+            'branch_id' => $this->branch->id,
+            'status' => \App\Modules\Rental\Enums\RentalStatus::Completed,
+            'scheduled_start_at' => now()->subDays(5),
+            'scheduled_end_at' => now()->subDays(3),
+            'picked_up_at' => now()->subDays(5),
+            'start_odometer_km' => 1000,
+            'returned_at' => now()->subDay(), // terlambat 2 hari
+            'end_odometer_km' => 1200,
+            'completed_at' => now()->subDay(),
+        ]);
+
+        \App\Modules\Rental\Models\RentalDamageReport::create([
+            'rental_transaction_id' => $rental->id,
+            'vehicle_id' => $v->id,
+            'severity' => \App\Modules\Rental\Enums\DamageSeverity::Major->value,
+            'part' => 'bumper depan',
+            'description' => 'Penyok berat',
+            'reported_at' => now()->subDay(),
+        ]);
+
+        $assessment = app(RiskEvaluator::class)->assess($customer->id);
+        $factors = $assessment->factors->keyBy('factor_code');
+
+        $this->assertEquals(45, $factors['late_return_history']->normalized_score);
+        $this->assertEquals(100, $factors['damage_history']->normalized_score);
     }
 }
