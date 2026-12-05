@@ -15,3 +15,7 @@
 | D-13 | Kepemilikan reservasi oleh customer sementara lewat `created_by` sampai ada kontrak user -> customer. | OPEN |
 | D-14 | Lokasi pickup = `branch_id`, return = `return_branch_id` (DERIVED; ERD hanya memuat `branches`). Perlu konfirmasi ERD bersama. | Diusulkan |
 | D-15 | Uji concurrency sungguhan (dua koneksi MySQL) belum ada; `VehicleLock` memakai GET_LOCK sampai tabel vehicles tersedia (lalu SELECT FOR UPDATE). | OPEN |
+| D-16 | USULAN PM (belum disahkan tim): bobot risk 25/30/15/15/15 (Multiple Rental Pattern 23% di dokumen tugas membuat total 98%). Rule set risk bawaan non-aktif; aktivasi mensyaratkan total bobot = 100. | Diusulkan - perlu cek ke sumber |
+| D-17 | USULAN PM: formula pricing PR-007 (perkalian), Risk Multiplier mati (=1.0), diskon dari subtotal, biaya tambahan setelah diskon, pembulatan ke rupiah ke atas. `formula_key=multiplicative_v1`. Semua rule set non-aktif sampai disahkan. | Diusulkan - mengubah D-03 |
+| D-18 | Faktor risk butuh data modul lain (Rental, Customer, Billing). Provider placeholder mengembalikan data kosong; faktor tanpa data dicatat `available=false` dan tidak boleh dianggap risiko nol final. | OPEN - blocker production |
+| D-19 | Pricing belum terhubung ke `CreateReservation` karena base price berasal dari tabel vehicles/categories (Yusuf). Integrasi dilakukan setelah tabel tersedia. | OPEN |

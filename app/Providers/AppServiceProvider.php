@@ -11,7 +11,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use App\Modules\Reservation\Support\UnintegratedCustomerEligibility;
 use App\Modules\Reservation\Support\UnintegratedVehicleEligibility;
+use App\Modules\Risk\Support\UnintegratedRiskSignals;
 use App\Shared\Support\Contracts\CustomerEligibility;
+use App\Shared\Support\Contracts\RiskSignals;
 use App\Shared\Support\Contracts\VehicleEligibility;
 use Illuminate\Support\ServiceProvider;
 
@@ -25,6 +27,7 @@ class AppServiceProvider extends ServiceProvider
         // PLACEHOLDER binding sampai modul Fleet/Customer terintegrasi (decision log D-12).
         $this->app->bind(VehicleEligibility::class, UnintegratedVehicleEligibility::class);
         $this->app->bind(CustomerEligibility::class, UnintegratedCustomerEligibility::class);
+        $this->app->bind(RiskSignals::class, UnintegratedRiskSignals::class); // D-18
     }
 
     /**
