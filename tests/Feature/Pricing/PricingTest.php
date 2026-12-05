@@ -17,10 +17,12 @@ use Carbon\Carbon;
 use Database\Seeders\PricingRiskDraftSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class PricingTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -152,7 +154,9 @@ class PricingTest extends TestCase
     public function test_snapshot_is_stored_once_and_unaffected_by_later_rule_changes(): void
     {
         $branch = Branch::create(['code' => 'MKS', 'name' => 'Makassar']);
-        $res = app(CreateReservation::class)->handle(1, 10, $branch->id, null, now()->addDay(), now()->addDays(4));
+        $c = $this->makeVerifiedCustomer();
+        $v = $this->makeOperationalVehicle($branch, '0.00');
+        $res = app(CreateReservation::class)->handle($c->id, $v->id, $branch->id, null, now()->addDay(), now()->addDays(4));
         $rules = $this->rules(['demand_multiplier' => '1.2']);
         $breakdown = app(PricingCalculator::class)->calculate($this->input(), $rules);
 

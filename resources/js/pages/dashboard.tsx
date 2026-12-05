@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { BarChart3, Calculator, CalendarRange, ClipboardList, Compass, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Activity, BarChart3, Calculator, CalendarRange, ClipboardList, Compass, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -39,6 +39,13 @@ export default function Dashboard() {
             desc: 'Skor risiko transaksi dan antrean manual review.',
             href: '/risk',
             icon: ShieldAlert,
+        },
+        {
+            show: canAny('maintenance.view'),
+            title: 'Predictive Maintenance',
+            desc: 'Prediksi kebutuhan servis & rekomendasi jadwal berdasarkan histori unit.',
+            href: '/predictive-maintenance',
+            icon: Activity,
         },
         {
             show: canAny('bi.view-full', 'bi.view-financial', 'bi.view-limited'),

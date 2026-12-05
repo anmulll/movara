@@ -10,6 +10,7 @@ use App\Modules\Identity\Http\Controllers\RbacController;
 use App\Modules\Intelligence\Http\Controllers\BiController;
 use App\Modules\Intelligence\Http\Controllers\DssController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
+use App\Modules\Maintenance\Http\Controllers\PredictiveMaintenanceController;
 use App\Modules\Monitoring\Http\Controllers\MonitoringController;
 use App\Modules\Notification\Http\Controllers\NotificationController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
@@ -72,6 +73,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('maintenance/work-orders/{workOrder}/verify', [MaintenanceController::class, 'verifyWorkOrder'])->name('maintenance.work-orders.verify');
     Route::post('maintenance/work-orders/{workOrder}/cancel', [MaintenanceController::class, 'cancelWorkOrder'])->name('maintenance.work-orders.cancel');
     Route::post('maintenance/spare-parts', [MaintenanceController::class, 'storeSparePart'])->name('maintenance.spare-parts.store');
+
+    Route::get('predictive-maintenance', [PredictiveMaintenanceController::class, 'index'])->name('predictive-maintenance.index');
+    Route::post('predictive-maintenance/generate', [PredictiveMaintenanceController::class, 'generate'])->name('predictive-maintenance.generate');
+    Route::post('predictive-maintenance/{prediction}/schedule', [PredictiveMaintenanceController::class, 'schedule'])->name('predictive-maintenance.schedule');
+    Route::post('predictive-maintenance/{prediction}/dismiss', [PredictiveMaintenanceController::class, 'dismiss'])->name('predictive-maintenance.dismiss');
 
     Route::get('monitoring', [MonitoringController::class, 'index'])->name('monitoring.index');
     Route::post('monitoring/devices', [MonitoringController::class, 'storeDevice'])->name('monitoring.devices.store');

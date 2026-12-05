@@ -14,10 +14,12 @@ use App\Shared\Support\Contracts\BiMetricsSource;
 use Carbon\CarbonInterface;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class BiDssTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branchA;
@@ -104,10 +106,13 @@ class BiDssTest extends TestCase
     {
         $this->bindFakeMetrics();
 
+        $c = $this->makeVerifiedCustomer();
+        $v = $this->makeOperationalVehicle($this->branchA);
+
         Reservation::create([
             'booking_code' => 'MVR-BI-1',
-            'customer_id' => 1,
-            'vehicle_id' => 10,
+            'customer_id' => $c->id,
+            'vehicle_id' => $v->id,
             'branch_id' => $this->branchA->id,
             'start_at' => now(),
             'end_at' => now()->addDays(2),

@@ -2,11 +2,18 @@
 
 namespace App\Console\Commands;
 
+use App\Models\User;
 use App\Modules\Audit\Models\AuditLog;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Fleet\Models\Vehicle;
+use App\Modules\Fleet\Models\VehicleCategory;
+use App\Modules\Identity\Enums\AccountStatus;
+use App\Modules\Identity\Enums\VerificationStatus;
+use App\Modules\Identity\Models\Customer;
 use App\Modules\Reservation\Exceptions\ReservationException;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Services\CreateReservation;
+use App\Modules\Risk\Models\RiskAssessment;
 use Carbon\Carbon;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -39,7 +46,6 @@ class TestConcurrentBookingCommand extends Command
             return self::FAILURE;
         }
 
-        $vehicleId = (int) $this->option('vehicle');
         $start = now()->addDays(2)->startOfHour()->format('Y-m-d H:i:s');
         $end = now()->addDays(4)->startOfHour()->format('Y-m-d H:i:s');
 
@@ -47,12 +53,35 @@ class TestConcurrentBookingCommand extends Command
             ['code' => 'CONC-TEST'],
             ['name' => 'Cabang Uji Concurrency', 'is_active' => true]
         );
+        $category = VehicleCategory::firstOrCreate(
+            ['code' => 'CONC-CAT'],
+            ['name' => 'Kategori Uji', 'base_daily_rate' => '0.00', 'is_active' => true]
+        );
+        $vehicle = Vehicle::create([
+            'vehicle_code' => 'VH-CONC-1',
+            'plate_number' => 'DD9999CC',
+            'vehicle_category_id' => $category->id,
+            'branch_id' => $branch->id,
+            'brand' => 'Test',
+            'model' => 'Unit',
+            'year' => 2025,
+            'type' => 'MPV',
+            'transmission' => 'automatic',
+            'seat_capacity' => 7,
+            'daily_rate' => '0.00',
+        ]);
+        $vehicleId = $vehicle->id;
+
+        $u1 = User::factory()->create();
+        $u2 = User::factory()->create();
+        $c1 = Customer::create(['user_id' => $u1->id, 'verification_status' => VerificationStatus::Verified, 'account_status' => AccountStatus::Active]);
+        $c2 = Customer::create(['user_id' => $u2->id, 'verification_status' => VerificationStatus::Verified, 'account_status' => AccountStatus::Active]);
 
         $this->cleanup($vehicleId);
 
         try {
             $procs = [];
-            foreach ([1, 2] as $customerId) {
+            foreach ([$c1->id, $c2->id] as $customerId) {
                 $cmd = [
                     PHP_BINARY,
                     base_path('artisan'),
@@ -104,6 +133,11 @@ class TestConcurrentBookingCommand extends Command
             return self::FAILURE;
         } finally {
             $this->cleanup($vehicleId);
+            $vehicle->forceDelete();
+            $c1->delete();
+            $c2->delete();
+            $u1->delete();
+            $u2->delete();
             if ($branch->code === 'CONC-TEST' && ! Reservation::where('branch_id', $branch->id)->exists()) {
                 $branch->delete();
             }
@@ -135,6 +169,7 @@ class TestConcurrentBookingCommand extends Command
     {
         $ids = Reservation::query()->where('vehicle_id', $vehicleId)->pluck('id')->all();
         if ($ids !== []) {
+            RiskAssessment::query()->whereIn('reservation_id', $ids)->delete();
             AuditLog::query()->where('module', 'reservation')->whereIn('record_id', $ids)->delete();
             Reservation::query()->whereIn('id', $ids)->delete();
         }

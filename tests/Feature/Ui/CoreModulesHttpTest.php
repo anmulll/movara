@@ -12,10 +12,12 @@ use App\Modules\Risk\Models\RiskRuleSet;
 use Database\Seeders\PricingRiskDraftSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class CoreModulesHttpTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branch;
@@ -46,12 +48,16 @@ class CoreModulesHttpTest extends TestCase
 
         $this->actingAs($teknisi)->get('/reservations')->assertForbidden();
 
+        $c1 = $this->makeVerifiedCustomer($customer1);
+        $c2 = $this->makeVerifiedCustomer($customer2);
+        $vehicle = $this->makeOperationalVehicle($this->branch);
+
         $this->actingAs($customer1)->get('/reservations')->assertOk();
         $this->actingAs($customer1)->get('/reservations/create')->assertOk();
 
         $this->actingAs($customer1)->post('/reservations', [
-            'customer_id' => 1,
-            'vehicle_id' => 25,
+            'customer_id' => $c1->id,
+            'vehicle_id' => $vehicle->id,
             'branch_id' => $this->branch->id,
             'return_branch_id' => $this->branch->id,
             'start_at' => now()->addDay()->format('Y-m-d H:i:s'),
@@ -62,8 +68,8 @@ class CoreModulesHttpTest extends TestCase
 
         // Double booking lewat HTTP ditolak dengan validation error
         $this->actingAs($customer2)->post('/reservations', [
-            'customer_id' => 2,
-            'vehicle_id' => 25,
+            'customer_id' => $c2->id,
+            'vehicle_id' => $vehicle->id,
             'branch_id' => $this->branch->id,
             'start_at' => now()->addDays(2)->format('Y-m-d H:i:s'),
             'end_at' => now()->addDays(4)->format('Y-m-d H:i:s'),
@@ -116,8 +122,10 @@ class CoreModulesHttpTest extends TestCase
         $manager = $this->userWithRole(RoleName::ManagerCabang, true);
         $ruleSet = RiskRuleSet::firstOrFail();
 
+        $verifiedCustomer = $this->makeVerifiedCustomer($customer);
+
         $assessment = RiskAssessment::create([
-            'customer_id' => 1,
+            'customer_id' => $verifiedCustomer->id,
             'risk_rule_set_id' => $ruleSet->id,
             'score' => 85,
             'risk_level' => 'CRITICAL',
@@ -141,9 +149,9 @@ class CoreModulesHttpTest extends TestCase
         $this->assertSame('approved', $assessment->fresh()->status);
 
         // Simulasi Risk dari UI
-        $this->actingAs($customer)->post('/risk/simulate', ['customer_id' => 1])->assertForbidden();
+        $this->actingAs($customer)->post('/risk/simulate', ['customer_id' => $verifiedCustomer->id])->assertForbidden();
         $this->actingAs($manager)->post('/risk/simulate', [
-            'customer_id' => 77,
+            'customer_id' => $verifiedCustomer->id,
             'multiple_rental_pattern' => 100,
             'identity_inconsistency' => 100,
             'late_return_history' => 100,
@@ -151,7 +159,7 @@ class CoreModulesHttpTest extends TestCase
             'suspicious_payment' => 0,
         ])->assertRedirect();
 
-        $this->assertDatabaseHas('risk_assessments', ['customer_id' => 77, 'score' => 70, 'risk_level' => 'HIGH']);
+        $this->assertDatabaseHas('risk_assessments', ['customer_id' => $verifiedCustomer->id, 'score' => 70, 'risk_level' => 'HIGH']);
     }
 
     public function test_rbac_and_audit_pages_are_protected(): void
