@@ -3,6 +3,8 @@
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Billing\Http\Controllers\BillingController;
 use App\Modules\Identity\Http\Controllers\RbacController;
+use App\Modules\Intelligence\Http\Controllers\BiController;
+use App\Modules\Intelligence\Http\Controllers\DssController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
 use App\Modules\Risk\Http\Controllers\RiskController;
@@ -32,9 +34,15 @@ Route::middleware(['auth'])->group(function () {
     Route::get('billing/payments/return', [BillingController::class, 'paymentReturn'])->name('billing.payments.return');
 
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
+    Route::post('pricing/rules/{ruleSet}/approve', [PricingController::class, 'approveRule'])->name('pricing.rules.approve');
 
     Route::get('risk', [RiskController::class, 'index'])->name('risk.index');
     Route::post('risk/{assessment}/review', [RiskController::class, 'review'])->name('risk.review');
+    Route::post('risk/rules/{ruleSet}/approve', [RiskController::class, 'approveRule'])->name('risk.rules.approve');
+
+    Route::get('bi', [BiController::class, 'index'])->name('bi.index');
+    Route::get('dss', [DssController::class, 'index'])->name('dss.index');
+    Route::post('dss/run', [DssController::class, 'store'])->name('dss.run');
 
     Route::get('admin/rbac', [RbacController::class, 'index'])->name('rbac.index');
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
