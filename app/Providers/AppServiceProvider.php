@@ -7,15 +7,13 @@ use App\Modules\Billing\Gateways\DokuCheckoutGateway;
 use App\Modules\Billing\Gateways\PaymentGateway;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\Payment;
+use App\Modules\Billing\Models\Refund;
 use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\PaymentPolicy;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Auth\Events\Logout;
+use App\Modules\Billing\Policies\RefundPolicy;
+use App\Modules\Intelligence\Support\UnintegratedBiMetricsSource;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Policies\ReservationPolicy;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Gate;
-use App\Modules\Intelligence\Support\UnintegratedBiMetricsSource;
 use App\Modules\Reservation\Support\UnintegratedCustomerEligibility;
 use App\Modules\Reservation\Support\UnintegratedVehicleEligibility;
 use App\Modules\Risk\Support\UnintegratedRiskSignals;
@@ -23,6 +21,10 @@ use App\Shared\Support\Contracts\BiMetricsSource;
 use App\Shared\Support\Contracts\CustomerEligibility;
 use App\Shared\Support\Contracts\RiskSignals;
 use App\Shared\Support\Contracts\VehicleEligibility;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -48,6 +50,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Reservation::class, ReservationPolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(Payment::class, PaymentPolicy::class);
+        Gate::policy(Refund::class, RefundPolicy::class);
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
     }

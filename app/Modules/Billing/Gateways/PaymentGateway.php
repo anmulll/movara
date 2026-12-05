@@ -20,4 +20,9 @@ interface PaymentGateway
         string $returnUrl,
         ?string $notificationUrl = null,
     ): CheckoutRequestResult;
+
+    /**
+     * Memeriksa status transaksi langsung ke server payment gateway (rekonsiliasi).
+     */
+    public function queryOrderStatus(Payment $payment): OrderStatusResult;
 }
