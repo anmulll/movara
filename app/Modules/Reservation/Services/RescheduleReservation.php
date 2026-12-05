@@ -47,7 +47,9 @@ class RescheduleReservation
 
     public function decide(ReservationChange $change, bool $approve, ?int $actorId = null): ReservationChange
     {
-        return DB::transaction(function () use ($change, $approve, $actorId) {
+        $vehicleId = Reservation::query()->whereKey($change->reservation_id)->value('vehicle_id');
+
+        return $this->lock->transaction((int) $vehicleId, function () use ($change, $approve, $actorId) {
             $locked = ReservationChange::query()->whereKey($change->id)->lockForUpdate()->firstOrFail();
 
             if ($locked->status !== 'pending') {
@@ -57,12 +59,10 @@ class RescheduleReservation
             $reservation = Reservation::findOrFail($locked->reservation_id);
 
             if ($approve) {
-                $this->lock->run($reservation->vehicle_id, function () use ($locked, $reservation) {
-                    if (! $this->availability->isAvailable($reservation->vehicle_id, $locked->new_start_at, $locked->new_end_at, $reservation->id)) {
-                        throw ReservationException::vehicleUnavailable();
-                    }
-                    $reservation->update(['start_at' => $locked->new_start_at, 'end_at' => $locked->new_end_at]);
-                });
+                if (! $this->availability->isAvailable($reservation->vehicle_id, $locked->new_start_at, $locked->new_end_at, $reservation->id)) {
+                    throw ReservationException::vehicleUnavailable();
+                }
+                $reservation->update(['start_at' => $locked->new_start_at, 'end_at' => $locked->new_end_at]);
             }
 
             $locked->update(['status' => $approve ? 'approved' : 'rejected', 'decided_by' => $actorId]);

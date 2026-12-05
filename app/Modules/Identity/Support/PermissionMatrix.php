@@ -12,10 +12,7 @@ use App\Modules\Identity\Enums\RoleName;
 final class PermissionMatrix
 {
     /** Permission yang dibuat meskipun belum diberikan ke role (OPEN). */
-    public const OPEN_PERMISSIONS = [
-        'pricing.manage-rules',
-        'risk.manage-rules',
-    ];
+    public const OPEN_PERMISSIONS = [];
 
     public static function all(): array
     {
@@ -39,9 +36,9 @@ final class PermissionMatrix
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
             ],
             RoleName::ManagerCabang->value => [
-                // reservation.approve masih OPEN secara detail; diberikan sesuai matriks yang disetujui.
                 'reservation.view', 'reservation.approve',
-                'pricing.view', 'risk.view', 'risk.review',
+                'pricing.view', 'pricing.manage-rules',
+                'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
             ],
@@ -51,7 +48,10 @@ final class PermissionMatrix
             ],
             RoleName::Teknisi->value => [],
             RoleName::Owner->value => [
-                'reservation.view', 'pricing.view', 'bi.view-full', 'dss.view', 'audit.view',
+                'reservation.view',
+                'pricing.view', 'pricing.manage-rules',
+                'risk.view', 'risk.review', 'risk.manage-rules',
+                'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view',
             ],
             RoleName::SystemAdministrator->value => [
