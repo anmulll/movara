@@ -97,10 +97,11 @@ class RiskTest extends TestCase
 
     public function test_factors_without_data_are_marked_unavailable(): void
     {
+        $this->fakeSignals([]);
         $rules = $this->draft();
         $rules->update(['is_active' => true]);
 
-        $a = app(RiskEvaluator::class)->assess($this->customerId); // placeholder provider: tanpa data
+        $a = app(RiskEvaluator::class)->assess($this->customerId);
 
         $this->assertSame(0, $a->score);
         foreach ($a->factors as $f) {
