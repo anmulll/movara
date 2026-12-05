@@ -27,9 +27,11 @@ Route::middleware(['auth'])->group(function () {
     Route::post('reservations/changes/{change}/decide', [ReservationController::class, 'decideReschedule'])->name('reservations.changes.decide');
 
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
+    Route::post('pricing/rules/{ruleSet}/approve', [PricingController::class, 'approveRule'])->name('pricing.rules.approve');
 
     Route::get('risk', [RiskController::class, 'index'])->name('risk.index');
     Route::post('risk/{assessment}/review', [RiskController::class, 'review'])->name('risk.review');
+    Route::post('risk/rules/{ruleSet}/approve', [RiskController::class, 'approveRule'])->name('risk.rules.approve');
 
     Route::get('bi', [BiController::class, 'index'])->name('bi.index');
     Route::get('dss', [DssController::class, 'index'])->name('dss.index');

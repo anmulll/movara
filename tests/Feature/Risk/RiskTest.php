@@ -105,19 +105,28 @@ class RiskTest extends TestCase
 
     public function test_assessment_requires_active_rule_set(): void
     {
+        $this->assertDatabaseHas('risk_rule_sets', ['code' => 'default', 'is_active' => true]);
+
+        RiskRuleSet::query()->update(['is_active' => false]);
+
         $this->expectException(RiskException::class);
         app(RiskEvaluator::class)->assess(1);
     }
 
     public function test_rule_set_with_weights_not_summing_to_100_cannot_be_approved(): void
     {
-        $bad = $this->draft();
-        $bad->update(['factors_json' => [
-            ['code' => 'a', 'weight' => 23], ['code' => 'b', 'weight' => 30], ['code' => 'c', 'weight' => 15],
-            ['code' => 'd', 'weight' => 15], ['code' => 'e', 'weight' => 15],
-        ]]);
+        $bad = RiskRuleSet::create([
+            'code' => 'bad98',
+            'version' => 1,
+            'is_active' => false,
+            'factors_json' => [
+                ['code' => 'a', 'weight' => 23], ['code' => 'b', 'weight' => 30], ['code' => 'c', 'weight' => 15],
+                ['code' => 'd', 'weight' => 15], ['code' => 'e', 'weight' => 15],
+            ],
+            'thresholds_json' => $this->draft()->thresholds_json,
+        ]);
         $approver = User::factory()->create();
-        $approver->givePermissionTo('risk.manage-rules');
+        $approver->assignRole(RoleName::Owner->value);
 
         try {
             app(RiskRuleService::class)->approve($bad, $approver);

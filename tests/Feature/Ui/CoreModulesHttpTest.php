@@ -5,6 +5,7 @@ namespace Tests\Feature\Ui;
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Identity\Enums\RoleName;
+use App\Modules\Pricing\Models\PricingRuleSet;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Risk\Models\RiskAssessment;
 use App\Modules\Risk\Models\RiskRuleSet;
@@ -76,13 +77,26 @@ class CoreModulesHttpTest extends TestCase
         $this->assertSame('cancelled', $reservation->fresh()->status->value);
     }
 
-    public function test_pricing_page_authorization_and_draft_warning(): void
+    public function test_pricing_page_authorization_and_rule_approval(): void
     {
         $customer = $this->userWithRole(RoleName::Customer);
         $admin = $this->userWithRole(RoleName::AdminRental, true);
+        $owner = $this->userWithRole(RoleName::Owner);
 
         $this->actingAs($customer)->get('/pricing')->assertForbidden();
         $this->actingAs($admin)->get('/pricing?base_price=500000&days=2')->assertOk();
+
+        $draft = PricingRuleSet::create([
+            'code' => 'promo',
+            'version' => 2,
+            'formula_key' => 'multiplicative_v1',
+            'config_json' => ['demand_multiplier' => '1.05', 'season_multipliers' => [], 'risk_multiplier_enabled' => false],
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($admin)->post("/pricing/rules/{$draft->id}/approve")->assertForbidden();
+        $this->actingAs($owner)->post("/pricing/rules/{$draft->id}/approve")->assertRedirect();
+        $this->assertTrue($draft->fresh()->is_active);
     }
 
     public function test_risk_index_and_manual_review_authorization(): void

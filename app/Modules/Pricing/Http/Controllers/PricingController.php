@@ -9,6 +9,7 @@ use App\Modules\Pricing\Services\PricingCalculator;
 use App\Modules\Pricing\Services\PricingRuleService;
 use App\Modules\Pricing\Support\PriceInput;
 use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -89,6 +90,7 @@ class PricingController extends Controller
         return Inertia::render('pricing/index', [
             'ruleSets' => $ruleSets,
             'hasActiveRule' => $activeRule !== null,
+            'canManageRules' => $user->can('pricing.manage-rules'),
             'simulation' => $simulation,
             'simulationError' => $simulationError,
             'filters' => [
@@ -99,5 +101,18 @@ class PricingController extends Controller
                 'risk_level' => $request->input('risk_level', ''),
             ],
         ]);
+    }
+
+    public function approveRule(Request $request, PricingRuleSet $ruleSet, PricingRuleService $rules): RedirectResponse
+    {
+        abort_unless($request->user()->can('pricing.manage-rules'), 403);
+
+        try {
+            $rules->approve($ruleSet, $request->user());
+        } catch (PricingException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Pricing rule {$ruleSet->code} v{$ruleSet->version} berhasil diaktifkan.");
     }
 }
