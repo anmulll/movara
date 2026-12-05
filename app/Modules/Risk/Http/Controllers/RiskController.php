@@ -7,6 +7,7 @@ use App\Modules\Risk\Exceptions\RiskException;
 use App\Modules\Risk\Models\RiskAssessment;
 use App\Modules\Risk\Models\RiskRuleSet;
 use App\Modules\Risk\Services\RiskReviewService;
+use App\Modules\Risk\Services\RiskRuleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -63,7 +64,21 @@ class RiskController extends Controller
             'assessments' => $assessments,
             'ruleSets' => $ruleSets,
             'canReview' => $user->can('risk.review'),
+            'canManageRules' => $user->can('risk.manage-rules'),
         ]);
+    }
+
+    public function approveRule(Request $request, RiskRuleSet $ruleSet, RiskRuleService $rules): RedirectResponse
+    {
+        abort_unless($request->user()->can('risk.manage-rules'), 403);
+
+        try {
+            $rules->approve($ruleSet, $request->user());
+        } catch (RiskException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Risk rule {$ruleSet->code} v{$ruleSet->version} berhasil diaktifkan.");
     }
 
     public function review(Request $request, RiskAssessment $assessment, RiskReviewService $reviews): RedirectResponse

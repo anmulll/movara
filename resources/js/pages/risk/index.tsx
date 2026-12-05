@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { ShieldAlert } from 'lucide-react';
 import { useState } from 'react';
 
@@ -56,10 +56,12 @@ export default function RiskIndex({
     assessments,
     ruleSets,
     canReview,
+    canManageRules,
 }: {
     assessments: RiskAssessmentItem[];
     ruleSets: RiskRuleSetItem[];
     canReview: boolean;
+    canManageRules: boolean;
 }) {
     const [reviewTarget, setReviewTarget] = useState<RiskAssessmentItem | null>(null);
     const reviewForm = useForm({
@@ -170,13 +172,24 @@ export default function RiskIndex({
                         <CardContent className="space-y-3 text-xs">
                             {ruleSets.map((r) => (
                                 <div key={r.id} className="space-y-2 rounded-md border p-3">
-                                    <div className="flex items-center justify-between">
+                                    <div className="flex items-center justify-between gap-2">
                                         <span className="font-medium">
                                             {r.code} v{r.version}
                                         </span>
-                                        <Badge variant={r.is_active ? 'default' : 'secondary'}>
-                                            {r.is_active ? 'Aktif' : 'Draft'}
-                                        </Badge>
+                                        <div className="flex items-center gap-2">
+                                            <Badge variant={r.is_active ? 'default' : 'secondary'}>
+                                                {r.is_active ? 'Aktif' : 'Draft'}
+                                            </Badge>
+                                            {!r.is_active && canManageRules && (
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    onClick={() => router.post(`/risk/rules/${r.id}/approve`)}
+                                                >
+                                                    Aktifkan
+                                                </Button>
+                                            )}
+                                        </div>
                                     </div>
                                     <div className="space-y-1">
                                         {r.factors_json.map((f) => (

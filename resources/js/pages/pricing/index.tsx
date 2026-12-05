@@ -1,3 +1,4 @@
+import { FlashBanner } from '@/components/flash-banner';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -43,12 +44,14 @@ const breadcrumbs: BreadcrumbItem[] = [
 export default function PricingIndex({
     ruleSets,
     hasActiveRule,
+    canManageRules,
     simulation,
     simulationError,
     filters,
 }: {
     ruleSets: RuleSetItem[];
     hasActiveRule: boolean;
+    canManageRules: boolean;
     simulation: SimulationResult | null;
     simulationError: string | null;
     filters: { base_price: string; days: string; discount_rate: string; extra_amount: string; risk_level: string };
@@ -64,6 +67,7 @@ export default function PricingIndex({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dynamic Pricing" />
             <div className="flex flex-1 flex-col gap-4 p-4">
+                <FlashBanner />
                 {!hasActiveRule && (
                     <Alert>
                         <AlertTriangle className="h-4 w-4" />
@@ -180,13 +184,24 @@ export default function PricingIndex({
                             ) : (
                                 ruleSets.map((r) => (
                                     <div key={r.id} className="space-y-1 rounded-md border p-3 text-sm">
-                                        <div className="flex items-center justify-between">
+                                        <div className="flex items-center justify-between gap-2">
                                             <span className="font-medium">
                                                 {r.code} v{r.version} ({r.formula_key})
                                             </span>
-                                            <Badge variant={r.is_active ? 'default' : 'secondary'}>
-                                                {r.is_active ? 'Aktif' : 'Draft / Non-aktif'}
-                                            </Badge>
+                                            <div className="flex items-center gap-2">
+                                                <Badge variant={r.is_active ? 'default' : 'secondary'}>
+                                                    {r.is_active ? 'Aktif' : 'Draft / Non-aktif'}
+                                                </Badge>
+                                                {!r.is_active && canManageRules && (
+                                                    <Button
+                                                        size="sm"
+                                                        variant="outline"
+                                                        onClick={() => router.post(`/pricing/rules/${r.id}/approve`)}
+                                                    >
+                                                        Aktifkan
+                                                    </Button>
+                                                )}
+                                            </div>
                                         </div>
                                         <pre className="bg-muted overflow-x-auto rounded p-2 text-xs">
                                             {JSON.stringify(r.config_json, null, 2)}
