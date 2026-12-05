@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Calculator, CalendarRange, Folder, LayoutGrid, ShieldAlert, ShieldCheck, ClipboardList } from 'lucide-react';
+import { Calculator, CalendarRange, ClipboardList, Folder, LayoutGrid, ShieldAlert, ShieldCheck, Wrench } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [
@@ -35,6 +35,9 @@ export function AppSidebar() {
             : []),
         ...(canAny('risk.view', 'risk.review', 'risk.manage-rules')
             ? [{ title: 'Risk & Fraud', url: '/risk', icon: ShieldAlert }]
+            : []),
+        ...(canAny('maintenance.view', 'maintenance.execute', 'maintenance.manage-work-orders', 'maintenance.manage-schedules')
+            ? [{ title: 'Maintenance', url: '/maintenance', icon: Wrench }]
             : []),
         ...(canAny('rbac.manage')
             ? [{ title: 'RBAC & Cabang', url: '/admin/rbac', icon: ShieldCheck }]

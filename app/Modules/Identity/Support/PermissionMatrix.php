@@ -35,19 +35,26 @@ final class PermissionMatrix
             RoleName::AdminRental->value => [
                 'reservation.view', 'reservation.create', 'reservation.update', 'reservation.cancel',
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
+                'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
+                'maintenance.verify', 'maintenance.manage-spare-parts',
             ],
             RoleName::ManagerCabang->value => [
                 // reservation.approve masih OPEN secara detail; diberikan sesuai matriks yang disetujui.
                 'reservation.view', 'reservation.approve',
                 'pricing.view', 'risk.view', 'risk.review',
                 'bi.view-full', 'dss.view', 'audit.view',
+                'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
+                'maintenance.verify', 'maintenance.manage-spare-parts',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
             ],
-            RoleName::Teknisi->value => [],
+            RoleName::Teknisi->value => [
+                'maintenance.view', 'maintenance.execute', 'maintenance.manage-spare-parts',
+            ],
             RoleName::Owner->value => [
                 'reservation.view', 'pricing.view', 'bi.view-full', 'dss.view', 'audit.view',
+                'maintenance.view',
             ],
             RoleName::SystemAdministrator->value => [
                 'rbac.manage',
