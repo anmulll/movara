@@ -2,6 +2,7 @@
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Identity\Http\Controllers\RbacController;
+use App\Modules\Monitoring\Http\Controllers\MonitoringController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
 use App\Modules\Risk\Http\Controllers\RiskController;
@@ -29,11 +30,22 @@ Route::middleware(['auth'])->group(function () {
     Route::get('risk', [RiskController::class, 'index'])->name('risk.index');
     Route::post('risk/{assessment}/review', [RiskController::class, 'review'])->name('risk.review');
 
+    Route::get('monitoring', [MonitoringController::class, 'index'])->name('monitoring.index');
+    Route::post('monitoring/devices', [MonitoringController::class, 'storeDevice'])->name('monitoring.devices.store');
+    Route::post('monitoring/devices/{device}/status', [MonitoringController::class, 'updateDeviceStatus'])->name('monitoring.devices.status');
+    Route::post('monitoring/geofences', [MonitoringController::class, 'storeGeofence'])->name('monitoring.geofences.store');
+    Route::post('monitoring/geofences/{geofence}/toggle', [MonitoringController::class, 'toggleGeofence'])->name('monitoring.geofences.toggle');
+    Route::post('monitoring/simulate', [MonitoringController::class, 'simulatePayload'])->name('monitoring.simulate');
+
     Route::get('admin/rbac', [RbacController::class, 'index'])->name('rbac.index');
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
 });
+
+Route::post('api/monitoring/gps/ingest', [MonitoringController::class, 'ingestWebhook'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('monitoring.gps.ingest');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

@@ -35,12 +35,14 @@ final class PermissionMatrix
             RoleName::AdminRental->value => [
                 'reservation.view', 'reservation.create', 'reservation.update', 'reservation.cancel',
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
+                'monitoring.view', 'monitoring.manage-devices', 'monitoring.manage-geofences', 'monitoring.simulate',
             ],
             RoleName::ManagerCabang->value => [
                 // reservation.approve masih OPEN secara detail; diberikan sesuai matriks yang disetujui.
                 'reservation.view', 'reservation.approve',
                 'pricing.view', 'risk.view', 'risk.review',
                 'bi.view-full', 'dss.view', 'audit.view',
+                'monitoring.view', 'monitoring.manage-devices', 'monitoring.manage-geofences', 'monitoring.simulate',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
@@ -48,6 +50,7 @@ final class PermissionMatrix
             RoleName::Teknisi->value => [],
             RoleName::Owner->value => [
                 'reservation.view', 'pricing.view', 'bi.view-full', 'dss.view', 'audit.view',
+                'monitoring.view',
             ],
             RoleName::SystemAdministrator->value => [
                 'rbac.manage',
