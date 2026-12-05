@@ -99,7 +99,7 @@ export default function RbacIndex({
                         {filteredUsers.map((u) => {
                             const state = edits[u.id] ?? { role: u.role, branch_ids: u.branch_ids };
                             return (
-                                <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm">
+                                <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3 text-sm">
                                     <div className="min-w-48">
                                         <div className="font-medium">{u.name}</div>
                                         <div className="text-muted-foreground text-xs">{u.email}</div>

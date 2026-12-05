@@ -569,7 +569,7 @@ export default function MonitoringIndex({
                                 <textarea
                                     id="gf_json"
                                     rows={7}
-                                    className="border-input bg-background w-full rounded-md border p-2 font-mono text-xs"
+                                    className="border-input bg-background w-full rounded-xl border p-2.5 font-mono text-xs"
                                     value={geofenceForm.data.geometry_geojson}
                                     onChange={(e) => geofenceForm.setData('geometry_geojson', e.target.value)}
                                     required

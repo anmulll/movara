@@ -203,7 +203,7 @@ export default function AdminCustomersIndex({
                                         ) : (
                                             <div className="space-y-2">
                                                 {customer.documents.map((doc) => (
-                                                    <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3">
+                                                    <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
                                                         <div>
                                                             <div className="font-medium">{doc.document_type}</div>
                                                             <div className="text-xs text-muted-foreground">
@@ -260,7 +260,7 @@ export default function AdminCustomersIndex({
                                                     <div className="grid gap-1">
                                                         <Label className="text-xs">Tetapkan Membership</Label>
                                                         <select
-                                                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                                                            className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
                                                             value={selectedMembership[customer.id] ?? String(membershipLevels[0].id)}
                                                             onChange={(e) =>
                                                                 setSelectedMembership((prev) => ({
@@ -287,7 +287,7 @@ export default function AdminCustomersIndex({
                                                     <div className="grid gap-1">
                                                         <Label className="text-xs">Status Akun</Label>
                                                         <select
-                                                            className="h-9 rounded-md border border-input bg-background px-3 text-sm"
+                                                            className="h-9 rounded-lg border border-input bg-background px-3 text-sm"
                                                             value={selectedStatus[customer.id] ?? customer.account_status}
                                                             onChange={(e) =>
                                                                 setSelectedStatus((prev) => ({

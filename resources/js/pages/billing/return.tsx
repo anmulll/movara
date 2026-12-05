@@ -1,4 +1,4 @@
-import { PageShell, StatusBadge } from '@/components/studio-ui';
+import { PageHeader, PageShell, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,6 +43,10 @@ export default function BillingReturn({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Status Pembayaran" />
             <PageShell className="max-w-2xl">
+                <PageHeader
+                    title="Status Pembayaran"
+                    description="Verifikasi status transaksi pembayaran Anda secara real-time."
+                />
                 <Card className="metric-card-surface">
                     <CardHeader>
                         <div className="flex items-center gap-2">
@@ -69,7 +73,7 @@ export default function BillingReturn({
                         </Alert>
 
                         {invoice && (
-                            <div className="space-y-2 rounded-md border p-3 text-sm">
+                            <div className="bg-muted/20 space-y-2 rounded-xl border p-4 text-sm tabular-nums">
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Invoice</span>
                                     <span className="font-medium">{invoice.invoice_number}</span>

@@ -315,7 +315,7 @@ export default function RiskIndex({
                         </CardHeader>
                         <CardContent className="space-y-3 text-xs">
                             {ruleSets.map((r) => (
-                                <div key={r.id} className="space-y-2 rounded-md border p-3">
+                                <div key={r.id} className="space-y-2 rounded-xl border p-3">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="font-medium">
                                             {r.code} v{r.version}

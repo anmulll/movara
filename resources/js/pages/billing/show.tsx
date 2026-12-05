@@ -284,7 +284,7 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                         ) : (
                             <div className="grid gap-3">
                                 {invoice.payments.map((p) => (
-                                    <div key={p.id} className="space-y-3 rounded-md border p-3 text-sm">
+                                    <div key={p.id} className="space-y-3 rounded-xl border p-3 text-sm">
                                         <div className="flex flex-wrap items-center justify-between gap-3">
                                             <div className="space-y-1">
                                                 <div className="flex items-center gap-2">
@@ -405,7 +405,7 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                             ) : (
                                 <div className="grid gap-2">
                                     {invoice.notifications.map((n) => (
-                                        <div key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-xs">
+                                        <div key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-xs">
                                             <div className="space-y-0.5">
                                                 <div className="flex items-center gap-2">
                                                     <span className="font-medium">{n.provider_event_key}</span>

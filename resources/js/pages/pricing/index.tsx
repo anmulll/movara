@@ -212,7 +212,7 @@ export default function PricingIndex({
                                 <p className="text-muted-foreground text-sm">Belum ada rule set tersimpan.</p>
                             ) : (
                                 ruleSets.map((r) => (
-                                    <div key={r.id} className="space-y-1 rounded-md border p-3 text-sm">
+                                    <div key={r.id} className="space-y-1 rounded-xl border p-3 text-sm">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="font-medium">
                                                 {r.code} v{r.version} ({r.formula_key})

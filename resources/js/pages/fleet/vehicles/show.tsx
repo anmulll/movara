@@ -162,7 +162,7 @@ export default function FleetVehiclesShow({
                                 <p className="text-muted-foreground">Belum ada riwayat perubahan status.</p>
                             ) : (
                                 (vehicle.status_histories ?? []).map((h) => (
-                                    <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2.5">
+                                    <div key={h.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-2.5">
                                         <div>
                                             <div className="flex items-center gap-2">
                                                 <StatusBadge status={h.to_status} />

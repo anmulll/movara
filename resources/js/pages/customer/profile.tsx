@@ -357,7 +357,7 @@ export default function CustomerProfilePage({
                                             <Label htmlFor="document_type">Jenis Dokumen</Label>
                                             <select
                                                 id="document_type"
-                                                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                                                className="border-input bg-background h-9 rounded-lg border px-3 text-sm"
                                                 value={documentForm.data.document_type}
                                                 onChange={(e) => documentForm.setData('document_type', e.target.value)}
                                             >
@@ -566,7 +566,7 @@ export default function CustomerProfilePage({
                                             <Label htmlFor="rating">Rating (1–5)</Label>
                                             <select
                                                 id="rating"
-                                                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                                                className="border-input bg-background h-9 rounded-lg border px-3 text-sm"
                                                 value={reviewForm.data.rating}
                                                 onChange={(e) => reviewForm.setData('rating', Number(e.target.value))}
                                             >
