@@ -4,7 +4,21 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Activity, BarChart3, Calculator, CalendarRange, ClipboardList, Compass, ShieldAlert, ShieldCheck } from 'lucide-react';
+import {
+    Activity,
+    ArrowUpRight,
+    BarChart3,
+    Building2,
+    Calculator,
+    CalendarRange,
+    ClipboardList,
+    Compass,
+    LayoutGrid,
+    Plus,
+    ShieldAlert,
+    ShieldCheck,
+    UserCheck,
+} from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -17,6 +31,7 @@ export default function Dashboard() {
     const { auth } = usePage<SharedData>().props;
     const perms = new Set(auth.permissions ?? []);
     const canAny = (...list: string[]) => list.some((p) => perms.has(p));
+    const canCreateReservation = perms.has('reservation.create');
 
     const modules = [
         {
@@ -80,35 +95,82 @@ export default function Dashboard() {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dashboard MOVARA" />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Selamat datang, {auth.user.name}</CardTitle>
-                        <CardDescription>MOVARA — Vehicle Rental Management System</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="text-muted-foreground">Role:</span>
-                        {auth.roles.length > 0 ? (
-                            auth.roles.map((r) => (
-                                <Badge key={r} variant="secondary">
-                                    {r}
-                                </Badge>
-                            ))
-                        ) : (
-                            <Badge variant="outline">Belum ada role</Badge>
-                        )}
-                        {auth.branches.length > 0 && (
-                            <>
-                                <span className="text-muted-foreground ml-3">Cabang:</span>
-                                {auth.branches.map((b) => (
+            <div className="mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 md:p-6">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                        <h1 className="text-2xl font-semibold tracking-tight md:text-[27px]">Selamat datang, {auth.user.name}</h1>
+                        <p className="text-muted-foreground mt-1 text-sm">MOVARA — Vehicle Rental Management System</p>
+                    </div>
+                    {canCreateReservation && (
+                        <Button asChild size="sm" className="shrink-0">
+                            <Link href="/reservations/create">
+                                <Plus className="size-4" />
+                                Buat Reservasi
+                            </Link>
+                        </Button>
+                    )}
+                </div>
+
+                <div className="grid gap-4 md:grid-cols-3">
+                    <Card className="metric-card-surface">
+                        <CardHeader className="pb-2">
+                            <div className="bg-muted text-muted-foreground mb-2 flex size-8 items-center justify-center rounded-lg border">
+                                <UserCheck className="size-4" />
+                            </div>
+                            <CardDescription>Role Aktif</CardDescription>
+                            <CardTitle className="text-2xl font-semibold tracking-tight">{auth.roles.length}</CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-1.5">
+                            {auth.roles.length > 0 ? (
+                                auth.roles.map((r) => (
+                                    <Badge key={r} variant="secondary">
+                                        {r}
+                                    </Badge>
+                                ))
+                            ) : (
+                                <Badge variant="outline">Belum ada role</Badge>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card className="metric-card-surface">
+                        <CardHeader className="pb-2">
+                            <div className="bg-muted text-muted-foreground mb-2 flex size-8 items-center justify-center rounded-lg border">
+                                <Building2 className="size-4" />
+                            </div>
+                            <CardDescription>Cakupan Cabang</CardDescription>
+                            <CardTitle className="text-2xl font-semibold tracking-tight">
+                                {auth.branches.length > 0 ? auth.branches.length : 'Semua'}
+                            </CardTitle>
+                        </CardHeader>
+                        <CardContent className="flex flex-wrap gap-1.5">
+                            {auth.branches.length > 0 ? (
+                                auth.branches.map((b) => (
                                     <Badge key={b.id} variant="outline">
                                         {b.code} — {b.name}
                                     </Badge>
-                                ))}
-                            </>
-                        )}
-                    </CardContent>
-                </Card>
+                                ))
+                            ) : (
+                                <span className="text-muted-foreground text-xs">Akses sesuai role pengguna</span>
+                            )}
+                        </CardContent>
+                    </Card>
+
+                    <Card className="metric-card-surface">
+                        <CardHeader className="pb-2">
+                            <div className="bg-muted text-muted-foreground mb-2 flex size-8 items-center justify-center rounded-lg border">
+                                <LayoutGrid className="size-4" />
+                            </div>
+                            <CardDescription>Modul Tersedia</CardDescription>
+                            <CardTitle className="text-2xl font-semibold tracking-tight">{modules.length}</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            <span className="text-muted-foreground text-xs">
+                                Gunakan Ctrl+K atau sidebar untuk navigasi cepat
+                            </span>
+                        </CardContent>
+                    </Card>
+                </div>
 
                 {modules.length === 0 ? (
                     <Card>
@@ -120,19 +182,22 @@ export default function Dashboard() {
                         </CardHeader>
                     </Card>
                 ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {modules.map((m) => (
-                            <Card key={m.href} className="flex flex-col justify-between">
+                            <Card key={m.href} className="metric-card-surface flex flex-col justify-between transition-colors hover:border-foreground/25">
                                 <CardHeader>
-                                    <div className="flex items-center gap-2">
-                                        <m.icon className="text-primary h-5 w-5" />
-                                        <CardTitle className="text-base">{m.title}</CardTitle>
+                                    <div className="bg-muted text-foreground mb-2 flex size-9 items-center justify-center rounded-lg border">
+                                        <m.icon className="size-4" />
                                     </div>
-                                    <CardDescription>{m.desc}</CardDescription>
+                                    <CardTitle className="text-base font-semibold">{m.title}</CardTitle>
+                                    <CardDescription className="text-xs leading-relaxed">{m.desc}</CardDescription>
                                 </CardHeader>
                                 <CardContent>
-                                    <Button asChild size="sm" variant="outline">
-                                        <Link href={m.href}>Buka Modul</Link>
+                                    <Button asChild size="sm" variant="outline" className="w-full justify-between">
+                                        <Link href={m.href}>
+                                            <span>Buka Modul</span>
+                                            <ArrowUpRight className="size-4" />
+                                        </Link>
                                     </Button>
                                 </CardContent>
                             </Card>
