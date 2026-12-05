@@ -108,7 +108,8 @@ class ReservationTest extends TestCase
 
     public function test_unrentable_vehicle_is_not_available(): void
     {
-        $this->app->bind(VehicleEligibility::class, fn () => new class implements VehicleEligibility {
+        $this->app->bind(VehicleEligibility::class, fn () => new class implements VehicleEligibility
+        {
             public function isRentable(int $vehicleId, CarbonInterface $start, CarbonInterface $end): bool
             {
                 return $vehicleId !== 99; // 99 = maintenance
@@ -125,7 +126,8 @@ class ReservationTest extends TestCase
 
     public function test_ineligible_customer_cannot_book(): void
     {
-        $this->app->bind(CustomerEligibility::class, fn () => new class implements CustomerEligibility {
+        $this->app->bind(CustomerEligibility::class, fn () => new class implements CustomerEligibility
+        {
             public function isEligible(int $customerId): bool
             {
                 return false;
@@ -187,8 +189,10 @@ class ReservationTest extends TestCase
     {
         $other = Branch::create(['code' => 'GWA', 'name' => 'Gowa']);
 
-        $c1 = User::factory()->create(); $c1->assignRole(RoleName::Customer->value);
-        $c2 = User::factory()->create(); $c2->assignRole(RoleName::Customer->value);
+        $c1 = User::factory()->create();
+        $c1->assignRole(RoleName::Customer->value);
+        $c2 = User::factory()->create();
+        $c2->assignRole(RoleName::Customer->value);
         $r = $this->book(10, '+1 day', '+3 days', 1, $c1->id);
 
         $this->assertTrue($c1->can('view', $r));
@@ -196,12 +200,14 @@ class ReservationTest extends TestCase
         $this->assertTrue($c1->can('cancel', $r));
         $this->assertFalse($c2->can('cancel', $r));
 
-        $admin = User::factory()->create(); $admin->assignRole(RoleName::AdminRental->value);
+        $admin = User::factory()->create();
+        $admin->assignRole(RoleName::AdminRental->value);
         $this->assertFalse($admin->can('view', $r));  // belum ditugaskan ke cabang
         $admin->branches()->attach($this->branch->id);
         $this->assertTrue($admin->fresh()->can('view', $r));
 
-        $admin2 = User::factory()->create(); $admin2->assignRole(RoleName::AdminRental->value);
+        $admin2 = User::factory()->create();
+        $admin2->assignRole(RoleName::AdminRental->value);
         $admin2->branches()->attach($other->id);
         $this->assertFalse($admin2->can('view', $r));  // cabang lain
 

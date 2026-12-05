@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class RiskAssessmentFactor extends Model
 {
     public $timestamps = false;
+
     protected $guarded = [];
 
     protected function casts(): array

@@ -27,9 +27,14 @@ class RiskTest extends TestCase
 
     private function fakeSignals(array $scores): void
     {
-        $this->app->bind(RiskSignals::class, fn () => new class($scores) implements RiskSignals {
+        $this->app->bind(RiskSignals::class, fn () => new class($scores) implements RiskSignals
+        {
             public function __construct(private array $s) {}
-            public function normalizedScores(int $customerId, ?int $reservationId = null): array { return $this->s; }
+
+            public function normalizedScores(int $customerId, ?int $reservationId = null): array
+            {
+                return $this->s;
+            }
         });
     }
 

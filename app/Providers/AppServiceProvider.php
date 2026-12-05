@@ -3,23 +3,23 @@
 namespace App\Providers;
 
 use App\Modules\Audit\Listeners\LogAuthenticationActivity;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Auth\Events\Logout;
+use App\Modules\Fleet\Models\Vehicle;
+use App\Modules\Fleet\Models\VehicleCategory;
+use App\Modules\Fleet\Policies\VehicleCategoryPolicy;
+use App\Modules\Fleet\Policies\VehiclePolicy;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Policies\ReservationPolicy;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Gate;
 use App\Modules\Reservation\Support\UnintegratedCustomerEligibility;
 use App\Modules\Reservation\Support\UnintegratedVehicleEligibility;
 use App\Modules\Risk\Support\UnintegratedRiskSignals;
 use App\Shared\Support\Contracts\CustomerEligibility;
 use App\Shared\Support\Contracts\RiskSignals;
 use App\Shared\Support\Contracts\VehicleEligibility;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
-use App\Modules\Fleet\Models\Vehicle;
-use App\Modules\Fleet\Models\VehicleCategory;
-use App\Modules\Fleet\Policies\VehicleCategoryPolicy;
-use App\Modules\Fleet\Policies\VehiclePolicy;
 
 class AppServiceProvider extends ServiceProvider
 {

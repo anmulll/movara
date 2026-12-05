@@ -15,7 +15,7 @@ class VehicleCategory extends Model
     {
         return VehicleCategoryFactory::new();
     }
-    
+
     protected $fillable = ['code', 'name', 'description', 'base_daily_rate', 'is_active'];
 
     protected function casts(): array
