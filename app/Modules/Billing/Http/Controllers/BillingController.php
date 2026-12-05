@@ -4,12 +4,16 @@ namespace App\Modules\Billing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Enums\InvoiceStatus;
+use App\Modules\Billing\Enums\PaymentStatus;
 use App\Modules\Billing\Exceptions\BillingException;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Billing\Models\InvoiceItem;
 use App\Modules\Billing\Models\Payment;
+use App\Modules\Billing\Models\PaymentNotification;
+use App\Modules\Billing\Models\Refund;
 use App\Modules\Billing\Services\CreateInvoiceForReservation;
 use App\Modules\Billing\Services\CreatePaymentRequest;
+use App\Modules\Billing\Services\ReconcilePaymentStatus;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Models\Reservation;
@@ -98,12 +102,17 @@ class BillingController extends Controller
 
         $invoice->load([
             'items' => fn ($q) => $q->orderBy('id'),
-            'payments' => fn ($q) => $q->latest('id'),
+            'payments' => fn ($q) => $q->with([
+                'refunds' => fn ($rq) => $rq->with(['requester:id,name', 'approver:id,name'])->latest('id'),
+                'notifications' => fn ($nq) => $nq->latest('id'),
+            ])->latest('id'),
             'reservation:id,booking_code,status,start_at,end_at,hold_expires_at,created_by',
             'branch:id,code,name',
         ]);
 
         $user = $request->user();
+        $canViewNotifications = $user->can('billing.payment.view') && $user->canAccessBranch($invoice->branch_id);
+        $canReconcile = $user->can('billing.payment.reconcile') && $user->canAccessBranch($invoice->branch_id);
 
         return Inertia::render('billing/show', [
             'invoice' => [
@@ -124,6 +133,7 @@ class BillingController extends Controller
                 'due_at' => $invoice->due_at?->format('Y-m-d H:i'),
                 'paid_at' => $invoice->paid_at?->format('Y-m-d H:i'),
                 'can_pay' => $invoice->status->isPayable() && $user->can('createPayment', $invoice),
+                'can_view_notifications' => $canViewNotifications,
                 'items' => $invoice->items->map(fn (InvoiceItem $item) => [
                     'id' => $item->id,
                     'source_type' => $item->source_type,
@@ -145,7 +155,38 @@ class BillingController extends Controller
                     'verified_at' => $p->verified_at?->format('Y-m-d H:i'),
                     'failure_reason' => $p->failure_reason,
                     'created_at' => $p->created_at?->format('Y-m-d H:i'),
+                    'can_reconcile' => $canReconcile && $p->status === PaymentStatus::Pending,
+                    'can_request_refund' => $p->status === PaymentStatus::Paid && $user->can('request', [Refund::class, $p]),
+                    'refunds' => $p->refunds->map(fn (Refund $rf) => [
+                        'id' => $rf->id,
+                        'refund_reference' => $rf->refund_reference,
+                        'amount' => $rf->amount,
+                        'currency' => $rf->currency,
+                        'status' => $rf->status->value,
+                        'reason' => $rf->reason,
+                        'provider_refund_reference' => $rf->provider_refund_reference,
+                        'requested_by_name' => $rf->requester?->name,
+                        'approved_by_name' => $rf->approver?->name,
+                        'approved_at' => $rf->approved_at?->format('Y-m-d H:i'),
+                        'processed_at' => $rf->processed_at?->format('Y-m-d H:i'),
+                        'rejection_reason' => $rf->rejection_reason,
+                        'can_decide' => $rf->status->value === 'REQUESTED' && $user->can('decide', $rf),
+                    ])->all(),
                 ])->all(),
+                'notifications' => $canViewNotifications
+                    ? $invoice->payments->flatMap(fn (Payment $p) => $p->notifications)
+                        ->sortByDesc('id')
+                        ->values()
+                        ->map(fn (PaymentNotification $n) => [
+                            'id' => $n->id,
+                            'provider_event_key' => $n->provider_event_key,
+                            'signature_valid' => $n->signature_valid,
+                            'processing_status' => $n->processing_status,
+                            'error_message' => $n->error_message,
+                            'received_at' => $n->received_at?->format('Y-m-d H:i:s'),
+                            'processed_at' => $n->processed_at?->format('Y-m-d H:i:s'),
+                        ])->all()
+                    : [],
             ],
         ]);
     }
@@ -198,7 +239,8 @@ class BillingController extends Controller
         $user = $request->user();
         $returnUrl = config('doku.return_url')
             ?: route('billing.payments.return', ['invoice' => $invoice->id]);
-        $notificationUrl = config('doku.notification_url') ?: null;
+        $notificationUrl = config('doku.notification_url')
+            ?: route('webhooks.doku.notification');
 
         try {
             $payment = $creator->handle(
@@ -217,6 +259,27 @@ class BillingController extends Controller
             return redirect()
                 ->route('billing.invoices.show', $invoice)
                 ->with('success', "Payment request {$payment->merchant_order_id} dibuat.");
+        } catch (BillingException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+    }
+
+    public function reconcilePayment(
+        Request $request,
+        Payment $payment,
+        ReconcilePaymentStatus $reconciler,
+    ): RedirectResponse {
+        $payment->loadMissing('invoice');
+        $user = $request->user();
+        abort_unless(
+            $user->can('billing.payment.reconcile') && $user->canAccessBranch($payment->invoice->branch_id),
+            403
+        );
+
+        try {
+            $updated = $reconciler->handle($payment->id, $user->id);
+
+            return back()->with('success', "Status {$updated->merchant_order_id} berhasil direkonsiliasi: {$updated->status->value}.");
         } catch (BillingException $e) {
             return back()->with('error', $e->getMessage());
         }

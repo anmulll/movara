@@ -2,6 +2,8 @@
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Billing\Http\Controllers\BillingController;
+use App\Modules\Billing\Http\Controllers\DokuWebhookController;
+use App\Modules\Billing\Http\Controllers\RefundController;
 use App\Modules\Identity\Http\Controllers\CustomerAdminController;
 use App\Modules\Identity\Http\Controllers\CustomerPortalController;
 use App\Modules\Identity\Http\Controllers\RbacController;
@@ -17,6 +19,9 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
+
+Route::post('webhooks/doku/notification', [DokuWebhookController::class, 'handle'])
+    ->name('webhooks.doku.notification');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {
@@ -34,6 +39,10 @@ Route::middleware(['auth'])->group(function () {
     Route::get('billing/invoices', [BillingController::class, 'index'])->name('billing.invoices.index');
     Route::get('billing/invoices/{invoice}', [BillingController::class, 'show'])->name('billing.invoices.show');
     Route::post('billing/invoices/{invoice}/payments', [BillingController::class, 'createPayment'])->name('billing.invoices.payments.store');
+    Route::post('billing/payments/{payment}/reconcile', [BillingController::class, 'reconcilePayment'])->name('billing.payments.reconcile');
+    Route::post('billing/payments/{payment}/refunds', [RefundController::class, 'store'])->name('billing.payments.refunds.store');
+    Route::post('billing/refunds/{refund}/approve', [RefundController::class, 'approve'])->name('billing.refunds.approve');
+    Route::post('billing/refunds/{refund}/reject', [RefundController::class, 'reject'])->name('billing.refunds.reject');
     Route::get('billing/payments/return', [BillingController::class, 'paymentReturn'])->name('billing.payments.return');
 
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
