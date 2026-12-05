@@ -13,9 +13,11 @@ use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Policies\ReservationPolicy;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use App\Modules\Intelligence\Support\UnintegratedBiMetricsSource;
 use App\Modules\Reservation\Support\UnintegratedCustomerEligibility;
 use App\Modules\Reservation\Support\UnintegratedVehicleEligibility;
 use App\Modules\Risk\Support\UnintegratedRiskSignals;
+use App\Shared\Support\Contracts\BiMetricsSource;
 use App\Shared\Support\Contracts\CustomerEligibility;
 use App\Shared\Support\Contracts\RiskSignals;
 use App\Shared\Support\Contracts\VehicleEligibility;
@@ -32,6 +34,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(VehicleEligibility::class, UnintegratedVehicleEligibility::class);
         $this->app->bind(CustomerEligibility::class, UnintegratedCustomerEligibility::class);
         $this->app->bind(RiskSignals::class, UnintegratedRiskSignals::class); // D-18
+        $this->app->bind(BiMetricsSource::class, UnintegratedBiMetricsSource::class); // D-21
     }
 
     /**
