@@ -1,5 +1,5 @@
+import { PageShell, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
@@ -42,8 +42,8 @@ export default function BillingReturn({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Status Pembayaran" />
-            <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4">
-                <Card>
+            <PageShell className="max-w-2xl">
+                <Card className="metric-card-surface">
                     <CardHeader>
                         <div className="flex items-center gap-2">
                             {isPaid ? (
@@ -82,7 +82,7 @@ export default function BillingReturn({
                                 )}
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Status Invoice</span>
-                                    <Badge variant={invoice.status === 'PAID' ? 'default' : 'secondary'}>{invoice.status}</Badge>
+                                    <StatusBadge status={invoice.status} />
                                 </div>
                                 {payment && (
                                     <div className="flex justify-between">
@@ -112,7 +112,7 @@ export default function BillingReturn({
                         </div>
                     </CardContent>
                 </Card>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

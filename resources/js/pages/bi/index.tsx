@@ -1,3 +1,4 @@
+import { PageHeader, PageShell, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -87,15 +88,12 @@ export default function BiIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Business Intelligence" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h1 className="text-xl font-semibold">Business Intelligence Dashboard</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Cakupan akses Anda: <Badge variant="outline">{dashboard.scope}</Badge>
-                        </p>
-                    </div>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Business Intelligence Dashboard"
+                    description="Ringkasan performa reservasi, pendapatan, armada, pelanggan, dan maintenance."
+                    badge={<StatusBadge status="info" label={`Scope: ${dashboard.scope}`} />}
+                />
 
                 {!dashboard.data_available && (
                     <Alert>
@@ -209,7 +207,7 @@ export default function BiIndex({
                         </Card>
                     )}
                 </div>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

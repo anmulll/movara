@@ -1,11 +1,11 @@
 import { FlashBanner } from '@/components/flash-banner';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { CreditCard, FileText } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, FileText, Receipt } from 'lucide-react';
 
 interface LatestPaymentSummary {
     merchant_order_id: string;
@@ -61,48 +61,54 @@ export default function BillingIndex({
         router.get('/billing/invoices', status ? { status } : {}, { preserveState: true, replace: true });
     };
 
+    const paidCount = invoices.filter((i) => i.status === 'PAID').length;
+    const unpaidCount = invoices.filter((i) => i.status === 'UNPAID').length;
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Pembayaran & Invoice" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-semibold">Pembayaran & Invoice</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Kelola invoice, pantau status payment attempt DOKU Checkout, dan riwayat pembayaran sesuai hak akses Anda.
-                        </p>
-                    </div>
-                </div>
+                <PageHeader
+                    title="Pembayaran & Invoice"
+                    description="Kelola invoice, pantau status payment attempt DOKU Checkout, dan riwayat pembayaran sesuai hak akses Anda."
+                    actions={
+                        <div className="border-border inline-flex flex-wrap rounded-lg border p-0.5">
+                            <Button size="sm" variant={statusFilter === '' ? 'secondary' : 'ghost'} onClick={() => applyFilter('')}>
+                                Semua
+                            </Button>
+                            {availableStatuses.map((status) => (
+                                <Button
+                                    key={status}
+                                    size="sm"
+                                    variant={statusFilter === status ? 'secondary' : 'ghost'}
+                                    onClick={() => applyFilter(status)}
+                                >
+                                    {status}
+                                </Button>
+                            ))}
+                        </div>
+                    }
+                />
 
-                <div className="flex flex-wrap gap-2">
-                    <Button size="sm" variant={statusFilter === '' ? 'default' : 'outline'} onClick={() => applyFilter('')}>
-                        Semua
-                    </Button>
-                    {availableStatuses.map((status) => (
-                        <Button
-                            key={status}
-                            size="sm"
-                            variant={statusFilter === status ? 'default' : 'outline'}
-                            onClick={() => applyFilter(status)}
-                        >
-                            {status}
-                        </Button>
-                    ))}
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Total Invoice" value={invoices.length} icon={Receipt} />
+                    <StatCard label="Lunas (PAID)" value={paidCount} icon={CheckCircle2} />
+                    <StatCard label="Menunggu Pembayaran" value={unpaidCount} icon={Clock} />
                 </div>
 
                 {invoices.length === 0 ? (
                     <Card>
-                        <CardHeader className="items-center text-center">
-                            <CreditCard className="text-muted-foreground mb-2 h-8 w-8" />
-                            <CardTitle className="text-base">Belum ada invoice</CardTitle>
-                            <CardDescription>
-                                {statusFilter
+                        <EmptyState
+                            icon={CreditCard}
+                            title="Belum ada invoice"
+                            description={
+                                statusFilter
                                     ? `Tidak ada invoice dengan status ${statusFilter}.`
-                                    : 'Invoice akan muncul setelah dibuat dari transaksi reservasi.'}
-                            </CardDescription>
-                        </CardHeader>
+                                    : 'Invoice akan muncul setelah dibuat dari transaksi reservasi.'
+                            }
+                        />
                     </Card>
                 ) : (
                     <div className="grid gap-3">
@@ -112,7 +118,7 @@ export default function BillingIndex({
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <CardTitle className="text-base">{inv.invoice_number}</CardTitle>
-                                            <Badge variant={badgeVariant(inv.status)}>{inv.status}</Badge>
+                                            <StatusBadge status={inv.status} />
                                         </div>
                                         <div className="font-semibold">{formatMoney(inv.total_amount, inv.currency)}</div>
                                     </div>
@@ -157,7 +163,7 @@ export default function BillingIndex({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

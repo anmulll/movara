@@ -1,4 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
+import { EmptyState, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -59,25 +60,32 @@ export default function PredictiveMaintenancePage({
     canGenerate: boolean;
     canSchedule: boolean;
 }) {
+    const highCount = predictions.filter((p) => p.predicted_risk === 'HIGH' || p.predicted_risk === 'CRITICAL').length;
+    const pendingCount = predictions.filter((p) => p.status === 'pending').length;
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Predictive Maintenance" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-semibold">Predictive Maintenance</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Rekomendasi kebutuhan servis berdasarkan odometer, umur, penggunaan, histori kerusakan, biaya, dan downtime.
-                        </p>
-                    </div>
-                    {canGenerate && (
-                        <Button onClick={() => router.post('/predictive-maintenance/generate')}>
-                            <Activity className="mr-2 h-4 w-4" />
-                            Jalankan Analisis Armada
-                        </Button>
-                    )}
+                <PageHeader
+                    title="Predictive Maintenance"
+                    description="Rekomendasi kebutuhan servis berdasarkan odometer, umur, penggunaan, histori kerusakan, biaya, dan downtime."
+                    actions={
+                        canGenerate ? (
+                            <Button size="sm" onClick={() => router.post('/predictive-maintenance/generate')}>
+                                <Activity className="size-4" />
+                                Jalankan Analisis Armada
+                            </Button>
+                        ) : undefined
+                    }
+                />
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Total Prediksi" value={predictions.length} icon={Activity} />
+                    <StatCard label="Risiko HIGH / CRITICAL" value={highCount} />
+                    <StatCard label="Menunggu Tindak Lanjut" value={pendingCount} />
                 </div>
 
                 <Alert>
@@ -90,26 +98,22 @@ export default function PredictiveMaintenancePage({
 
                 {predictions.length === 0 ? (
                     <Card>
-                        <CardHeader className="items-center text-center">
-                            <Activity className="text-muted-foreground mb-2 h-8 w-8" />
-                            <CardTitle className="text-base">Belum ada hasil analisis predictive maintenance</CardTitle>
-                            <CardDescription>
-                                Klik &ldquo;Jalankan Analisis Armada&rdquo; untuk mengevaluasi seluruh kendaraan pada cakupan cabang Anda.
-                            </CardDescription>
-                        </CardHeader>
+                        <EmptyState
+                            icon={Activity}
+                            title="Belum ada hasil analisis predictive maintenance"
+                            description="Klik 'Jalankan Analisis Armada' untuk mengevaluasi seluruh kendaraan pada cakupan cabang Anda."
+                        />
                     </Card>
                 ) : (
                     <div className="grid gap-3">
                         {predictions.map((p) => (
-                            <Card key={p.id}>
+                            <Card key={p.id} className="metric-card-surface">
                                 <CardHeader className="pb-2">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex flex-wrap items-center gap-2">
                                             <CardTitle className="text-base">{p.vehicle_label}</CardTitle>
-                                            <Badge variant={riskBadge(p.predicted_risk)}>
-                                                {p.predicted_risk} ({p.risk_score})
-                                            </Badge>
-                                            <Badge variant="outline">{p.status}</Badge>
+                                            <StatusBadge status={p.predicted_risk} label={`${p.predicted_risk} (${p.risk_score})`} />
+                                            <StatusBadge status={p.status} />
                                         </div>
                                         <span className="text-muted-foreground text-xs">
                                             {p.branch_name} • {p.model_version} • {p.generated_at}
@@ -161,7 +165,7 @@ export default function PredictiveMaintenancePage({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

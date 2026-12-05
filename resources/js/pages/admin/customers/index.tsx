@@ -1,4 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
+import { EmptyState, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
-import { Users } from 'lucide-react';
+import { Award, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 interface AdminDocItem {
@@ -110,35 +111,42 @@ export default function AdminCustomersIndex({
         );
     };
 
+    const verifiedCount = useMemo(() => customers.filter((c) => c.verification_status === 'verified').length, [customers]);
+    const pendingDocsTotal = useMemo(() => customers.reduce((sum, c) => sum + c.pending_documents_count, 0), [customers]);
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Kelola Pelanggan" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <Users className="h-5 w-5" /> Manajemen Pelanggan & Verifikasi
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Tinjau dokumen identitas/SIM, tetapkan level membership, dan kelola status akun pelanggan.
-                        </p>
-                    </div>
-                    <div className="w-full sm:w-72">
-                        <Input
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="Cari nama, email, atau status..."
-                        />
-                    </div>
+                <PageHeader
+                    title="Manajemen Pelanggan & Verifikasi"
+                    description="Tinjau dokumen identitas/SIM, tetapkan level membership, dan kelola status akun pelanggan."
+                    actions={
+                        <div className="w-full sm:w-72">
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari nama, email, atau status..."
+                            />
+                        </div>
+                    }
+                />
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Total Pelanggan" value={customers.length} icon={Users} />
+                    <StatCard label="Terverifikasi" value={verifiedCount} icon={ShieldCheck} />
+                    <StatCard label="Dokumen Menunggu Review" value={pendingDocsTotal} icon={Award} />
                 </div>
 
                 {filtered.length === 0 ? (
                     <Card>
-                        <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                            Tidak ada data pelanggan yang cocok.
-                        </CardContent>
+                        <EmptyState
+                            icon={UserCheck}
+                            title="Tidak Ada Pelanggan Cocok"
+                            description="Coba ubah kata kunci pencarian nama, email, atau status."
+                        />
                     </Card>
                 ) : (
                     <div className="space-y-4">
@@ -153,12 +161,8 @@ export default function AdminCustomersIndex({
                                             </CardDescription>
                                         </div>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <Badge variant={badgeVariant(customer.verification_status)}>
-                                                Verifikasi: {customer.verification_status}
-                                            </Badge>
-                                            <Badge variant={badgeVariant(customer.account_status)}>
-                                                Akun: {customer.account_status}
-                                            </Badge>
+                                            <StatusBadge status={customer.verification_status} label={`Verifikasi: ${customer.verification_status}`} />
+                                            <StatusBadge status={customer.account_status} label={`Akun: ${customer.account_status}`} />
                                             <Badge variant="outline">
                                                 {customer.membership_name ?? 'Non-Member'}
                                             </Badge>
@@ -182,9 +186,7 @@ export default function AdminCustomersIndex({
                                                             </div>
                                                         </div>
                                                         <div className="flex flex-wrap items-center gap-2">
-                                                            <Badge variant={badgeVariant(doc.verification_status)}>
-                                                                {doc.verification_status}
-                                                            </Badge>
+                                                            <StatusBadge status={doc.verification_status} />
                                                             <a
                                                                 href={doc.download_url}
                                                                 target="_blank"
@@ -291,7 +293,7 @@ export default function AdminCustomersIndex({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

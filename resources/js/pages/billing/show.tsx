@@ -1,4 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
+import { PageHeader, PageShell, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -155,36 +156,30 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`Invoice ${invoice.invoice_number}`} />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                        <Button size="sm" variant="outline" asChild>
-                            <Link href="/billing/invoices">
-                                <ArrowLeft className="mr-2 h-4 w-4" />
-                                Kembali
-                            </Link>
-                        </Button>
-                        <div>
-                            <div className="flex items-center gap-2">
-                                <h1 className="text-xl font-semibold">{invoice.invoice_number}</h1>
-                                <Badge variant={badgeVariant(invoice.status)}>{invoice.status}</Badge>
-                            </div>
-                            <p className="text-muted-foreground text-sm">
-                                {invoice.branch_name}
-                                {invoice.booking_code ? ` • Booking ${invoice.booking_code} (${invoice.reservation_status})` : ''}
-                            </p>
-                        </div>
-                    </div>
-
-                    {invoice.can_pay && (
-                        <Button onClick={handlePay} disabled={payForm.processing}>
-                            <CreditCard className="mr-2 h-4 w-4" />
-                            {payForm.processing ? 'Membuat Checkout DOKU...' : 'Bayar via DOKU Checkout'}
-                        </Button>
-                    )}
-                </div>
+                <PageHeader
+                    title={invoice.invoice_number}
+                    description={`${invoice.branch_name}${invoice.booking_code ? ` • Booking ${invoice.booking_code} (${invoice.reservation_status})` : ''}`}
+                    badge={<StatusBadge status={invoice.status} />}
+                    actions={
+                        <>
+                            <Button size="sm" variant="outline" asChild>
+                                <Link href="/billing/invoices">
+                                    <ArrowLeft className="size-4" />
+                                    Kembali
+                                </Link>
+                            </Button>
+                            {invoice.can_pay && (
+                                <Button size="sm" onClick={handlePay} disabled={payForm.processing}>
+                                    <CreditCard className="size-4" />
+                                    {payForm.processing ? 'Membuat Checkout DOKU...' : 'Bayar via DOKU Checkout'}
+                                </Button>
+                            )}
+                        </>
+                    }
+                />
 
                 {activePendingPayment && invoice.status === 'UNPAID' && (
                     <Alert>
@@ -499,7 +494,7 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                         </form>
                     </DialogContent>
                 </Dialog>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

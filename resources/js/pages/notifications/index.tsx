@@ -1,4 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
+import { EmptyState, PageHeader, PageShell, StatusBadge } from '@/components/studio-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,12 +31,6 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Notifikasi', href: '/notifications' },
 ];
 
-function deliveryVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-    if (status === 'sent') return 'default';
-    if (status === 'failed') return 'destructive';
-    return 'secondary';
-}
-
 export default function NotificationsIndex({
     notifications,
     filter,
@@ -60,65 +55,65 @@ export default function NotificationsIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Notifikasi" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-                            <Bell className="h-5 w-5" /> Inbox Notifikasi
-                            {unreadCount > 0 && <Badge>{unreadCount} belum dibaca</Badge>}
-                        </h1>
-                        <p className="text-sm text-muted-foreground">
-                            Pemberitahuan aktivitas booking, pembayaran, pickup/return, maintenance, risiko, dan geofence.
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Button
-                            size="sm"
-                            variant={filter === 'all' ? 'default' : 'outline'}
-                            onClick={() => switchFilter('all')}
-                        >
-                            Semua
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant={filter === 'unread' ? 'default' : 'outline'}
-                            onClick={() => switchFilter('unread')}
-                        >
-                            Belum Dibaca
-                        </Button>
-                        <Button
-                            size="sm"
-                            variant="secondary"
-                            disabled={unreadCount === 0}
-                            onClick={markAllRead}
-                        >
-                            <CheckCheck className="mr-1.5 h-4 w-4" /> Tandai Semua Dibaca
-                        </Button>
-                    </div>
-                </div>
+                <PageHeader
+                    title="Inbox Notifikasi"
+                    description="Pemberitahuan aktivitas booking, pembayaran, pickup/return, maintenance, risiko, dan geofence."
+                    badge={unreadCount > 0 ? <Badge>{unreadCount} belum dibaca</Badge> : undefined}
+                    actions={
+                        <>
+                            <div className="border-border inline-flex rounded-lg border p-0.5">
+                                <Button
+                                    size="sm"
+                                    variant={filter === 'all' ? 'secondary' : 'ghost'}
+                                    onClick={() => switchFilter('all')}
+                                >
+                                    Semua
+                                </Button>
+                                <Button
+                                    size="sm"
+                                    variant={filter === 'unread' ? 'secondary' : 'ghost'}
+                                    onClick={() => switchFilter('unread')}
+                                >
+                                    Belum Dibaca
+                                </Button>
+                            </div>
+                            <Button size="sm" variant="outline" disabled={unreadCount === 0} onClick={markAllRead}>
+                                <CheckCheck className="size-4" /> Tandai Semua Dibaca
+                            </Button>
+                        </>
+                    }
+                />
 
                 {notifications.length === 0 ? (
                     <Card>
-                        <CardContent className="py-10 text-center text-sm text-muted-foreground">
-                            {filter === 'unread'
-                                ? 'Tidak ada notifikasi yang belum dibaca.'
-                                : 'Belum ada notifikasi untuk akun Anda.'}
-                        </CardContent>
+                        <EmptyState
+                            icon={Bell}
+                            title={filter === 'unread' ? 'Semua Notifikasi Sudah Dibaca' : 'Belum Ada Notifikasi'}
+                            description={
+                                filter === 'unread'
+                                    ? 'Tidak ada notifikasi yang belum dibaca saat ini.'
+                                    : 'Pemberitahuan sistem akan muncul di sini saat ada aktivitas baru.'
+                            }
+                        />
                     </Card>
                 ) : (
                     <div className="space-y-3">
                         {notifications.map((item) => (
-                            <Card key={item.id} className={item.read_at ? 'opacity-80' : 'border-primary/40'}>
+                            <Card
+                                key={item.id}
+                                className={item.read_at ? 'opacity-80' : 'metric-card-surface border-primary/40'}
+                            >
                                 <CardHeader className="pb-2">
                                     <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div>
                                             <CardTitle className="flex items-center gap-2 text-base">
                                                 {item.title}
-                                                {!item.read_at && <Badge>Baru</Badge>}
+                                                {!item.read_at && <StatusBadge status="info" label="Baru" />}
                                             </CardTitle>
-                                            <CardDescription>
+                                            <CardDescription className="mt-0.5 text-xs">
                                                 {item.event_code} • {item.created_at ?? '-'}
                                             </CardDescription>
                                         </div>
@@ -130,13 +125,15 @@ export default function NotificationsIndex({
                                     </div>
                                 </CardHeader>
                                 <CardContent className="space-y-2 text-sm">
-                                    <p>{item.body}</p>
+                                    <p className="leading-relaxed">{item.body}</p>
                                     {item.deliveries.length > 0 && (
                                         <div className="flex flex-wrap gap-1.5 pt-1">
                                             {item.deliveries.map((d, idx) => (
-                                                <Badge key={idx} variant={deliveryVariant(d.status)}>
-                                                    {d.channel}: {d.status}
-                                                </Badge>
+                                                <StatusBadge
+                                                    key={idx}
+                                                    status={d.status}
+                                                    label={`${d.channel}: ${d.status}`}
+                                                />
                                             ))}
                                         </div>
                                     )}
@@ -145,7 +142,7 @@ export default function NotificationsIndex({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

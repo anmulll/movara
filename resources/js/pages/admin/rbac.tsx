@@ -1,4 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
+import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AppLayout from '@/layouts/app-layout';
 import { type BranchSummary, type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
+import { Building2, ShieldCheck, Users } from 'lucide-react';
 import { useState } from 'react';
 
 interface UserRow {
@@ -57,14 +59,18 @@ export default function RbacIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="RBAC & Cabang" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div>
-                    <h1 className="text-xl font-semibold">Manajemen Role, Permission &amp; Cabang</h1>
-                    <p className="text-muted-foreground text-sm">
-                        Khusus System Administrator. Setiap perubahan akses tercatat di audit log.
-                    </p>
+                <PageHeader
+                    title="Manajemen Role, Permission & Cabang"
+                    description="Khusus System Administrator. Setiap perubahan akses tercatat di audit log."
+                />
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Total Pengguna" value={users.length} icon={Users} />
+                    <StatCard label="Total Role" value={roles.length} icon={ShieldCheck} />
+                    <StatCard label="Total Cabang" value={branches.length} icon={Building2} />
                 </div>
 
                 <Card>
@@ -146,7 +152,7 @@ export default function RbacIndex({
                         ))}
                     </CardContent>
                 </Card>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

@@ -48,6 +48,11 @@ class FullSystemDemoSeeder extends Seeder
             return;
         }
 
+        $this->call([
+            DemoSeeder::class,
+            RentalDemoSeeder::class,
+        ]);
+
         $mks = Branch::where('code', 'MKS')->first();
         $gwa = Branch::where('code', 'GWA')->first();
         $admin = User::where('email', 'admin@movara.test')->first();

@@ -1,5 +1,6 @@
 import { FlashBanner } from '@/components/flash-banner';
 import { MonitoringMap } from '@/components/monitoring-map';
+import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -188,37 +189,35 @@ export default function MonitoringIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="GPS & Vehicle Monitoring" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold">GPS &amp; Vehicle Monitoring</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Pemantauan posisi kendaraan, deteksi data stale (&gt; {config.staleMinutes} menit), histori perjalanan, dan geofence.
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        {permissions.canManageDevices && (
-                            <Button size="sm" variant="outline" onClick={() => setDeviceModalOpen(true)}>
-                                <Plus className="mr-1.5 h-4 w-4" />
-                                Daftarkan Device GPS
-                            </Button>
-                        )}
-                        {permissions.canManageGeofences && (
-                            <Button size="sm" variant="outline" onClick={() => setGeofenceModalOpen(true)}>
-                                <MapPin className="mr-1.5 h-4 w-4" />
-                                Buat Geofence
-                            </Button>
-                        )}
-                        {permissions.canSimulate && (
-                            <Button size="sm" onClick={() => setSimulateModalOpen(true)}>
-                                <Radio className="mr-1.5 h-4 w-4" />
-                                Simulator Payload GPS
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                <PageHeader
+                    title="GPS & Vehicle Monitoring"
+                    description={`Pemantauan posisi kendaraan, deteksi data stale (> ${config.staleMinutes} menit), histori perjalanan, dan geofence.`}
+                    actions={
+                        <>
+                            {permissions.canManageDevices && (
+                                <Button size="sm" variant="outline" onClick={() => setDeviceModalOpen(true)}>
+                                    <Plus className="size-4" />
+                                    Daftarkan Device GPS
+                                </Button>
+                            )}
+                            {permissions.canManageGeofences && (
+                                <Button size="sm" variant="outline" onClick={() => setGeofenceModalOpen(true)}>
+                                    <MapPin className="size-4" />
+                                    Buat Geofence
+                                </Button>
+                            )}
+                            {permissions.canSimulate && (
+                                <Button size="sm" onClick={() => setSimulateModalOpen(true)}>
+                                    <Radio className="size-4" />
+                                    Simulator Payload GPS
+                                </Button>
+                            )}
+                        </>
+                    }
+                />
 
                 {simulatedCount > 0 && (
                     <Alert>
@@ -231,31 +230,11 @@ export default function MonitoringIndex({
                     </Alert>
                 )}
 
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Perangkat Terdaftar</CardDescription>
-                            <CardTitle className="text-2xl">{snapshots.length}</CardTitle>
-                        </CardHeader>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Lokasi Aktual (Fresh)</CardDescription>
-                            <CardTitle className="text-2xl">{actualCount}</CardTitle>
-                        </CardHeader>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Lokasi Stale</CardDescription>
-                            <CardTitle className="text-2xl">{staleCount}</CardTitle>
-                        </CardHeader>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Event Geofence Terbaru</CardDescription>
-                            <CardTitle className="text-2xl">{events.length}</CardTitle>
-                        </CardHeader>
-                    </Card>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <StatCard label="Perangkat Terdaftar" value={snapshots.length} icon={Radio} />
+                    <StatCard label="Lokasi Aktual (Fresh)" value={actualCount} icon={MapPin} />
+                    <StatCard label="Lokasi Stale" value={staleCount} icon={Route} />
+                    <StatCard label="Event Geofence Terbaru" value={events.length} icon={ShieldAlert} />
                 </div>
 
                 <MonitoringMap
@@ -684,7 +663,7 @@ export default function MonitoringIndex({
                         </form>
                     </DialogContent>
                 </Dialog>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

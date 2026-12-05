@@ -1,4 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
+import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -80,8 +81,18 @@ export default function PricingIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Dynamic Pricing" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
+                <PageHeader
+                    title="Dynamic Pricing"
+                    description="Kelola rule set harga sewa dan uji simulasi kalkulasi rincian biaya."
+                    badge={<StatusBadge status={hasActiveRule ? 'active' : 'draft'} label={hasActiveRule ? 'Rule Aktif' : 'Draft Only'} />}
+                />
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Total Rule Set" value={ruleSets.length} icon={Calculator} />
+                    <StatCard label="Status Rule" value={hasActiveRule ? 'Aktif' : 'Draft'} />
+                    <StatCard label="Formula" value="multiplicative_v1" />
+                </div>
                 {!hasActiveRule && (
                     <Alert>
                         <AlertTriangle className="h-4 w-4" />
@@ -297,7 +308,7 @@ export default function PricingIndex({
                         </CardContent>
                     </Card>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

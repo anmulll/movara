@@ -1,4 +1,5 @@
 import InputError from '@/components/input-error';
+import { PageHeader, PageShell } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -53,7 +54,11 @@ export default function ReservationsCreate({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Buat Booking" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
+                <PageHeader
+                    title="Buat Reservasi Baru"
+                    description="Validasi kelayakan customer & kendaraan, cegah double booking, hitung harga otomatis, dan nilai risiko transaksi."
+                />
                 {(vehicles.length === 0 || customers.length === 0) && (
                     <Alert>
                         <AlertTriangle className="h-4 w-4" />
@@ -186,7 +191,7 @@ export default function ReservationsCreate({
                         </form>
                     </CardContent>
                 </Card>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

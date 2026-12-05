@@ -1,3 +1,4 @@
+import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -62,12 +63,15 @@ export default function DssIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Decision Support System" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Decision Support System (DSS)</h1>
-                    <p className="text-muted-foreground text-sm">
-                        Analisis akuisisi kendaraan, peremajaan armada, dan performa cabang. Keputusan akhir tetap pada manajemen.
-                    </p>
+            <PageShell>
+                <PageHeader
+                    title="Decision Support System (DSS)"
+                    description="Analisis akuisisi kendaraan, peremajaan armada, dan performa cabang. Keputusan akhir tetap pada manajemen."
+                />
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Riwayat Analisis" value={runs.length} icon={Compass} />
+                    <StatCard label="Jenis Analisis" value={analysisTypes.length} />
+                    <StatCard label="Cabang Tersedia" value={branches.length} />
                 </div>
 
                 <Card>
@@ -181,7 +185,7 @@ export default function DssIndex({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }
