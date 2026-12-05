@@ -1,7 +1,21 @@
 import { LucideIcon } from 'lucide-react';
 
+export interface BranchSummary {
+    id: number;
+    code: string;
+    name: string;
+}
+
 export interface Auth {
     user: User;
+    roles: string[];
+    permissions: string[];
+    branches: BranchSummary[];
+}
+
+export interface FlashMessages {
+    success?: string | null;
+    error?: string | null;
 }
 
 export interface BreadcrumbItem {
@@ -25,6 +39,7 @@ export interface SharedData {
     name: string;
     quote: { message: string; author: string };
     auth: Auth;
+    flash?: FlashMessages;
     [key: string]: unknown;
 }
 
