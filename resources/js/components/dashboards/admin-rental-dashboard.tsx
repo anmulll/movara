@@ -1,0 +1,167 @@
+import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Link } from '@inertiajs/react';
+import { CalendarPlus, Car, KeyRound, MapPin, RotateCcw, ShieldAlert, UserCheck } from 'lucide-react';
+
+export interface AdminRentalDashboardData {
+    kpis: {
+        ready_pickup_count: number;
+        active_rentals_count: number;
+        pending_customers_count: number;
+        available_vehicles_count: number;
+    };
+    pickup_queue: {
+        id: number;
+        booking_code: string;
+        vehicle_label: string;
+        branch_name: string;
+        start_at: string | null;
+    }[];
+    active_rentals: {
+        id: number;
+        rental_code: string;
+        vehicle_label: string;
+        branch_name: string;
+        scheduled_end_at: string | null;
+        is_late: boolean;
+    }[];
+    alerts: {
+        pending_risk_count: number;
+        geofence_exited_count: number;
+    };
+}
+
+export function AdminRentalDashboard({ userName, data }: { userName: string; data: AdminRentalDashboardData }) {
+    return (
+        <PageShell>
+            <PageHeader
+                title="Operasional Cabang"
+                description={`Halo ${userName} — pantau antrean pickup, rental aktif, verifikasi pelanggan, dan kesiapan armada cabang.`}
+                actions={
+                    <>
+                        <Button asChild size="sm" variant="outline">
+                            <Link href="/admin/customers">
+                                <UserCheck className="size-4" />
+                                Verifikasi Pelanggan
+                            </Link>
+                        </Button>
+                        <Button asChild size="sm">
+                            <Link href="/reservations/create">
+                                <CalendarPlus className="size-4" />
+                                Buat Booking
+                            </Link>
+                        </Button>
+                    </>
+                }
+            />
+
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                <StatCard label="Siap Pickup" value={data.kpis.ready_pickup_count} icon={KeyRound} note="Reservasi confirmed belum pickup" />
+                <StatCard label="Rental Berjalan" value={data.kpis.active_rentals_count} icon={RotateCcw} note="Unit sedang digunakan pelanggan" />
+                <StatCard label="Verifikasi Pending" value={data.kpis.pending_customers_count} icon={UserCheck} note="Pelanggan menunggu verifikasi" />
+                <StatCard label="Armada Siap Sewa" value={data.kpis.available_vehicles_count} icon={Car} note="Status Available di cabang Anda" />
+            </div>
+
+            {(data.alerts.pending_risk_count > 0 || data.alerts.geofence_exited_count > 0) && (
+                <div className="grid gap-3 md:grid-cols-2">
+                    {data.alerts.pending_risk_count > 0 && (
+                        <Card className="border-rose-500/35">
+                            <CardContent className="flex items-center justify-between gap-3 pt-5">
+                                <div className="flex items-center gap-3">
+                                    <ShieldAlert className="size-5 text-rose-600" />
+                                    <div>
+                                        <div className="text-sm font-semibold">{data.alerts.pending_risk_count} Transaksi Perlu Review Risiko</div>
+                                        <div className="text-muted-foreground text-xs">Skor HIGH / CRITICAL menunggu keputusan.</div>
+                                    </div>
+                                </div>
+                                <Button asChild size="sm" variant="outline">
+                                    <Link href="/risk">Tinjau</Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    )}
+                    {data.alerts.geofence_exited_count > 0 && (
+                        <Card className="border-amber-500/35">
+                            <CardContent className="flex items-center justify-between gap-3 pt-5">
+                                <div className="flex items-center gap-3">
+                                    <MapPin className="size-5 text-amber-600" />
+                                    <div>
+                                        <div className="text-sm font-semibold">{data.alerts.geofence_exited_count} Event Keluar Geofence</div>
+                                        <div className="text-muted-foreground text-xs">Periksa posisi kendaraan pada peta monitoring.</div>
+                                    </div>
+                                </div>
+                                <Button asChild size="sm" variant="outline">
+                                    <Link href="/monitoring">Buka Peta</Link>
+                                </Button>
+                            </CardContent>
+                        </Card>
+                    )}
+                </div>
+            )}
+
+            <div className="grid gap-4 lg:grid-cols-2">
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="text-base">Antrean Serah Terima (Pickup)</CardTitle>
+                            <CardDescription>Reservasi terkonfirmasi yang siap diserahkan.</CardDescription>
+                        </div>
+                        <Link href="/reservations" className="text-muted-foreground hover:text-foreground text-xs">
+                            Semua →
+                        </Link>
+                    </CardHeader>
+                    <CardContent className="space-y-2.5">
+                        {data.pickup_queue.length === 0 ? (
+                            <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada antrean pickup saat ini.</p>
+                        ) : (
+                            data.pickup_queue.map((item) => (
+                                <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+                                    <div>
+                                        <div className="font-medium text-sm">{item.booking_code} — {item.vehicle_label}</div>
+                                        <div className="text-muted-foreground text-xs">{item.branch_name} • Mulai {item.start_at}</div>
+                                    </div>
+                                    <Button asChild size="sm">
+                                        <Link href={`/reservations/${item.id}/pickup`}>Mulai Pickup</Link>
+                                    </Button>
+                                </div>
+                            ))
+                        )}
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader className="flex flex-row items-center justify-between">
+                        <div>
+                            <CardTitle className="text-base">Rental Sedang Berjalan</CardTitle>
+                            <CardDescription>Catat pengembalian &amp; inspeksi saat unit kembali.</CardDescription>
+                        </div>
+                        <Link href="/rentals" className="text-muted-foreground hover:text-foreground text-xs">
+                            Semua →
+                        </Link>
+                    </CardHeader>
+                    <CardContent className="space-y-2.5">
+                        {data.active_rentals.length === 0 ? (
+                            <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada rental aktif saat ini.</p>
+                        ) : (
+                            data.active_rentals.map((rt) => (
+                                <div key={rt.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+                                    <div>
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-medium text-sm">{rt.rental_code}</span>
+                                            {rt.is_late && <StatusBadge status="overdue" label="Terlambat" />}
+                                        </div>
+                                        <div className="text-muted-foreground text-xs">{rt.vehicle_label} • Kembali {rt.scheduled_end_at}</div>
+                                    </div>
+                                    <Button asChild size="sm" variant="outline">
+                                        <Link href={`/rentals/${rt.id}/return`}>Catat Return</Link>
+                                    </Button>
+                                </div>
+                            ))
+                        )}
+                    </CardContent>
+                </Card>
+            </div>
+        </PageShell>
+    );
+}
