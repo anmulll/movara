@@ -57,7 +57,7 @@ class DemoSeeder extends Seeder
         }
 
         if ($customerUser !== null) {
-            Customer::firstOrCreate(
+            Customer::updateOrCreate(
                 ['user_id' => $customerUser->id],
                 [
                     'address' => 'Jl. Perintis Kemerdekaan, Makassar',
@@ -67,6 +67,10 @@ class DemoSeeder extends Seeder
             );
         }
 
-        $this->call(FleetDemoSeeder::class);
+        $this->call([
+            FleetDemoSeeder::class,
+            RentalDemoSeeder::class,
+            FullSystemDemoSeeder::class,
+        ]);
     }
 }
