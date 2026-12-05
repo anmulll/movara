@@ -1,0 +1,237 @@
+import { FlashBanner } from '@/components/flash-banner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AppLayout from '@/layouts/app-layout';
+import { type BreadcrumbItem } from '@/types';
+import { Head, useForm } from '@inertiajs/react';
+import { ShieldAlert } from 'lucide-react';
+import { useState } from 'react';
+
+interface RiskFactorItem {
+    factor_code: string;
+    weight: string;
+    normalized_score: string;
+    weighted_score: string;
+    available: boolean;
+}
+
+interface RiskAssessmentItem {
+    id: number;
+    customer_id: number;
+    reservation_id: number | null;
+    score: number;
+    risk_level: string;
+    action: string;
+    status: string;
+    assessed_at: string;
+    factors: RiskFactorItem[];
+    reviews: { decision: string; reason: string; reviewed_at: string }[];
+}
+
+interface RiskRuleSetItem {
+    id: number;
+    code: string;
+    version: number;
+    is_active: boolean;
+    factors_json: { code: string; weight: number }[];
+}
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'Risk & Fraud', href: '/risk' },
+];
+
+function levelVariant(level: string): 'default' | 'secondary' | 'destructive' | 'outline' {
+    if (level === 'CRITICAL' || level === 'HIGH') return 'destructive';
+    if (level === 'MEDIUM') return 'secondary';
+    return 'outline';
+}
+
+export default function RiskIndex({
+    assessments,
+    ruleSets,
+    canReview,
+}: {
+    assessments: RiskAssessmentItem[];
+    ruleSets: RiskRuleSetItem[];
+    canReview: boolean;
+}) {
+    const [reviewTarget, setReviewTarget] = useState<RiskAssessmentItem | null>(null);
+    const reviewForm = useForm({
+        decision: 'approve',
+        reason: '',
+    });
+
+    const submitReview = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!reviewTarget) return;
+        reviewForm.post(`/risk/${reviewTarget.id}/review`, {
+            onSuccess: () => {
+                setReviewTarget(null);
+                reviewForm.reset();
+            },
+        });
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="Risk & Fraud" />
+            <div className="flex flex-1 flex-col gap-4 p-4">
+                <FlashBanner />
+
+                <div>
+                    <h1 className="text-xl font-semibold">Risk &amp; Fraud Assessment</h1>
+                    <p className="text-muted-foreground text-sm">
+                        Pemantauan skor risiko transaksi dan manual review untuk level HIGH / CRITICAL.
+                    </p>
+                </div>
+
+                <div className="grid gap-4 lg:grid-cols-3">
+                    <div className="space-y-3 lg:col-span-2">
+                        {assessments.length === 0 ? (
+                            <Card>
+                                <CardHeader className="items-center text-center">
+                                    <ShieldAlert className="text-muted-foreground mb-2 h-8 w-8" />
+                                    <CardTitle className="text-base">Belum ada hasil risk assessment</CardTitle>
+                                    <CardDescription>
+                                        Assessment akan muncul setelah transaksi dinilai dengan rule set risk yang aktif.
+                                    </CardDescription>
+                                </CardHeader>
+                            </Card>
+                        ) : (
+                            assessments.map((a) => (
+                                <Card key={a.id}>
+                                    <CardHeader className="pb-2">
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                            <div className="flex items-center gap-2">
+                                                <CardTitle className="text-base">
+                                                    Assessment #{a.id} — Skor {a.score}
+                                                </CardTitle>
+                                                <Badge variant={levelVariant(a.risk_level)}>{a.risk_level}</Badge>
+                                                <Badge variant="outline">{a.status}</Badge>
+                                            </div>
+                                            <span className="text-muted-foreground text-xs">{a.assessed_at}</span>
+                                        </div>
+                                        <CardDescription>
+                                            Customer #{a.customer_id}
+                                            {a.reservation_id ? ` • Reservasi #${a.reservation_id}` : ''} • Aksi: {a.action}
+                                        </CardDescription>
+                                    </CardHeader>
+                                    <CardContent className="space-y-3 text-xs">
+                                        <div className="grid gap-1 sm:grid-cols-2">
+                                            {a.factors.map((f) => (
+                                                <div key={f.factor_code} className="bg-muted/50 flex justify-between rounded px-2 py-1">
+                                                    <span>
+                                                        {f.factor_code} ({f.weight}%)
+                                                        {!f.available && ' [no data]'}
+                                                    </span>
+                                                    <span className="font-medium">{f.weighted_score}</span>
+                                                </div>
+                                            ))}
+                                        </div>
+
+                                        {a.reviews.length > 0 && (
+                                            <div className="border-t pt-2">
+                                                {a.reviews.map((rv, i) => (
+                                                    <div key={i}>
+                                                        <strong>Review ({rv.decision}):</strong> {rv.reason} ({rv.reviewed_at})
+                                                    </div>
+                                                ))}
+                                            </div>
+                                        )}
+
+                                        {canReview && a.status === 'pending_review' && (
+                                            <Button
+                                                size="sm"
+                                                onClick={() => {
+                                                    setReviewTarget(a);
+                                                    reviewForm.setData({ decision: 'approve', reason: '' });
+                                                }}
+                                            >
+                                                Lakukan Manual Review
+                                            </Button>
+                                        )}
+                                    </CardContent>
+                                </Card>
+                            ))
+                        )}
+                    </div>
+
+                    <Card className="h-fit">
+                        <CardHeader>
+                            <CardTitle className="text-base">Risk Rule Sets</CardTitle>
+                            <CardDescription>Total bobot wajib 100% sebelum diaktifkan.</CardDescription>
+                        </CardHeader>
+                        <CardContent className="space-y-3 text-xs">
+                            {ruleSets.map((r) => (
+                                <div key={r.id} className="space-y-2 rounded-md border p-3">
+                                    <div className="flex items-center justify-between">
+                                        <span className="font-medium">
+                                            {r.code} v{r.version}
+                                        </span>
+                                        <Badge variant={r.is_active ? 'default' : 'secondary'}>
+                                            {r.is_active ? 'Aktif' : 'Draft'}
+                                        </Badge>
+                                    </div>
+                                    <div className="space-y-1">
+                                        {r.factors_json.map((f) => (
+                                            <div key={f.code} className="flex justify-between">
+                                                <span>{f.code}</span>
+                                                <span>{f.weight}%</span>
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </div>
+
+                <Dialog open={reviewTarget !== null} onOpenChange={(o) => !o && setReviewTarget(null)}>
+                    <DialogContent>
+                        <DialogHeader>
+                            <DialogTitle>Manual Review Risk #{reviewTarget?.id}</DialogTitle>
+                            <DialogDescription>
+                                Skor: {reviewTarget?.score} ({reviewTarget?.risk_level}). Alasan wajib diisi untuk audit trail.
+                            </DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={submitReview} className="space-y-3">
+                            <div>
+                                <Label>Keputusan</Label>
+                                <Select value={reviewForm.data.decision} onValueChange={(v) => reviewForm.setData('decision', v)}>
+                                    <SelectTrigger>
+                                        <SelectValue />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem value="approve">Approve (Loloskan)</SelectItem>
+                                        <SelectItem value="reject">Reject (Tolak Transaksi)</SelectItem>
+                                    </SelectContent>
+                                </Select>
+                            </div>
+                            <div>
+                                <Label htmlFor="reason">Alasan Review</Label>
+                                <Input
+                                    id="reason"
+                                    value={reviewForm.data.reason}
+                                    onChange={(e) => reviewForm.setData('reason', e.target.value)}
+                                    placeholder="Tuliskan alasan keputusan..."
+                                    required
+                                />
+                            </div>
+                            <DialogFooter>
+                                <Button type="submit" disabled={reviewForm.processing}>
+                                    {reviewForm.processing ? 'Menyimpan...' : 'Simpan Keputusan'}
+                                </Button>
+                            </DialogFooter>
+                        </form>
+                    </DialogContent>
+                </Dialog>
+            </div>
+        </AppLayout>
+    );
+}

@@ -1,0 +1,152 @@
+import { FlashBanner } from '@/components/flash-banner';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AppLayout from '@/layouts/app-layout';
+import { type BranchSummary, type BreadcrumbItem } from '@/types';
+import { Head, router } from '@inertiajs/react';
+import { useState } from 'react';
+
+interface UserRow {
+    id: number;
+    name: string;
+    email: string;
+    status: string;
+    role: string;
+    branch_ids: number[];
+}
+
+const breadcrumbs: BreadcrumbItem[] = [
+    { title: 'Dashboard', href: '/dashboard' },
+    { title: 'RBAC & Cabang', href: '/admin/rbac' },
+];
+
+export default function RbacIndex({
+    users,
+    roles,
+    roleMatrix,
+    openPermissions,
+    branches,
+}: {
+    users: UserRow[];
+    roles: string[];
+    roleMatrix: Record<string, string[]>;
+    openPermissions: string[];
+    branches: BranchSummary[];
+}) {
+    const [edits, setEdits] = useState<Record<number, { role: string; branch_ids: number[] }>>(() => {
+        const init: Record<number, { role: string; branch_ids: number[] }> = {};
+        users.forEach((u) => {
+            init[u.id] = { role: u.role || roles[0], branch_ids: u.branch_ids };
+        });
+        return init;
+    });
+
+    const toggleBranch = (userId: number, branchId: number) => {
+        const cur = edits[userId]?.branch_ids ?? [];
+        const next = cur.includes(branchId) ? cur.filter((id) => id !== branchId) : [...cur, branchId];
+        setEdits({ ...edits, [userId]: { ...edits[userId], branch_ids: next } });
+    };
+
+    const saveUser = (userId: number) => {
+        router.post(`/admin/rbac/users/${userId}`, edits[userId], { preserveScroll: true });
+    };
+
+    return (
+        <AppLayout breadcrumbs={breadcrumbs}>
+            <Head title="RBAC & Cabang" />
+            <div className="flex flex-1 flex-col gap-4 p-4">
+                <FlashBanner />
+
+                <div>
+                    <h1 className="text-xl font-semibold">Manajemen Role, Permission &amp; Cabang</h1>
+                    <p className="text-muted-foreground text-sm">
+                        Khusus System Administrator. Setiap perubahan akses tercatat di audit log.
+                    </p>
+                </div>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-base">Penugasan Role &amp; Cabang Pengguna</CardTitle>
+                    </CardHeader>
+                    <CardContent className="space-y-3">
+                        {users.map((u) => {
+                            const state = edits[u.id] ?? { role: u.role, branch_ids: u.branch_ids };
+                            return (
+                                <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm">
+                                    <div className="min-w-48">
+                                        <div className="font-medium">{u.name}</div>
+                                        <div className="text-muted-foreground text-xs">{u.email}</div>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center gap-3">
+                                        <Select
+                                            value={state.role}
+                                            onValueChange={(v) => setEdits({ ...edits, [u.id]: { ...state, role: v } })}
+                                        >
+                                            <SelectTrigger className="w-48">
+                                                <SelectValue placeholder="Pilih role" />
+                                            </SelectTrigger>
+                                            <SelectContent>
+                                                {roles.map((r) => (
+                                                    <SelectItem key={r} value={r}>
+                                                        {r}
+                                                    </SelectItem>
+                                                ))}
+                                            </SelectContent>
+                                        </Select>
+
+                                        <div className="flex flex-wrap items-center gap-2">
+                                            {branches.map((b) => (
+                                                <label key={b.id} className="flex cursor-pointer items-center gap-1.5 text-xs">
+                                                    <Checkbox
+                                                        checked={state.branch_ids.includes(b.id)}
+                                                        onCheckedChange={() => toggleBranch(u.id, b.id)}
+                                                    />
+                                                    {b.code}
+                                                </label>
+                                            ))}
+                                        </div>
+
+                                        <Button size="sm" onClick={() => saveUser(u.id)}>
+                                            Simpan
+                                        </Button>
+                                    </div>
+                                </div>
+                            );
+                        })}
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-base">Matriks Permission Aktif</CardTitle>
+                        <CardDescription>
+                            Permission OPEN (belum diberikan ke role mana pun): {openPermissions.join(', ')}
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="grid gap-3 md:grid-cols-2">
+                        {Object.entries(roleMatrix).map(([role, perms]) => (
+                            <div key={role} className="rounded-md border p-3 text-xs">
+                                <div className="mb-1.5 font-semibold">{role}</div>
+                                <div className="flex flex-wrap gap-1">
+                                    {perms.length === 0 ? (
+                                        <span className="text-muted-foreground">Belum ada permission di modul fondasi</span>
+                                    ) : (
+                                        perms.map((p) => (
+                                            <Badge key={p} variant="secondary">
+                                                {p}
+                                            </Badge>
+                                        ))
+                                    )}
+                                </div>
+                            </div>
+                        ))}
+                    </CardContent>
+                </Card>
+            </div>
+        </AppLayout>
+    );
+}

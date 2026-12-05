@@ -1,0 +1,13 @@
+[phases.setup]
+nixPkgs = ["php83", "php83Extensions.bcmath", "php83Extensions.pdo_mysql", "php83Extensions.redis", "nodejs_22"]
+
+[phases.install]
+cmds = [
+  "composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader",
+  "npm ci"
+]
+
+[phases.build]
+cmds = [
+  "npm run build"
+]

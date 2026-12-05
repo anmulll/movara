@@ -1,0 +1,23 @@
+# Decision Log
+
+| ID | Keputusan / usulan | Status |
+|----|--------------------|--------|
+| D-01 | Tabel `media_attachments` dibuat dari ERD (domain Shared Media), tetapi owner modul belum ditetapkan. | OPEN - sepakati owner tim |
+| D-02 | `audit_logs` ditambah kolom `module` dan `record_id` sesuai PR-015. | Diusulkan |
+| D-03 | Formula Dynamic Pricing: PR-007 (dengan Risk Multiplier) vs BR-002 (ringkas). | OPEN |
+| D-04 | Hak akses System Administrator dan approval Manager Cabang. | OPEN |
+| D-05 | Provider GPS, mapping, notification, object storage. | OPEN |
+| D-06 | Definisi formula KPI dashboard BI. | OPEN || D-08 | FK `reservations.customer_id` -> customers dan `vehicle_id` -> vehicles belum dipasang (tabel milik Caca/Yusuf). Tambahkan lewat migration terpisah setelah tabel tersedia. | OPEN - menunggu tabel rekan |
+| D-09 | Satuan durasi rental (hari/jam/blok 24 jam). Placeholder: `config/reservation.php` `duration_unit=day`. | OPEN |
+| D-10 | Durasi hold menunggu pembayaran. Placeholder 30 menit (`hold_minutes`). | OPEN |
+| D-11 | Policy pembatalan dan status CANCELLED/EXPIRED. Placeholder: batal hanya pada pending_payment/booked. | OPEN |
+| D-12 | `Unintegrated*Eligibility` (allow-all) hanya placeholder kontrak ke modul Customer/Fleet. Wajib diganti implementasi nyata sebelum production (BR-003, BR-004, BR-005). | OPEN - blocker production |
+| D-13 | Kepemilikan reservasi oleh customer sementara lewat `created_by` sampai ada kontrak user -> customer. | OPEN |
+| D-14 | Lokasi pickup = `branch_id`, return = `return_branch_id` (DERIVED; ERD hanya memuat `branches`). Perlu konfirmasi ERD bersama. | Diusulkan |
+| D-15 | Uji concurrency sungguhan (dua koneksi MySQL) belum ada; `VehicleLock` memakai GET_LOCK sampai tabel vehicles tersedia (lalu SELECT FOR UPDATE). | OPEN |
+| D-16 | USULAN PM (belum disahkan tim): bobot risk 25/30/15/15/15 (Multiple Rental Pattern 23% di dokumen tugas membuat total 98%). Rule set risk bawaan non-aktif; aktivasi mensyaratkan total bobot = 100. | Diusulkan - perlu cek ke sumber |
+| D-17 | USULAN PM: formula pricing PR-007 (perkalian), Risk Multiplier mati (=1.0), diskon dari subtotal, biaya tambahan setelah diskon, pembulatan ke rupiah ke atas. `formula_key=multiplicative_v1`. Semua rule set non-aktif sampai disahkan. | Diusulkan - mengubah D-03 |
+| D-18 | Faktor risk butuh data modul lain (Rental, Customer, Billing). Provider placeholder mengembalikan data kosong; faktor tanpa data dicatat `available=false` dan tidak boleh dianggap risiko nol final. | OPEN - blocker production |
+| D-19 | Pricing belum terhubung ke `CreateReservation` karena base price berasal dari tabel vehicles/categories (Yusuf). Integrasi dilakukan setelah tabel tersedia. | OPEN |
+| D-20 | Definisi formula KPI BI (Utilization Rate, Revenue Growth, Customer Retention, Maintenance Cost Ratio, Booking Completion Rate) masih USULAN di `BiDashboardService` sampai disahkan Owner/Finance (OD-10). | OPEN |
+| D-21 | `UnintegratedBiMetricsSource` mengembalikan metrik nol/kosong untuk modul Fleet, Rental, Billing, Customer, dan Maintenance sampai tabel rekan tersedia; UI menampilkan penanda data belum terhubung. | OPEN - menunggu tabel rekan |
