@@ -57,7 +57,7 @@ export default function AuditIndex({
                     description="Catatan aktivitas kritis sistem. Field sensitif otomatis disanitasi menjadi [REDACTED]."
                 />
 
-                <form onSubmit={applyFilter} className="flex flex-wrap gap-2">
+                <form onSubmit={applyFilter} className="bg-card flex flex-wrap gap-2 rounded-xl border p-3">
                     <Select value={module} onValueChange={setModule}>
                         <SelectTrigger className="w-44">
                             <SelectValue placeholder="Semua modul" />
@@ -93,7 +93,7 @@ export default function AuditIndex({
                 ) : (
                     <div className="space-y-2">
                         {logs.map((l) => (
-                            <Card key={l.id}>
+                            <Card key={l.id} className="interactive-card">
                                 <CardContent className="space-y-1 pt-4 text-xs">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">

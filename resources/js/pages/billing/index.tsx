@@ -2,10 +2,12 @@ import { FlashBanner } from '@/components/flash-banner';
 import { EmptyState, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { CheckCircle2, Clock, CreditCard, FileText, Receipt } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, FileText, Receipt, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 interface LatestPaymentSummary {
     merchant_order_id: string;
@@ -57,9 +59,22 @@ export default function BillingIndex({
     statusFilter: string;
     availableStatuses: string[];
 }) {
+    const [search, setSearch] = useState('');
+
     const applyFilter = (status: string) => {
         router.get('/billing/invoices', status ? { status } : {}, { preserveState: true, replace: true });
     };
+
+    const filteredInvoices = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return invoices.filter(
+            (i) =>
+                !q ||
+                i.invoice_number.toLowerCase().includes(q) ||
+                (i.booking_code ?? '').toLowerCase().includes(q) ||
+                i.branch_name.toLowerCase().includes(q),
+        );
+    }, [invoices, search]);
 
     const paidCount = invoices.filter((i) => i.status === 'PAID').length;
     const unpaidCount = invoices.filter((i) => i.status === 'UNPAID').length;
@@ -98,7 +113,17 @@ export default function BillingIndex({
                     <StatCard label="Menunggu Pembayaran" value={unpaidCount} icon={Clock} />
                 </div>
 
-                {invoices.length === 0 ? (
+                <div className="relative max-w-sm">
+                    <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-3 size-4" />
+                    <Input
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                        placeholder="Cari nomor invoice atau booking..."
+                        className="pl-9"
+                    />
+                </div>
+
+                {filteredInvoices.length === 0 ? (
                     <Card>
                         <EmptyState
                             icon={CreditCard}
@@ -112,15 +137,15 @@ export default function BillingIndex({
                     </Card>
                 ) : (
                     <div className="grid gap-3">
-                        {invoices.map((inv) => (
-                            <Card key={inv.id}>
+                        {filteredInvoices.map((inv) => (
+                            <Card key={inv.id} className="interactive-card">
                                 <CardHeader className="pb-3">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <CardTitle className="text-base">{inv.invoice_number}</CardTitle>
                                             <StatusBadge status={inv.status} />
                                         </div>
-                                        <div className="font-semibold">{formatMoney(inv.total_amount, inv.currency)}</div>
+                                        <div className="font-semibold tabular-nums">{formatMoney(inv.total_amount, inv.currency)}</div>
                                     </div>
                                     <CardDescription>
                                         {inv.branch_name}

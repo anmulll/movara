@@ -4,12 +4,13 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { type BranchSummary, type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
-import { Building2, ShieldCheck, Users } from 'lucide-react';
-import { useState } from 'react';
+import { Building2, Search, ShieldCheck, Users } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 interface UserRow {
     id: number;
@@ -38,6 +39,7 @@ export default function RbacIndex({
     openPermissions: string[];
     branches: BranchSummary[];
 }) {
+    const [userQuery, setUserQuery] = useState('');
     const [edits, setEdits] = useState<Record<number, { role: string; branch_ids: number[] }>>(() => {
         const init: Record<number, { role: string; branch_ids: number[] }> = {};
         users.forEach((u) => {
@@ -45,6 +47,13 @@ export default function RbacIndex({
         });
         return init;
     });
+
+    const filteredUsers = useMemo(() => {
+        const q = userQuery.trim().toLowerCase();
+        return users.filter(
+            (u) => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q),
+        );
+    }, [users, userQuery]);
 
     const toggleBranch = (userId: number, branchId: number) => {
         const cur = edits[userId]?.branch_ids ?? [];
@@ -74,11 +83,20 @@ export default function RbacIndex({
                 </div>
 
                 <Card>
-                    <CardHeader>
+                    <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <CardTitle className="text-base">Penugasan Role &amp; Cabang Pengguna</CardTitle>
+                        <div className="relative w-full sm:w-64">
+                            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+                            <Input
+                                value={userQuery}
+                                onChange={(e) => setUserQuery(e.target.value)}
+                                placeholder="Cari nama, email, role..."
+                                className="h-9 pl-8 text-xs"
+                            />
+                        </div>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {users.map((u) => {
+                        {filteredUsers.map((u) => {
                             const state = edits[u.id] ?? { role: u.role, branch_ids: u.branch_ids };
                             return (
                                 <div key={u.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3 text-sm">
@@ -135,7 +153,7 @@ export default function RbacIndex({
                     </CardHeader>
                     <CardContent className="grid gap-3 md:grid-cols-2">
                         {Object.entries(roleMatrix).map(([role, perms]) => (
-                            <div key={role} className="rounded-md border p-3 text-xs">
+                            <div key={role} className="metric-card-surface rounded-xl border p-3.5 text-xs">
                                 <div className="mb-1.5 font-semibold">{role}</div>
                                 <div className="flex flex-wrap gap-1">
                                     {perms.length === 0 ? (

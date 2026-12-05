@@ -66,20 +66,27 @@ export default function AdminCustomersIndex({
     canManageStatus: boolean;
 }) {
     const [search, setSearch] = useState('');
+    const [statusTab, setStatusTab] = useState<'all' | 'pending' | 'verified'>('all');
     const [rejectReasons, setRejectReasons] = useState<Record<number, string>>({});
     const [selectedMembership, setSelectedMembership] = useState<Record<number, string>>({});
     const [selectedStatus, setSelectedStatus] = useState<Record<number, string>>({});
 
     const filtered = useMemo(() => {
         const q = search.trim().toLowerCase();
-        if (!q) return customers;
-        return customers.filter(
-            (c) =>
-                c.name.toLowerCase().includes(q) ||
-                c.email.toLowerCase().includes(q) ||
-                c.verification_status.toLowerCase().includes(q),
-        );
-    }, [customers, search]);
+        return customers
+            .filter((c) => {
+                if (statusTab === 'pending') return c.verification_status === 'pending' || c.pending_documents_count > 0;
+                if (statusTab === 'verified') return c.verification_status === 'verified';
+                return true;
+            })
+            .filter(
+                (c) =>
+                    !q ||
+                    c.name.toLowerCase().includes(q) ||
+                    c.email.toLowerCase().includes(q) ||
+                    c.verification_status.toLowerCase().includes(q),
+            );
+    }, [customers, search, statusTab]);
 
     const handleVerify = (docId: number, decision: 'verified' | 'rejected') => {
         router.post(
@@ -140,6 +147,25 @@ export default function AdminCustomersIndex({
                     <StatCard label="Dokumen Menunggu Review" value={pendingDocsTotal} icon={Award} />
                 </div>
 
+                <div className="border-border inline-flex w-fit rounded-full border p-1 text-xs">
+                    {[
+                        { id: 'all', label: `Semua (${customers.length})` },
+                        { id: 'pending', label: 'Perlu Verifikasi' },
+                        { id: 'verified', label: `Terverifikasi (${verifiedCount})` },
+                    ].map((opt) => (
+                        <button
+                            key={opt.id}
+                            type="button"
+                            onClick={() => setStatusTab(opt.id as 'all' | 'pending' | 'verified')}
+                            className={`rounded-full px-3.5 py-1 transition-colors ${
+                                statusTab === opt.id ? 'bg-primary text-primary-foreground font-medium' : 'text-muted-foreground hover:text-foreground'
+                            }`}
+                        >
+                            {opt.label}
+                        </button>
+                    ))}
+                </div>
+
                 {filtered.length === 0 ? (
                     <Card>
                         <EmptyState
@@ -151,7 +177,7 @@ export default function AdminCustomersIndex({
                 ) : (
                     <div className="space-y-4">
                         {filtered.map((customer) => (
-                            <Card key={customer.id}>
+                            <Card key={customer.id} className="interactive-card">
                                 <CardHeader>
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div>
