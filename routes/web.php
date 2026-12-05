@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Billing\Http\Controllers\BillingController;
@@ -29,6 +30,7 @@ Route::post('webhooks/doku/notification', [DokuWebhookController::class, 'handle
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('catalog', CatalogController::class)->name('catalog.index');
 
     Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
     Route::get('reservations/create', [ReservationController::class, 'create'])->name('reservations.create');

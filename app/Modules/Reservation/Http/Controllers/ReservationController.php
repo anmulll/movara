@@ -154,6 +154,10 @@ class ReservationController extends Controller
                 'label' => "{$v->brand} {$v->model} ({$v->plate_number}) — IDR ".number_format((float) ($v->effectiveDailyRate() ?? 0), 0, ',', '.').'/hari',
             ])->all(),
             'customers' => $customers,
+            'preselected' => [
+                'vehicle_id' => $request->query('vehicle_id') ? (string) $request->query('vehicle_id') : null,
+                'branch_id' => $request->query('branch_id') ? (string) $request->query('branch_id') : null,
+            ],
         ]);
     }
 

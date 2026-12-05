@@ -102,6 +102,7 @@ class DashboardController extends Controller
                 'transmission' => $v->transmission ?? 'automatic',
                 'seat_capacity' => $v->seat_capacity ?? 5,
                 'category_name' => $v->category?->name ?? $v->type,
+                'branch_id' => $v->branch_id,
                 'branch_name' => $v->branch?->name ?? '-',
                 'daily_rate' => $v->effectiveDailyRate(),
             ])

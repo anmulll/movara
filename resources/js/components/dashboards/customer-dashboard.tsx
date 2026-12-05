@@ -19,6 +19,7 @@ export interface CustomerDashboardData {
         transmission: string;
         seat_capacity: number;
         category_name: string;
+        branch_id?: number;
         branch_name: string;
         daily_rate: string | number;
     }[];
@@ -87,9 +88,15 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                     </div>
                     <div className="flex flex-wrap gap-2.5 shrink-0">
                         <Button asChild size="lg">
+                            <Link href="/catalog">
+                                <Car className="size-4" />
+                                Jelajahi Katalog
+                            </Link>
+                        </Button>
+                        <Button asChild size="lg" variant="outline">
                             <Link href="/reservations/create">
                                 <CalendarPlus className="size-4" />
-                                Sewa Kendaraan
+                                Booking Cepat
                             </Link>
                         </Button>
                         {data.verification_status !== 'verified' && (
@@ -238,7 +245,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                         <div className="text-muted-foreground text-[11px]">per hari</div>
                                     </div>
                                     <Button asChild size="sm">
-                                        <Link href="/reservations/create">
+                                        <Link href={`/reservations/create?vehicle_id=${v.id}${v.branch_id ? `&branch_id=${v.branch_id}` : ''}`}>
                                             Pilih Unit
                                             <ArrowRight className="size-3.5" />
                                         </Link>

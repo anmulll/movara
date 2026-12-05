@@ -27,19 +27,34 @@ export default function ReservationsCreate({
     branches,
     vehicles,
     customers,
+    preselected,
 }: {
     branches: BranchSummary[];
     vehicles: OptionItem[];
     customers: OptionItem[];
+    preselected?: { vehicle_id?: string | null; branch_id?: string | null };
 }) {
     const defaultStart = new Date(Date.now() + 86400000).toISOString().slice(0, 16);
     const defaultEnd = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16);
 
+    const initialVehicle =
+        (preselected?.vehicle_id && vehicles.some((v) => String(v.id) === preselected.vehicle_id)
+            ? preselected.vehicle_id
+            : vehicles[0]
+              ? String(vehicles[0].id)
+              : '');
+    const initialBranch =
+        (preselected?.branch_id && branches.some((b) => String(b.id) === preselected.branch_id)
+            ? preselected.branch_id
+            : branches[0]
+              ? String(branches[0].id)
+              : '');
+
     const { data, setData, post, processing, errors } = useForm({
         customer_id: customers[0] ? String(customers[0].id) : '',
-        vehicle_id: vehicles[0] ? String(vehicles[0].id) : '',
-        branch_id: branches[0] ? String(branches[0].id) : '',
-        return_branch_id: branches[0] ? String(branches[0].id) : '',
+        vehicle_id: initialVehicle,
+        branch_id: initialBranch,
+        return_branch_id: initialBranch,
         start_at: defaultStart,
         end_at: defaultEnd,
     });

@@ -28,10 +28,11 @@ class FullRoleSmokeTest extends TestCase
         $roleRoutes = [
             'customer@movara.test' => [
                 '/dashboard',
+                '/catalog',
                 '/notifications',
                 '/customer/profile',
                 '/reservations',
-                '/reservations/create',
+                "/reservations/create?vehicle_id={$vehicle->id}&branch_id={$vehicle->branch_id}",
                 '/billing/invoices',
                 "/billing/invoices/{$invoice->id}",
                 '/billing/payments/return',

@@ -13,11 +13,12 @@ import { type Appearance, type ColorPreset, useAppearance } from '@/hooks/use-ap
 import { useInitials } from '@/hooks/use-initials';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Link, router, usePage } from '@inertiajs/react';
-import { Bell, CalendarPlus, CalendarRange, CreditCard, Home, LogOut, Menu, Monitor, Moon, Settings, SlidersHorizontal, Sun, UserCheck } from 'lucide-react';
+import { Bell, CalendarPlus, CalendarRange, Car, CreditCard, Home, LogOut, Menu, Monitor, Moon, Settings, SlidersHorizontal, Sun, UserCheck } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 const CUSTOMER_NAV = [
     { title: 'Beranda', url: '/dashboard', icon: Home },
+    { title: 'Katalog Armada', url: '/catalog', icon: Car },
     { title: 'Reservasi Saya', url: '/reservations', icon: CalendarRange },
     { title: 'Tagihan', url: '/billing/invoices', icon: CreditCard },
     { title: 'Profil & Verifikasi', url: '/customer/profile', icon: UserCheck },
