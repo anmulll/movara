@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Modules\Reservation\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use App\Modules\Branches\Models\Branch;
+use App\Modules\Reservation\Exceptions\ReservationException;
+use App\Modules\Reservation\Models\Reservation;
+use App\Modules\Reservation\Models\ReservationChange;
+use App\Modules\Reservation\Services\CancelReservation;
+use App\Modules\Reservation\Services\CreateReservation;
+use App\Modules\Reservation\Services\RescheduleReservation;
+use Carbon\Carbon;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ReservationController extends Controller
+{
+    public function index(Request $request): Response
+    {
+        $user = $request->user();
+        abort_unless(
+            $user->can('reservation.view') || $user->can('reservation.view-own') || $user->can('reservation.create'),
+            403
+        );
+
+        $query = Reservation::query()
+            ->with(['changes' => fn ($q) => $q->latest()])
+            ->latest();
+
+        if ($user->can('reservation.view')) {
+            $query->visibleTo($user);
+        } else {
+            $query->where('created_by', $user->id);
+        }
+
+        $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'code', 'name'])
+            ->keyBy('id');
+
+        $reservations = $query->limit(50)->get()->map(function (Reservation $r) use ($user, $branches) {
+            return [
+                'id' => $r->id,
+                'booking_code' => $r->booking_code,
+                'customer_id' => $r->customer_id,
+                'vehicle_id' => $r->vehicle_id,
+                'branch_name' => $branches->get($r->branch_id)?->name ?? "Cabang #{$r->branch_id}",
+                'return_branch_name' => $r->return_branch_id
+                    ? ($branches->get($r->return_branch_id)?->name ?? "Cabang #{$r->return_branch_id}")
+                    : null,
+                'start_at' => $r->start_at?->format('Y-m-d H:i'),
+                'end_at' => $r->end_at?->format('Y-m-d H:i'),
+                'status' => $r->status->value,
+                'quoted_total' => $r->quoted_total,
+                'currency' => $r->currency,
+                'hold_expires_at' => $r->hold_expires_at?->format('Y-m-d H:i'),
+                'can_cancel' => $user->can('cancel', $r) && in_array($r->status->value, config('reservation.cancellable_statuses'), true),
+                'can_approve' => $user->can('approve', $r),
+                'changes' => $r->changes->map(fn (ReservationChange $c) => [
+                    'id' => $c->id,
+                    'new_start_at' => $c->new_start_at?->format('Y-m-d H:i'),
+                    'new_end_at' => $c->new_end_at?->format('Y-m-d H:i'),
+                    'status' => $c->status,
+                    'reason' => $c->reason,
+                ])->all(),
+            ];
+        });
+
+        return Inertia::render('reservations/index', [
+            'reservations' => $reservations,
+            'canCreate' => $user->can('create', Reservation::class),
+        ]);
+    }
+
+    public function create(Request $request): Response
+    {
+        Gate::authorize('create', Reservation::class);
+
+        $user = $request->user();
+        $branchQuery = Branch::query()->where('is_active', true)->orderBy('name');
+        if ($user->can('reservation.view')) {
+            $ids = $user->accessibleBranchIds();
+            if ($ids !== null) {
+                $branchQuery->whereIn('id', $ids);
+            }
+        }
+
+        return Inertia::render('reservations/create', [
+            'branches' => $branchQuery->get(['id', 'code', 'name']),
+        ]);
+    }
+
+    public function store(Request $request, CreateReservation $creator): RedirectResponse
+    {
+        Gate::authorize('create', Reservation::class);
+
+        $data = $request->validate([
+            'customer_id' => ['required', 'integer', 'min:1'],
+            'vehicle_id' => ['required', 'integer', 'min:1'],
+            'branch_id' => ['required', 'integer', 'exists:branches,id'],
+            'return_branch_id' => ['nullable', 'integer', 'exists:branches,id'],
+            'start_at' => ['required', 'date'],
+            'end_at' => ['required', 'date', 'after:start_at'],
+        ]);
+
+        $user = $request->user();
+        if ($user->can('reservation.view') && ! $user->canAccessBranch((int) $data['branch_id'])) {
+            abort(403, 'Anda tidak memiliki akses ke cabang pickup tersebut.');
+        }
+
+        try {
+            $reservation = $creator->handle(
+                customerId: (int) $data['customer_id'],
+                vehicleId: (int) $data['vehicle_id'],
+                pickupBranchId: (int) $data['branch_id'],
+                returnBranchId: isset($data['return_branch_id']) ? (int) $data['return_branch_id'] : null,
+                start: Carbon::parse($data['start_at']),
+                end: Carbon::parse($data['end_at']),
+                actorId: $user->id,
+            );
+        } catch (ReservationException $e) {
+            return back()->withErrors(['booking' => $e->getMessage()])->withInput();
+        }
+
+        return redirect()
+            ->route('reservations.index')
+            ->with('success', "Booking {$reservation->booking_code} berhasil dibuat.");
+    }
+
+    public function cancel(Request $request, Reservation $reservation, CancelReservation $canceller): RedirectResponse
+    {
+        Gate::authorize('cancel', $reservation);
+
+        $data = $request->validate([
+            'reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            $canceller->handle($reservation, $data['reason'] ?? 'Dibatalkan melalui UI', $request->user()->id);
+        } catch (ReservationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Booking {$reservation->booking_code} berhasil dibatalkan.");
+    }
+
+    public function requestReschedule(Request $request, Reservation $reservation, RescheduleReservation $rescheduler): RedirectResponse
+    {
+        Gate::authorize('view', $reservation);
+
+        $data = $request->validate([
+            'new_start_at' => ['required', 'date'],
+            'new_end_at' => ['required', 'date', 'after:new_start_at'],
+            'reason' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            $rescheduler->request(
+                $reservation,
+                Carbon::parse($data['new_start_at']),
+                Carbon::parse($data['new_end_at']),
+                $data['reason'] ?? null,
+                $request->user()->id,
+            );
+        } catch (ReservationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Permintaan ubah jadwal untuk {$reservation->booking_code} telah dikirim.");
+    }
+
+    public function decideReschedule(Request $request, ReservationChange $change, RescheduleReservation $rescheduler): RedirectResponse
+    {
+        $reservation = Reservation::findOrFail($change->reservation_id);
+        Gate::authorize('approve', $reservation);
+
+        $data = $request->validate([
+            'approve' => ['required', 'boolean'],
+        ]);
+
+        try {
+            $rescheduler->decide($change, (bool) $data['approve'], $request->user()->id);
+        } catch (ReservationException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $label = $data['approve'] ? 'disetujui' : 'ditolak';
+
+        return back()->with('success', "Perubahan jadwal {$reservation->booking_code} {$label}.");
+    }
+}
