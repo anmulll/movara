@@ -10,6 +10,7 @@ use App\Modules\Identity\Http\Controllers\RbacController;
 use App\Modules\Intelligence\Http\Controllers\BiController;
 use App\Modules\Intelligence\Http\Controllers\DssController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
+use App\Modules\Monitoring\Http\Controllers\MonitoringController;
 use App\Modules\Notification\Http\Controllers\NotificationController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
@@ -76,6 +77,13 @@ Route::middleware(['auth'])->group(function () {
     Route::post('maintenance/work-orders/{workOrder}/cancel', [MaintenanceController::class, 'cancelWorkOrder'])->name('maintenance.work-orders.cancel');
     Route::post('maintenance/spare-parts', [MaintenanceController::class, 'storeSparePart'])->name('maintenance.spare-parts.store');
 
+    Route::get('monitoring', [MonitoringController::class, 'index'])->name('monitoring.index');
+    Route::post('monitoring/devices', [MonitoringController::class, 'storeDevice'])->name('monitoring.devices.store');
+    Route::post('monitoring/devices/{device}/status', [MonitoringController::class, 'updateDeviceStatus'])->name('monitoring.devices.status');
+    Route::post('monitoring/geofences', [MonitoringController::class, 'storeGeofence'])->name('monitoring.geofences.store');
+    Route::post('monitoring/geofences/{geofence}/toggle', [MonitoringController::class, 'toggleGeofence'])->name('monitoring.geofences.toggle');
+    Route::post('monitoring/simulate', [MonitoringController::class, 'simulatePayload'])->name('monitoring.simulate');
+
     Route::get('admin/rbac', [RbacController::class, 'index'])->name('rbac.index');
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
 
@@ -96,6 +104,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('admin/customers/{customer}/membership', [CustomerAdminController::class, 'assignMembership'])->name('admin.customers.membership');
     Route::post('admin/customers/{customer}/status', [CustomerAdminController::class, 'updateStatus'])->name('admin.customers.status');
 });
+
+Route::post('api/monitoring/gps/ingest', [MonitoringController::class, 'ingestWebhook'])
+    ->withoutMiddleware([\Illuminate\Foundation\Http\Middleware\ValidateCsrfToken::class])
+    ->name('monitoring.gps.ingest');
 
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';

@@ -26,6 +26,9 @@ use App\Modules\Maintenance\Models\MaintenanceWorkOrder;
 use App\Modules\Maintenance\Policies\MaintenancePolicy;
 use App\Modules\Maintenance\Services\MaintenanceBlockService;
 use App\Modules\Maintenance\Services\MaintenanceVehicleEligibility;
+use App\Modules\Monitoring\Models\Geofence;
+use App\Modules\Monitoring\Models\GpsDevice;
+use App\Modules\Monitoring\Policies\MonitoringPolicy;
 use App\Modules\Notification\Models\Notification;
 use App\Modules\Notification\Policies\NotificationPolicy;
 use App\Modules\Reservation\Models\Reservation;
@@ -76,6 +79,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(VehicleCategory::class, VehicleCategoryPolicy::class);
         Gate::policy(MaintenanceSchedule::class, MaintenancePolicy::class);
         Gate::policy(MaintenanceWorkOrder::class, MaintenancePolicy::class);
+        Gate::policy(GpsDevice::class, MonitoringPolicy::class);
+        Gate::policy(Geofence::class, MonitoringPolicy::class);
 
         if ($this->app->runningInConsole()) {
             $this->commands([

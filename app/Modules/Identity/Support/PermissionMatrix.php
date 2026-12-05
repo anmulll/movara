@@ -38,6 +38,7 @@ final class PermissionMatrix
                 'billing.invoice.view', 'billing.payment.view',
                 'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
                 'maintenance.verify', 'maintenance.manage-spare-parts',
+                'monitoring.view', 'monitoring.manage-devices', 'monitoring.manage-geofences', 'monitoring.simulate',
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.change-status',
             ],
@@ -50,6 +51,7 @@ final class PermissionMatrix
                 'billing.invoice.view', 'billing.payment.view', 'billing.refund.approve',
                 'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
                 'maintenance.verify', 'maintenance.manage-spare-parts',
+                'monitoring.view', 'monitoring.manage-devices', 'monitoring.manage-geofences', 'monitoring.simulate',
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.delete',
                 'fleet.change-status', 'fleet.manage-categories',
@@ -74,6 +76,7 @@ final class PermissionMatrix
                 'customer.view',
                 'billing.invoice.view', 'billing.payment.view',
                 'maintenance.view',
+                'monitoring.view',
                 'fleet.view',
             ],
             RoleName::SystemAdministrator->value => [
