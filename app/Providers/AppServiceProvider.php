@@ -3,6 +3,12 @@
 namespace App\Providers;
 
 use App\Modules\Audit\Listeners\LogAuthenticationActivity;
+use App\Modules\Billing\Gateways\DokuCheckoutGateway;
+use App\Modules\Billing\Gateways\PaymentGateway;
+use App\Modules\Billing\Models\Invoice;
+use App\Modules\Billing\Models\Payment;
+use App\Modules\Billing\Policies\InvoicePolicy;
+use App\Modules\Billing\Policies\PaymentPolicy;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\CustomerDocument;
 use App\Modules\Identity\Policies\CustomerDocumentPolicy;
@@ -37,6 +43,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(CustomerEligibility::class, UnintegratedCustomerEligibility::class);
         $this->app->bind(RiskSignals::class, UnintegratedRiskSignals::class); // D-18
         $this->app->bind(BiMetricsSource::class, UnintegratedBiMetricsSource::class); // D-21
+        $this->app->bind(PaymentGateway::class, DokuCheckoutGateway::class);
     }
 
     /**
@@ -48,6 +55,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Customer::class, CustomerPolicy::class);
         Gate::policy(CustomerDocument::class, CustomerDocumentPolicy::class);
         Gate::policy(Notification::class, NotificationPolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
+        Gate::policy(Payment::class, PaymentPolicy::class);
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
     }

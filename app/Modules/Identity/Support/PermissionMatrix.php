@@ -29,11 +29,13 @@ final class PermissionMatrix
             RoleName::Customer->value => [
                 'reservation.view-own', 'reservation.create', 'reservation.cancel-own',
                 'customer.view-own', 'customer.update-own', 'customer.review-own',
+                'billing.invoice.view-own', 'billing.payment.create-own', 'billing.payment.view-own', 'billing.refund.request-own',
             ],
             RoleName::AdminRental->value => [
                 'reservation.view', 'reservation.create', 'reservation.update', 'reservation.cancel',
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
+                'billing.invoice.view', 'billing.payment.view',
             ],
             RoleName::ManagerCabang->value => [
                 'reservation.view', 'reservation.approve',
@@ -41,10 +43,14 @@ final class PermissionMatrix
                 'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
+                'billing.invoice.view', 'billing.payment.view', 'billing.refund.approve',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
                 'customer.view',
+                'billing.invoice.view', 'billing.invoice.create',
+                'billing.payment.view', 'billing.payment.reconcile',
+                'billing.refund.request', 'billing.refund.approve',
             ],
             RoleName::Teknisi->value => [],
             RoleName::Owner->value => [
@@ -53,6 +59,7 @@ final class PermissionMatrix
                 'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view',
+                'billing.invoice.view', 'billing.payment.view',
             ],
             RoleName::SystemAdministrator->value => [
                 'rbac.manage',
