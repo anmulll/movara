@@ -1,6 +1,7 @@
 <?php
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Billing\Http\Controllers\BillingController;
 use App\Modules\Identity\Http\Controllers\RbacController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
@@ -23,6 +24,12 @@ Route::middleware(['auth'])->group(function () {
     Route::post('reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
     Route::post('reservations/{reservation}/reschedule', [ReservationController::class, 'requestReschedule'])->name('reservations.reschedule');
     Route::post('reservations/changes/{change}/decide', [ReservationController::class, 'decideReschedule'])->name('reservations.changes.decide');
+    Route::post('reservations/{reservation}/invoice', [BillingController::class, 'createFromReservation'])->name('reservations.invoice.store');
+
+    Route::get('billing/invoices', [BillingController::class, 'index'])->name('billing.invoices.index');
+    Route::get('billing/invoices/{invoice}', [BillingController::class, 'show'])->name('billing.invoices.show');
+    Route::post('billing/invoices/{invoice}/payments', [BillingController::class, 'createPayment'])->name('billing.invoices.payments.store');
+    Route::get('billing/payments/return', [BillingController::class, 'paymentReturn'])->name('billing.payments.return');
 
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
 

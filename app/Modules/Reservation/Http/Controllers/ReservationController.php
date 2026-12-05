@@ -3,6 +3,8 @@
 namespace App\Modules\Reservation\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Billing\Enums\InvoiceStatus;
+use App\Modules\Billing\Models\Invoice;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Reservation\Exceptions\ReservationException;
 use App\Modules\Reservation\Models\Reservation;
@@ -40,7 +42,20 @@ class ReservationController extends Controller
         $branches = Branch::query()->where('is_active', true)->orderBy('name')->get(['id', 'code', 'name'])
             ->keyBy('id');
 
-        $reservations = $query->limit(50)->get()->map(function (Reservation $r) use ($user, $branches) {
+        $rows = $query->limit(50)->get();
+        $activeInvoices = Invoice::query()
+            ->whereIn('reservation_id', $rows->pluck('id'))
+            ->whereIn('status', [InvoiceStatus::Unpaid->value, InvoiceStatus::Paid->value])
+            ->latest('id')
+            ->get()
+            ->unique('reservation_id')
+            ->keyBy('reservation_id');
+
+        $reservations = $rows->map(function (Reservation $r) use ($user, $branches, $activeInvoices) {
+            $invoice = $activeInvoices->get($r->id);
+            $canPayOwn = $user->can('billing.payment.create-own') && $r->created_by === $user->id;
+            $canCreateStaff = $user->can('billing.invoice.create') && $user->canAccessBranch($r->branch_id);
+
             return [
                 'id' => $r->id,
                 'booking_code' => $r->booking_code,
@@ -58,6 +73,12 @@ class ReservationController extends Controller
                 'hold_expires_at' => $r->hold_expires_at?->format('Y-m-d H:i'),
                 'can_cancel' => $user->can('cancel', $r) && in_array($r->status->value, config('reservation.cancellable_statuses'), true),
                 'can_approve' => $user->can('approve', $r),
+                'invoice_id' => $invoice?->id,
+                'invoice_status' => $invoice?->status?->value,
+                'can_view_invoice' => $invoice !== null && $user->can('view', $invoice),
+                'can_create_invoice' => $invoice === null
+                    && ! in_array($r->status->value, ['cancelled', 'expired'], true)
+                    && (($canPayOwn && $r->quoted_total !== null) || $canCreateStaff),
                 'changes' => $r->changes->map(fn (ReservationChange $c) => [
                     'id' => $c->id,
                     'new_start_at' => $c->new_start_at?->format('Y-m-d H:i'),

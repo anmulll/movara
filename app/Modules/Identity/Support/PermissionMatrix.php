@@ -31,23 +31,30 @@ final class PermissionMatrix
         return [
             RoleName::Customer->value => [
                 'reservation.view-own', 'reservation.create', 'reservation.cancel-own',
+                'billing.invoice.view-own', 'billing.payment.create-own', 'billing.payment.view-own', 'billing.refund.request-own',
             ],
             RoleName::AdminRental->value => [
                 'reservation.view', 'reservation.create', 'reservation.update', 'reservation.cancel',
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
+                'billing.invoice.view', 'billing.payment.view',
             ],
             RoleName::ManagerCabang->value => [
                 // reservation.approve masih OPEN secara detail; diberikan sesuai matriks yang disetujui.
                 'reservation.view', 'reservation.approve',
                 'pricing.view', 'risk.view', 'risk.review',
                 'bi.view-full', 'dss.view', 'audit.view',
+                'billing.invoice.view', 'billing.payment.view', 'billing.refund.approve',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
+                'billing.invoice.view', 'billing.invoice.create',
+                'billing.payment.view', 'billing.payment.reconcile',
+                'billing.refund.request', 'billing.refund.approve',
             ],
             RoleName::Teknisi->value => [],
             RoleName::Owner->value => [
                 'reservation.view', 'pricing.view', 'bi.view-full', 'dss.view', 'audit.view',
+                'billing.invoice.view', 'billing.payment.view',
             ],
             RoleName::SystemAdministrator->value => [
                 'rbac.manage',

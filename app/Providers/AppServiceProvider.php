@@ -3,6 +3,12 @@
 namespace App\Providers;
 
 use App\Modules\Audit\Listeners\LogAuthenticationActivity;
+use App\Modules\Billing\Gateways\DokuCheckoutGateway;
+use App\Modules\Billing\Gateways\PaymentGateway;
+use App\Modules\Billing\Models\Invoice;
+use App\Modules\Billing\Models\Payment;
+use App\Modules\Billing\Policies\InvoicePolicy;
+use App\Modules\Billing\Policies\PaymentPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use App\Modules\Reservation\Models\Reservation;
@@ -28,6 +34,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(VehicleEligibility::class, UnintegratedVehicleEligibility::class);
         $this->app->bind(CustomerEligibility::class, UnintegratedCustomerEligibility::class);
         $this->app->bind(RiskSignals::class, UnintegratedRiskSignals::class); // D-18
+
+        $this->app->bind(PaymentGateway::class, DokuCheckoutGateway::class);
     }
 
     /**
@@ -36,6 +44,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Reservation::class, ReservationPolicy::class);
+        Gate::policy(Invoice::class, InvoicePolicy::class);
+        Gate::policy(Payment::class, PaymentPolicy::class);
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
     }

@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { CalendarPlus, CalendarRange } from 'lucide-react';
+import { CalendarPlus, CalendarRange, CreditCard } from 'lucide-react';
 import { useState } from 'react';
 
 interface ReservationChangeItem {
@@ -34,6 +34,10 @@ interface ReservationItem {
     hold_expires_at: string | null;
     can_cancel: boolean;
     can_approve: boolean;
+    invoice_id: number | null;
+    invoice_status: string | null;
+    can_view_invoice: boolean;
+    can_create_invoice: boolean;
     changes: ReservationChangeItem[];
 }
 
@@ -191,6 +195,23 @@ export default function ReservationsIndex({
                                     )}
 
                                     <div className="flex flex-wrap gap-2">
+                                        {r.can_view_invoice && r.invoice_id && (
+                                            <Button size="sm" asChild>
+                                                <Link href={`/billing/invoices/${r.invoice_id}`}>
+                                                    <CreditCard className="mr-2 h-4 w-4" />
+                                                    {r.invoice_status === 'UNPAID' ? 'Bayar Invoice' : `Invoice (${r.invoice_status})`}
+                                                </Link>
+                                            </Button>
+                                        )}
+                                        {r.can_create_invoice && (
+                                            <Button
+                                                size="sm"
+                                                onClick={() => router.post(`/reservations/${r.id}/invoice`)}
+                                            >
+                                                <CreditCard className="mr-2 h-4 w-4" />
+                                                Buat Invoice & Bayar
+                                            </Button>
+                                        )}
                                         {r.status !== 'cancelled' && r.status !== 'expired' && (
                                             <Button
                                                 size="sm"
