@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Modules\Audit\Listeners\LogAuthenticationActivity;
+use App\Modules\Notification\Models\Notification;
+use App\Modules\Notification\Policies\NotificationPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use App\Modules\Reservation\Models\Reservation;
@@ -36,6 +38,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Reservation::class, ReservationPolicy::class);
+        Gate::policy(Notification::class, NotificationPolicy::class);
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
     }

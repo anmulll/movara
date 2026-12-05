@@ -2,6 +2,7 @@
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Identity\Http\Controllers\RbacController;
+use App\Modules\Notification\Http\Controllers\NotificationController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
 use App\Modules\Risk\Http\Controllers\RiskController;
@@ -33,6 +34,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 });
 
 require __DIR__.'/settings.php';
