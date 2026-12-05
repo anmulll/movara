@@ -68,6 +68,19 @@ export default function RiskIndex({
         decision: 'approve',
         reason: '',
     });
+    const simForm = useForm({
+        customer_id: '1',
+        multiple_rental_pattern: '80',
+        identity_inconsistency: '90',
+        late_return_history: '50',
+        damage_history: '20',
+        suspicious_payment: '70',
+    });
+
+    const submitSimulate = (e: React.FormEvent) => {
+        e.preventDefault();
+        simForm.post('/risk/simulate');
+    };
 
     const submitReview = (e: React.FormEvent) => {
         e.preventDefault();
@@ -92,6 +105,88 @@ export default function RiskIndex({
                         Pemantauan skor risiko transaksi dan manual review untuk level HIGH / CRITICAL.
                     </p>
                 </div>
+
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-base">Simulasi Penilaian Risiko (Demo / UAT)</CardTitle>
+                        <CardDescription>
+                            Jalankan scoring dengan bobot aktif (25/30/15/15/15) menggunakan skor faktor contoh (0–100) sambil menunggu sinyal
+                            otomatis dari modul rekan.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <form onSubmit={submitSimulate} className="grid gap-3 sm:grid-cols-3 lg:grid-cols-7 lg:items-end">
+                            <div>
+                                <Label htmlFor="sim_customer">Customer ID</Label>
+                                <Input
+                                    id="sim_customer"
+                                    type="number"
+                                    min={1}
+                                    value={simForm.data.customer_id}
+                                    onChange={(e) => simForm.setData('customer_id', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <Label htmlFor="f_multi">Multi Rental (25%)</Label>
+                                <Input
+                                    id="f_multi"
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={simForm.data.multiple_rental_pattern}
+                                    onChange={(e) => simForm.setData('multiple_rental_pattern', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <Label htmlFor="f_id">Identity (30%)</Label>
+                                <Input
+                                    id="f_id"
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={simForm.data.identity_inconsistency}
+                                    onChange={(e) => simForm.setData('identity_inconsistency', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <Label htmlFor="f_late">Late Return (15%)</Label>
+                                <Input
+                                    id="f_late"
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={simForm.data.late_return_history}
+                                    onChange={(e) => simForm.setData('late_return_history', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <Label htmlFor="f_dmg">Damage (15%)</Label>
+                                <Input
+                                    id="f_dmg"
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={simForm.data.damage_history}
+                                    onChange={(e) => simForm.setData('damage_history', e.target.value)}
+                                />
+                            </div>
+                            <div>
+                                <Label htmlFor="f_pay">Suspicious Pay (15%)</Label>
+                                <Input
+                                    id="f_pay"
+                                    type="number"
+                                    min={0}
+                                    max={100}
+                                    value={simForm.data.suspicious_payment}
+                                    onChange={(e) => simForm.setData('suspicious_payment', e.target.value)}
+                                />
+                            </div>
+                            <Button type="submit" disabled={simForm.processing}>
+                                {simForm.processing ? 'Menilai...' : 'Hitung Risk'}
+                            </Button>
+                        </form>
+                    </CardContent>
+                </Card>
 
                 <div className="grid gap-4 lg:grid-cols-3">
                     <div className="space-y-3 lg:col-span-2">
