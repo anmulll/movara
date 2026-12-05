@@ -7,18 +7,26 @@ use App\Modules\Fleet\Models\Vehicle;
 use App\Modules\Fleet\Models\VehicleCategory;
 use App\Modules\Fleet\Policies\VehicleCategoryPolicy;
 use App\Modules\Fleet\Policies\VehiclePolicy;
+use App\Modules\Identity\Models\Customer;
+use App\Modules\Identity\Models\CustomerDocument;
+use App\Modules\Identity\Policies\CustomerDocumentPolicy;
+use App\Modules\Identity\Policies\CustomerPolicy;
+use App\Modules\Notification\Models\Notification;
+use App\Modules\Notification\Policies\NotificationPolicy;
+use Illuminate\Auth\Events\Login;
+use Illuminate\Auth\Events\Logout;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Policies\ReservationPolicy;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Gate;
+use App\Modules\Intelligence\Support\UnintegratedBiMetricsSource;
 use App\Modules\Reservation\Support\UnintegratedCustomerEligibility;
 use App\Modules\Reservation\Support\UnintegratedVehicleEligibility;
 use App\Modules\Risk\Support\UnintegratedRiskSignals;
+use App\Shared\Support\Contracts\BiMetricsSource;
 use App\Shared\Support\Contracts\CustomerEligibility;
 use App\Shared\Support\Contracts\RiskSignals;
 use App\Shared\Support\Contracts\VehicleEligibility;
-use Illuminate\Auth\Events\Login;
-use Illuminate\Auth\Events\Logout;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(VehicleEligibility::class, UnintegratedVehicleEligibility::class);
         $this->app->bind(CustomerEligibility::class, UnintegratedCustomerEligibility::class);
         $this->app->bind(RiskSignals::class, UnintegratedRiskSignals::class); // D-18
+        $this->app->bind(BiMetricsSource::class, UnintegratedBiMetricsSource::class); // D-21
     }
 
     /**
@@ -40,6 +49,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Reservation::class, ReservationPolicy::class);
+        Gate::policy(Customer::class, CustomerPolicy::class);
+        Gate::policy(CustomerDocument::class, CustomerDocumentPolicy::class);
+        Gate::policy(Notification::class, NotificationPolicy::class);
         Gate::policy(Vehicle::class, VehiclePolicy::class);
         Gate::policy(VehicleCategory::class, VehicleCategoryPolicy::class);
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);

@@ -12,10 +12,7 @@ use App\Modules\Identity\Enums\RoleName;
 final class PermissionMatrix
 {
     /** Permission yang dibuat meskipun belum diberikan ke role (OPEN). */
-    public const OPEN_PERMISSIONS = [
-        'pricing.manage-rules',
-        'risk.manage-rules',
-    ];
+    public const OPEN_PERMISSIONS = [];
 
     public static function all(): array
     {
@@ -31,31 +28,39 @@ final class PermissionMatrix
         return [
             RoleName::Customer->value => [
                 'reservation.view-own', 'reservation.create', 'reservation.cancel-own',
+                'customer.view-own', 'customer.update-own', 'customer.review-own',
             ],
             RoleName::AdminRental->value => [
                 'reservation.view', 'reservation.create', 'reservation.update', 'reservation.cancel',
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
-                // Fleet (PR-002)
+                'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
+                // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.change-status',
             ],
             RoleName::ManagerCabang->value => [
-                // reservation.approve masih OPEN secara detail; diberikan sesuai matriks yang disetujui.
                 'reservation.view', 'reservation.approve',
-                'pricing.view', 'risk.view', 'risk.review',
+                'pricing.view', 'pricing.manage-rules',
+                'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
-                // Fleet (PR-002)
+                'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
+                // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.delete',
                 'fleet.change-status', 'fleet.manage-categories',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
+                'customer.view',
             ],
             RoleName::Teknisi->value => [
                 // Fleet (PR-002): hanya lihat & masuk/keluar Maintenance.
                 'fleet.view', 'fleet.set-maintenance',
             ],
             RoleName::Owner->value => [
-                'reservation.view', 'pricing.view', 'bi.view-full', 'dss.view', 'audit.view',
+                'reservation.view',
+                'pricing.view', 'pricing.manage-rules',
+                'risk.view', 'risk.review', 'risk.manage-rules',
+                'bi.view-full', 'dss.view', 'audit.view',
+                'customer.view',
                 'fleet.view',
             ],
             RoleName::SystemAdministrator->value => [

@@ -14,15 +14,9 @@ class RiskAssessment extends Model
         return ['assessed_at' => 'datetime'];
     }
 
-    public function factors(): HasMany
-    {
-        return $this->hasMany(RiskAssessmentFactor::class);
-    }
+    public function factors(): HasMany { return $this->hasMany(RiskAssessmentFactor::class); }
 
-    public function reviews(): HasMany
-    {
-        return $this->hasMany(RiskReview::class);
-    }
+    public function reviews(): HasMany { return $this->hasMany(RiskReview::class); }
 
     /** HIGH (manual review) dan CRITICAL (transaction hold) menahan transaksi sampai direview. */
     public function blocksTransaction(): bool

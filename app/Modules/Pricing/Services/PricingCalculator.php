@@ -16,7 +16,6 @@ use App\Modules\Pricing\Support\PriceInput;
 class PricingCalculator
 {
     public const FORMULA_MULTIPLICATIVE_V1 = 'multiplicative_v1';
-
     private const SCALE = 6;
 
     public function calculate(PriceInput $input, PricingRuleSet $rules): PriceBreakdown
@@ -105,7 +104,6 @@ class PricingCalculator
     private function ceilRupiah(string $value): string
     {
         $int = bcadd($value, '0', 0); // truncate
-
         return bccomp($value, $int, self::SCALE) > 0 ? bcadd($int, '1', 0) : $int;
     }
 
