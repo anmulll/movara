@@ -19,7 +19,7 @@ use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\CustomerDocument;
 use App\Modules\Identity\Policies\CustomerDocumentPolicy;
 use App\Modules\Identity\Policies\CustomerPolicy;
-use App\Modules\Intelligence\Support\UnintegratedBiMetricsSource;
+use App\Modules\Intelligence\Support\DatabaseBiMetricsSource;
 use App\Modules\Maintenance\Console\CheckDueMaintenanceCommand;
 use App\Modules\Maintenance\Models\MaintenanceSchedule;
 use App\Modules\Maintenance\Models\MaintenanceWorkOrder;
@@ -35,7 +35,7 @@ use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Policies\ReservationPolicy;
 use App\Modules\Identity\Services\CustomerEligibilityService;
 use App\Modules\Reservation\Services\CompositeVehicleEligibility;
-use App\Modules\Risk\Support\UnintegratedRiskSignals;
+use App\Modules\Risk\Support\DatabaseRiskSignals;
 use App\Shared\Support\Contracts\BiMetricsSource;
 use App\Shared\Support\Contracts\CustomerEligibility;
 use App\Shared\Support\Contracts\MaintenanceBlockChecker;
@@ -57,8 +57,8 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(MaintenanceBlockChecker::class, MaintenanceBlockService::class);
         $this->app->bind(VehicleEligibility::class, CompositeVehicleEligibility::class);
         $this->app->bind(CustomerEligibility::class, CustomerEligibilityService::class);
-        $this->app->bind(RiskSignals::class, UnintegratedRiskSignals::class); // D-18
-        $this->app->bind(BiMetricsSource::class, UnintegratedBiMetricsSource::class); // D-21
+        $this->app->bind(RiskSignals::class, DatabaseRiskSignals::class);
+        $this->app->bind(BiMetricsSource::class, DatabaseBiMetricsSource::class);
         $this->app->bind(PaymentGateway::class, DokuCheckoutGateway::class);
     }
 
