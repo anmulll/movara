@@ -39,6 +39,21 @@ class RentalException extends DomainException
         return new self('Kendaraan masih memiliki transaksi rental yang belum selesai.');
     }
 
+    public static function notActive(): self
+    {
+        return new self('Pengembalian hanya dapat dicatat untuk rental yang sedang berjalan.');
+    }
+
+    public static function notReturned(): self
+    {
+        return new self('Rental hanya dapat diselesaikan setelah kendaraan dikembalikan dan diinspeksi.');
+    }
+
+    public static function endOdometerBelowStart(int $start): self
+    {
+        return new self("Kilometer akhir tidak boleh lebih kecil dari kilometer awal ({$start} km).");
+    }
+
     public static function odometerDecreased(int $min): self
     {
         return new self("Kilometer tidak boleh lebih kecil dari kilometer tercatat ({$min} km).");
