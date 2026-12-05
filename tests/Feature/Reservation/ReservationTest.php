@@ -17,13 +17,21 @@ use App\Shared\Support\Contracts\VehicleEligibility;
 use Carbon\CarbonInterface;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class ReservationTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branch;
+
+    /** @var array<int, \App\Modules\Identity\Models\Customer> */
+    private array $customerMap = [];
+
+    /** @var array<int, \App\Modules\Fleet\Models\Vehicle> */
+    private array $vehicleMap = [];
 
     protected function setUp(): void
     {
@@ -35,9 +43,11 @@ class ReservationTest extends TestCase
     private function book(int $vehicle, string $from, string $to, int $customer = 1, ?int $actor = null): Reservation
     {
         $base = now()->startOfMinute();
+        $c = $this->customerMap[$customer] ??= $this->makeVerifiedCustomer();
+        $v = $this->vehicleMap[$vehicle] ??= $this->makeOperationalVehicle($this->branch, '500000.00', $vehicle);
 
         return app(CreateReservation::class)->handle(
-            $customer, $vehicle, $this->branch->id, null, $base->copy()->modify($from), $base->copy()->modify($to), $actor
+            $c->id, $v->id, $this->branch->id, null, $base->copy()->modify($from), $base->copy()->modify($to), $actor
         );
     }
 

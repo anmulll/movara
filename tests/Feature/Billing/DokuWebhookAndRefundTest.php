@@ -22,10 +22,12 @@ use App\Modules\Reservation\Services\CreateReservation;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class DokuWebhookAndRefundTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branchMks;
@@ -69,9 +71,12 @@ class DokuWebhookAndRefundTest extends TestCase
             ], 200),
         ]);
 
+        $verifiedCustomer = $this->makeVerifiedCustomer($customer);
+        $vehicle = $this->makeOperationalVehicle($branch);
+
         $reservation = app(CreateReservation::class)->handle(
-            customerId: 501,
-            vehicleId: random_int(100, 99999),
+            customerId: $verifiedCustomer->id,
+            vehicleId: $vehicle->id,
             pickupBranchId: $branch->id,
             returnBranchId: $branch->id,
             start: now()->addDay(),

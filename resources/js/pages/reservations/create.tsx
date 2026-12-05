@@ -8,7 +8,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AppLayout from '@/layouts/app-layout';
 import { type BranchSummary, type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
-import { Info } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+
+interface OptionItem {
+    id: number;
+    label: string;
+    branch_id?: number;
+}
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
@@ -16,13 +22,21 @@ const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Buat Booking', href: '/reservations/create' },
 ];
 
-export default function ReservationsCreate({ branches }: { branches: BranchSummary[] }) {
+export default function ReservationsCreate({
+    branches,
+    vehicles,
+    customers,
+}: {
+    branches: BranchSummary[];
+    vehicles: OptionItem[];
+    customers: OptionItem[];
+}) {
     const defaultStart = new Date(Date.now() + 86400000).toISOString().slice(0, 16);
     const defaultEnd = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16);
 
     const { data, setData, post, processing, errors } = useForm({
-        customer_id: '1',
-        vehicle_id: '10',
+        customer_id: customers[0] ? String(customers[0].id) : '',
+        vehicle_id: vehicles[0] ? String(vehicles[0].id) : '',
         branch_id: branches[0] ? String(branches[0].id) : '',
         return_branch_id: branches[0] ? String(branches[0].id) : '',
         start_at: defaultStart,
@@ -40,18 +54,23 @@ export default function ReservationsCreate({ branches }: { branches: BranchSumma
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Buat Booking" />
             <div className="flex flex-1 flex-col gap-4 p-4">
-                <Alert>
-                    <Info className="h-4 w-4" />
-                    <AlertDescription>
-                        Tabel master <code>customers</code> (Caca) dan <code>vehicles</code> (Yusuf) belum terintegrasi, sehingga Customer ID
-                        &amp; Vehicle ID masih diisi manual untuk pengujian. Pengecekan bentrok jadwal &amp; penguncian kendaraan tetap aktif.
-                    </AlertDescription>
-                </Alert>
+                {(vehicles.length === 0 || customers.length === 0) && (
+                    <Alert>
+                        <AlertTriangle className="h-4 w-4" />
+                        <AlertDescription>
+                            {vehicles.length === 0 && 'Belum ada kendaraan operasional tersedia. '}
+                            {customers.length === 0 && 'Profil customer belum tersedia atau belum terverifikasi.'}
+                        </AlertDescription>
+                    </Alert>
+                )}
 
                 <Card className="max-w-2xl">
                     <CardHeader>
                         <CardTitle>Buat Reservasi Baru</CardTitle>
-                        <CardDescription>Sistem akan memvalidasi periode dan mencegah double booking pada kendaraan yang sama.</CardDescription>
+                        <CardDescription>
+                            Sistem akan memvalidasi kelayakan customer &amp; kendaraan, mencegah double booking, menghitung harga otomatis, dan
+                            menilai risiko transaksi.
+                        </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="space-y-4">
@@ -63,27 +82,35 @@ export default function ReservationsCreate({ branches }: { branches: BranchSumma
 
                             <div className="grid gap-4 sm:grid-cols-2">
                                 <div>
-                                    <Label htmlFor="customer_id">Customer ID (Sementara)</Label>
-                                    <Input
-                                        id="customer_id"
-                                        type="number"
-                                        min={1}
-                                        value={data.customer_id}
-                                        onChange={(e) => setData('customer_id', e.target.value)}
-                                        required
-                                    />
+                                    <Label>Customer</Label>
+                                    <Select value={data.customer_id} onValueChange={(v) => setData('customer_id', v)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Pilih customer" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {customers.map((c) => (
+                                                <SelectItem key={c.id} value={String(c.id)}>
+                                                    {c.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                     <InputError message={errors.customer_id} />
                                 </div>
                                 <div>
-                                    <Label htmlFor="vehicle_id">Vehicle ID (Sementara)</Label>
-                                    <Input
-                                        id="vehicle_id"
-                                        type="number"
-                                        min={1}
-                                        value={data.vehicle_id}
-                                        onChange={(e) => setData('vehicle_id', e.target.value)}
-                                        required
-                                    />
+                                    <Label>Kendaraan</Label>
+                                    <Select value={data.vehicle_id} onValueChange={(v) => setData('vehicle_id', v)}>
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Pilih kendaraan" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {vehicles.map((v) => (
+                                                <SelectItem key={v.id} value={String(v.id)}>
+                                                    {v.label}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
                                     <InputError message={errors.vehicle_id} />
                                 </div>
                             </div>
@@ -149,7 +176,7 @@ export default function ReservationsCreate({ branches }: { branches: BranchSumma
                             </div>
 
                             <div className="flex gap-2">
-                                <Button type="submit" disabled={processing || branches.length === 0}>
+                                <Button type="submit" disabled={processing || branches.length === 0 || vehicles.length === 0 || customers.length === 0}>
                                     {processing ? 'Menyimpan...' : 'Simpan Booking'}
                                 </Button>
                                 <Button type="button" variant="outline" asChild>

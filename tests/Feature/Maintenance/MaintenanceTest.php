@@ -20,10 +20,12 @@ use App\Shared\Support\Contracts\MaintenanceBlockChecker;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Event;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class MaintenanceTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branchMks;
@@ -179,6 +181,7 @@ class MaintenanceTest extends TestCase
         $woService = app(WorkOrderService::class);
         $availability = app(AvailabilityService::class);
         $blockChecker = app(MaintenanceBlockChecker::class);
+        $this->makeOperationalVehicle($this->branchMks, '500000.00', 301);
 
         $start = now()->addDay();
         $end = now()->addDays(3);

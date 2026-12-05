@@ -13,16 +13,21 @@ use App\Shared\Support\Contracts\RiskSignals;
 use Database\Seeders\PricingRiskDraftSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class RiskTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
+
+    private int $customerId;
 
     protected function setUp(): void
     {
         parent::setUp();
         $this->seed([RolePermissionSeeder::class, PricingRiskDraftSeeder::class]);
+        $this->customerId = $this->makeVerifiedCustomer()->id;
     }
 
     private function fakeSignals(array $scores): void
@@ -56,7 +61,7 @@ class RiskTest extends TestCase
 
         foreach ($cases as $score => $level) {
             $this->fakeSignals(['x' => $score]);
-            $a = app(RiskEvaluator::class)->assess(1, null, null, $rules);
+            $a = app(RiskEvaluator::class)->assess($this->customerId, null, null, $rules);
             $this->assertSame($score, $a->score, "skor $score");
             $this->assertSame($level, $a->risk_level, "level untuk skor $score");
         }
@@ -69,7 +74,7 @@ class RiskTest extends TestCase
 
         foreach ($expect as $score => [$action, $status]) {
             $this->fakeSignals(['x' => $score]);
-            $a = app(RiskEvaluator::class)->assess(1, null, null, $rules);
+            $a = app(RiskEvaluator::class)->assess($this->customerId, null, null, $rules);
             $this->assertSame($action, $a->action);
             $this->assertSame($status, $a->status);
             $this->assertSame($status === 'pending_review', $a->blocksTransaction());
@@ -82,7 +87,7 @@ class RiskTest extends TestCase
         $rules = $this->draft();
         $rules->update(['is_active' => true]);
 
-        $a = app(RiskEvaluator::class)->assess(7);
+        $a = app(RiskEvaluator::class)->assess($this->customerId);
 
         $this->assertSame(40, $a->score); // 25% + 15%
         $this->assertCount(5, $a->factors);
@@ -95,7 +100,7 @@ class RiskTest extends TestCase
         $rules = $this->draft();
         $rules->update(['is_active' => true]);
 
-        $a = app(RiskEvaluator::class)->assess(7); // placeholder provider: tanpa data
+        $a = app(RiskEvaluator::class)->assess($this->customerId); // placeholder provider: tanpa data
 
         $this->assertSame(0, $a->score);
         foreach ($a->factors as $f) {
@@ -166,7 +171,7 @@ class RiskTest extends TestCase
     public function test_manual_review_flow(): void
     {
         $this->fakeSignals(['x' => 90]);
-        $a = app(RiskEvaluator::class)->assess(1, null, null, $this->singleFactorRules());
+        $a = app(RiskEvaluator::class)->assess($this->customerId, null, null, $this->singleFactorRules());
         $this->assertTrue($a->blocksTransaction());
 
         $customer = User::factory()->create();

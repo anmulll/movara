@@ -23,10 +23,12 @@ use Database\Seeders\PricingRiskDraftSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class PaymentCheckoutTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branchMks;
@@ -62,9 +64,12 @@ class PaymentCheckoutTest extends TestCase
     private function makeReservation(User $actor, ?string $quotedTotal = '500000.00', ?Branch $branch = null): Reservation
     {
         $branch ??= $this->branchMks;
+        $verifiedCustomer = $this->makeVerifiedCustomer();
+        $vehicle = $this->makeOperationalVehicle($branch, $quotedTotal === null ? '0.00' : '500000.00');
+
         $reservation = app(CreateReservation::class)->handle(
-            customerId: 101,
-            vehicleId: random_int(10, 99999),
+            customerId: $verifiedCustomer->id,
+            vehicleId: $vehicle->id,
             pickupBranchId: $branch->id,
             returnBranchId: $branch->id,
             start: now()->addDay(),

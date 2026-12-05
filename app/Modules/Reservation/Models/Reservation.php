@@ -2,9 +2,12 @@
 
 namespace App\Modules\Reservation\Models;
 
+use App\Modules\Fleet\Models\Vehicle;
+use App\Modules\Identity\Models\Customer;
 use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Shared\Support\Concerns\ScopedByBranch;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Reservation extends Model
@@ -23,6 +26,16 @@ class Reservation extends Model
             'status' => ReservationStatus::class,
             'quoted_total' => 'decimal:2',
         ];
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
+    }
+
+    public function vehicle(): BelongsTo
+    {
+        return $this->belongsTo(Vehicle::class);
     }
 
     public function statusHistories(): HasMany
