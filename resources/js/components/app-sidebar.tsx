@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, Calculator, CalendarRange, ClipboardList, Compass, Folder, LayoutGrid, ShieldAlert, ShieldCheck, UserCheck, Users } from 'lucide-react';
+import { BarChart3, Bell, Calculator, CalendarRange, ClipboardList, Compass, CreditCard, Folder, LayoutGrid, ShieldAlert, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [
@@ -27,6 +27,11 @@ export function AppSidebar() {
             url: '/dashboard',
             icon: LayoutGrid,
         },
+        {
+            title: 'Notifikasi',
+            url: '/notifications',
+            icon: Bell,
+        },
         ...(canAny('customer.view-own')
             ? [{ title: 'Profil Pelanggan', url: '/customer/profile', icon: UserCheck }]
             : []),
@@ -35,6 +40,9 @@ export function AppSidebar() {
             : []),
         ...(canAny('reservation.view', 'reservation.view-own', 'reservation.create')
             ? [{ title: 'Reservasi', url: '/reservations', icon: CalendarRange }]
+            : []),
+        ...(canAny('billing.invoice.view', 'billing.invoice.view-own', 'billing.payment.view', 'billing.payment.view-own')
+            ? [{ title: 'Pembayaran & Invoice', url: '/billing/invoices', icon: CreditCard }]
             : []),
         ...(canAny('pricing.view', 'pricing.manage-rules')
             ? [{ title: 'Dynamic Pricing', url: '/pricing', icon: Calculator }]

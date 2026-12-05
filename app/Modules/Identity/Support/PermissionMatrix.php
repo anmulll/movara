@@ -29,11 +29,13 @@ final class PermissionMatrix
             RoleName::Customer->value => [
                 'reservation.view-own', 'reservation.create', 'reservation.cancel-own',
                 'customer.view-own', 'customer.update-own', 'customer.review-own',
+                'billing.invoice.view-own', 'billing.payment.create-own', 'billing.payment.view-own', 'billing.refund.request-own',
             ],
             RoleName::AdminRental->value => [
                 'reservation.view', 'reservation.create', 'reservation.update', 'reservation.cancel',
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
+                'billing.invoice.view', 'billing.payment.view',
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.change-status',
             ],
@@ -43,6 +45,7 @@ final class PermissionMatrix
                 'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
+                'billing.invoice.view', 'billing.payment.view', 'billing.refund.approve',
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.delete',
                 'fleet.change-status', 'fleet.manage-categories',
@@ -50,6 +53,9 @@ final class PermissionMatrix
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
                 'customer.view',
+                'billing.invoice.view', 'billing.invoice.create',
+                'billing.payment.view', 'billing.payment.reconcile',
+                'billing.refund.request', 'billing.refund.approve',
             ],
             RoleName::Teknisi->value => [
                 // Fleet (PR-002): hanya lihat & masuk/keluar Maintenance.
@@ -61,6 +67,7 @@ final class PermissionMatrix
                 'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view',
+                'billing.invoice.view', 'billing.payment.view',
                 'fleet.view',
             ],
             RoleName::SystemAdministrator->value => [
