@@ -5,6 +5,7 @@ namespace Tests\Feature\Ui;
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Identity\Enums\RoleName;
+use App\Modules\Pricing\Models\PricingRuleSet;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Risk\Models\RiskAssessment;
 use App\Modules\Risk\Models\RiskRuleSet;
@@ -76,13 +77,37 @@ class CoreModulesHttpTest extends TestCase
         $this->assertSame('cancelled', $reservation->fresh()->status->value);
     }
 
-    public function test_pricing_page_authorization_and_draft_warning(): void
+    public function test_pricing_page_authorization_and_rule_approval(): void
     {
         $customer = $this->userWithRole(RoleName::Customer);
         $admin = $this->userWithRole(RoleName::AdminRental, true);
+        $owner = $this->userWithRole(RoleName::Owner);
 
         $this->actingAs($customer)->get('/pricing')->assertForbidden();
         $this->actingAs($admin)->get('/pricing?base_price=500000&days=2')->assertOk();
+
+        $this->actingAs($admin)->post('/pricing/rules', ['code' => 'default', 'demand_multiplier' => '1.2'])->assertForbidden();
+        $this->actingAs($owner)->post('/pricing/rules', [
+            'code' => 'default',
+            'demand_multiplier' => '1.2',
+            'season_from' => '12-20',
+            'season_to' => '01-05',
+            'season_multiplier' => '1.3',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('pricing_rule_sets', ['code' => 'default', 'version' => 2, 'is_active' => false]);
+
+        $draft = PricingRuleSet::create([
+            'code' => 'promo',
+            'version' => 2,
+            'formula_key' => 'multiplicative_v1',
+            'config_json' => ['demand_multiplier' => '1.05', 'season_multipliers' => [], 'risk_multiplier_enabled' => false],
+            'is_active' => false,
+        ]);
+
+        $this->actingAs($admin)->post("/pricing/rules/{$draft->id}/approve")->assertForbidden();
+        $this->actingAs($owner)->post("/pricing/rules/{$draft->id}/approve")->assertRedirect();
+        $this->assertTrue($draft->fresh()->is_active);
     }
 
     public function test_risk_index_and_manual_review_authorization(): void
@@ -114,6 +139,19 @@ class CoreModulesHttpTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('approved', $assessment->fresh()->status);
+
+        // Simulasi Risk dari UI
+        $this->actingAs($customer)->post('/risk/simulate', ['customer_id' => 1])->assertForbidden();
+        $this->actingAs($manager)->post('/risk/simulate', [
+            'customer_id' => 77,
+            'multiple_rental_pattern' => 100,
+            'identity_inconsistency' => 100,
+            'late_return_history' => 100,
+            'damage_history' => 0,
+            'suspicious_payment' => 0,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('risk_assessments', ['customer_id' => 77, 'score' => 70, 'risk_level' => 'HIGH']);
     }
 
     public function test_rbac_and_audit_pages_are_protected(): void
