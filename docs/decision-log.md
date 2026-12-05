@@ -19,3 +19,5 @@
 | D-17 | USULAN PM: formula pricing PR-007 (perkalian), Risk Multiplier mati (=1.0), diskon dari subtotal, biaya tambahan setelah diskon, pembulatan ke rupiah ke atas. `formula_key=multiplicative_v1`. Semua rule set non-aktif sampai disahkan. | Diusulkan - mengubah D-03 |
 | D-18 | Faktor risk butuh data modul lain (Rental, Customer, Billing). Provider placeholder mengembalikan data kosong; faktor tanpa data dicatat `available=false` dan tidak boleh dianggap risiko nol final. | OPEN - blocker production |
 | D-19 | Pricing belum terhubung ke `CreateReservation` karena base price berasal dari tabel vehicles/categories (Yusuf). Integrasi dilakukan setelah tabel tersedia. | OPEN |
+| D-20 | Definisi formula KPI BI (Utilization Rate, Revenue Growth, Customer Retention, Maintenance Cost Ratio, Booking Completion Rate) masih USULAN di `BiDashboardService` sampai disahkan Owner/Finance (OD-10). | OPEN |
+| D-21 | `UnintegratedBiMetricsSource` mengembalikan metrik nol/kosong untuk modul Fleet, Rental, Billing, Customer, dan Maintenance sampai tabel rekan tersedia; UI menampilkan penanda data belum terhubung. | OPEN - menunggu tabel rekan |
