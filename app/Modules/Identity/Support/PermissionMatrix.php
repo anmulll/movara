@@ -41,6 +41,8 @@ final class PermissionMatrix
                 'monitoring.view', 'monitoring.manage-devices', 'monitoring.manage-geofences', 'monitoring.simulate',
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.change-status',
+                // Rental (PR-004) — usulan Yusuf, perlu konfirmasi PM.
+                'rental.view', 'rental.pickup', 'rental.return', 'rental.complete',
             ],
             RoleName::ManagerCabang->value => [
                 'reservation.view', 'reservation.approve',
@@ -55,6 +57,8 @@ final class PermissionMatrix
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.delete',
                 'fleet.change-status', 'fleet.manage-categories',
+                // Rental (PR-004) — usulan Yusuf, perlu konfirmasi PM.
+                'rental.view', 'rental.pickup', 'rental.return', 'rental.complete',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
@@ -62,11 +66,13 @@ final class PermissionMatrix
                 'billing.invoice.view', 'billing.invoice.create',
                 'billing.payment.view', 'billing.payment.reconcile',
                 'billing.refund.request', 'billing.refund.approve',
+                'rental.view',
             ],
             RoleName::Teknisi->value => [
                 'maintenance.view', 'maintenance.execute', 'maintenance.manage-spare-parts',
                 // Fleet (PR-002): hanya lihat & masuk/keluar Maintenance.
                 'fleet.view', 'fleet.set-maintenance',
+                'rental.view',
             ],
             RoleName::Owner->value => [
                 'reservation.view',
@@ -78,6 +84,7 @@ final class PermissionMatrix
                 'maintenance.view',
                 'monitoring.view',
                 'fleet.view',
+                'rental.view',
             ],
             RoleName::SystemAdministrator->value => [
                 'rbac.manage',

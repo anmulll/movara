@@ -31,6 +31,8 @@ use App\Modules\Monitoring\Models\GpsDevice;
 use App\Modules\Monitoring\Policies\MonitoringPolicy;
 use App\Modules\Notification\Models\Notification;
 use App\Modules\Notification\Policies\NotificationPolicy;
+use App\Modules\Rental\Models\RentalTransaction;
+use App\Modules\Rental\Policies\RentalTransactionPolicy;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Policies\ReservationPolicy;
 use App\Modules\Identity\Services\CustomerEligibilityService;
@@ -76,6 +78,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Refund::class, RefundPolicy::class);
         Gate::policy(Vehicle::class, VehiclePolicy::class);
         Gate::policy(VehicleCategory::class, VehicleCategoryPolicy::class);
+        Gate::policy(RentalTransaction::class, RentalTransactionPolicy::class);
         Gate::policy(MaintenanceSchedule::class, MaintenancePolicy::class);
         Gate::policy(MaintenanceWorkOrder::class, MaintenancePolicy::class);
         Gate::policy(GpsDevice::class, MonitoringPolicy::class);
