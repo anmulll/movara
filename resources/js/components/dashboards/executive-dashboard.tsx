@@ -1,4 +1,4 @@
-import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
+import { DonutChart, PageHeader, PageShell, StatCard } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from '@inertiajs/react';
@@ -44,16 +44,21 @@ export interface ExecutiveDashboardData {
 export function ExecutiveDashboard({ userName, data }: { userName: string; data: ExecutiveDashboardData }) {
     const revenueTotal = data.bi.revenue?.total ?? 0;
     const fleet = data.bi.fleet;
-    const fleetTotal = fleet?.total || 1;
     const branches = data.bi.revenue?.by_branch ?? [];
     const maxBranchRevenue = Math.max(1, ...branches.map((b) => b.amount));
     const decisionCount = data.pending_risk_count + data.pending_reschedule_count + data.high_predictions_count;
+
+    const fleetSegments = [
+        { label: 'Disewa', value: fleet?.rented ?? 0, color: 'var(--chart-1)' },
+        { label: 'Tersedia', value: fleet?.available ?? 0, color: 'var(--chart-2)' },
+        { label: 'Maintenance', value: fleet?.maintenance ?? 0, color: 'var(--chart-3)' },
+    ];
 
     return (
         <PageShell>
             <PageHeader
                 title={data.is_owner ? 'Executive Overview — MOVARA' : 'Manajemen Cabang'}
-                description={`Halo ${userName} — ringkasan kinerja finansial, utilisasi armada, dan item yang memerlukan keputusan manajemen.`}
+                description={`Halo ${userName} — ringkasan kinerja finansial, utilisasi armada interaktif, dan item keputusan manajemen.`}
                 actions={
                     <>
                         <Button asChild size="sm" variant="outline">
@@ -107,46 +112,10 @@ export function ExecutiveDashboard({ userName, data }: { userName: string; data:
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-base">Distribusi Status Armada</CardTitle>
-                        <CardDescription>Komposisi unit aktif, tersedia, dan dalam pemeliharaan.</CardDescription>
+                        <CardDescription>Arahkan kursor pada grafik atau legenda untuk melihat rincian tiap status.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="bg-muted flex h-3 w-full overflow-hidden rounded-full">
-                            <div
-                                style={{ width: `${((fleet?.rented ?? 0) / fleetTotal) * 100}%`, backgroundColor: 'var(--chart-1)' }}
-                                title="Disewa"
-                            />
-                            <div
-                                style={{ width: `${((fleet?.available ?? 0) / fleetTotal) * 100}%`, backgroundColor: 'var(--chart-2)' }}
-                                title="Tersedia"
-                            />
-                            <div
-                                style={{ width: `${((fleet?.maintenance ?? 0) / fleetTotal) * 100}%`, backgroundColor: 'var(--chart-3)' }}
-                                title="Maintenance"
-                            />
-                        </div>
-                        <div className="grid grid-cols-3 gap-2 text-xs">
-                            <div className="rounded-lg border p-2.5">
-                                <div className="text-muted-foreground flex items-center gap-1.5">
-                                    <span className="size-2 rounded-full" style={{ backgroundColor: 'var(--chart-1)' }} />
-                                    Disewa
-                                </div>
-                                <div className="mt-1 text-lg font-semibold">{fleet?.rented ?? 0}</div>
-                            </div>
-                            <div className="rounded-lg border p-2.5">
-                                <div className="text-muted-foreground flex items-center gap-1.5">
-                                    <span className="size-2 rounded-full" style={{ backgroundColor: 'var(--chart-2)' }} />
-                                    Tersedia
-                                </div>
-                                <div className="mt-1 text-lg font-semibold">{fleet?.available ?? 0}</div>
-                            </div>
-                            <div className="rounded-lg border p-2.5">
-                                <div className="text-muted-foreground flex items-center gap-1.5">
-                                    <span className="size-2 rounded-full" style={{ backgroundColor: 'var(--chart-3)' }} />
-                                    Maintenance
-                                </div>
-                                <div className="mt-1 text-lg font-semibold">{fleet?.maintenance ?? 0}</div>
-                            </div>
-                        </div>
+                    <CardContent className="py-4">
+                        <DonutChart segments={fleetSegments} centerLabel="Total Unit" />
                     </CardContent>
                 </Card>
 
@@ -155,19 +124,19 @@ export function ExecutiveDashboard({ userName, data }: { userName: string; data:
                         <CardTitle className="text-base">Pendapatan per Cabang</CardTitle>
                         <CardDescription>Kontribusi pendapatan terverifikasi bulan berjalan.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-3">
+                    <CardContent className="space-y-4">
                         {branches.length === 0 ? (
-                            <p className="text-muted-foreground py-6 text-center text-sm">Belum ada pendapatan tercatat bulan ini.</p>
+                            <p className="text-muted-foreground py-8 text-center text-sm">Belum ada pendapatan tercatat bulan ini.</p>
                         ) : (
                             branches.map((b) => (
-                                <div key={b.branch_id} className="space-y-1">
+                                <div key={b.branch_id} className="space-y-1.5">
                                     <div className="flex items-center justify-between text-xs">
                                         <span className="font-medium">{b.branch_name}</span>
-                                        <span className="text-muted-foreground">IDR {b.amount.toLocaleString('id-ID')}</span>
+                                        <span className="font-semibold tabular-nums">IDR {b.amount.toLocaleString('id-ID')}</span>
                                     </div>
-                                    <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
+                                    <div className="bg-muted h-2.5 w-full overflow-hidden rounded-full">
                                         <div
-                                            className="h-full rounded-full"
+                                            className="h-full rounded-full transition-all duration-500"
                                             style={{
                                                 width: `${Math.max(4, (b.amount / maxBranchRevenue) * 100)}%`,
                                                 backgroundColor: 'var(--chart-1)',
@@ -182,10 +151,10 @@ export function ExecutiveDashboard({ userName, data }: { userName: string; data:
             </div>
 
             <div className="grid gap-4 md:grid-cols-3">
-                <Card className="metric-card-surface">
+                <Card className="metric-card-surface interactive-card">
                     <CardHeader className="pb-2">
                         <CardTitle className="flex items-center gap-2 text-sm">
-                            <ShieldAlert className="size-4" />
+                            <ShieldAlert className="size-4 text-rose-600 dark:text-rose-400" />
                             Manual Review Risiko ({data.pending_risk_count})
                         </CardTitle>
                         <CardDescription className="text-xs">Tinjau transaksi HIGH / CRITICAL yang tertahan.</CardDescription>
@@ -197,10 +166,10 @@ export function ExecutiveDashboard({ userName, data }: { userName: string; data:
                     </CardContent>
                 </Card>
 
-                <Card className="metric-card-surface">
+                <Card className="metric-card-surface interactive-card">
                     <CardHeader className="pb-2">
                         <CardTitle className="flex items-center gap-2 text-sm">
-                            <Activity className="size-4" />
+                            <Activity className="size-4 text-amber-600 dark:text-amber-400" />
                             Predictive Maintenance ({data.high_predictions_count})
                         </CardTitle>
                         <CardDescription className="text-xs">Jadwalkan servis preventif untuk unit berisiko tinggi.</CardDescription>
@@ -212,10 +181,10 @@ export function ExecutiveDashboard({ userName, data }: { userName: string; data:
                     </CardContent>
                 </Card>
 
-                <Card className="metric-card-surface">
+                <Card className="metric-card-surface interactive-card">
                     <CardHeader className="pb-2">
                         <CardTitle className="flex items-center gap-2 text-sm">
-                            <Compass className="size-4" />
+                            <Compass className="size-4 text-primary" />
                             Rekomendasi Strategis (DSS)
                         </CardTitle>
                         <CardDescription className="text-xs">Analisis akuisisi unit, peremajaan, dan performa cabang.</CardDescription>

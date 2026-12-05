@@ -1,11 +1,11 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
 import { type LucideIcon } from 'lucide-react';
-import { type ReactNode } from 'react';
+import { type ReactNode, useState } from 'react';
 
 export function PageShell({ children, className }: { children: ReactNode; className?: string }) {
     return (
-        <div className={cn('mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 md:p-6', className)}>
+        <div className={cn('animate-fade-up mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 md:p-6', className)}>
             {children}
         </div>
     );
@@ -50,7 +50,7 @@ export function StatCard({
     className?: string;
 }) {
     return (
-        <Card className={cn('metric-card-surface', className)}>
+        <Card className={cn('metric-card-surface interactive-card', className)}>
             <CardHeader className="pb-2">
                 {Icon && (
                     <div className="bg-muted text-muted-foreground mb-2 flex size-8 items-center justify-center rounded-lg border">
@@ -58,7 +58,7 @@ export function StatCard({
                     </div>
                 )}
                 <CardDescription>{label}</CardDescription>
-                <CardTitle className="text-2xl font-semibold tracking-tight">{value}</CardTitle>
+                <CardTitle className="text-2xl font-semibold tracking-tight tabular-nums">{value}</CardTitle>
             </CardHeader>
             {note && <CardContent className="text-muted-foreground text-xs">{note}</CardContent>}
         </Card>
@@ -212,6 +212,96 @@ export function EmptyState({
             <p className="text-sm font-semibold">{title}</p>
             <p className="text-muted-foreground mt-1 max-w-md text-xs leading-relaxed">{description}</p>
             {action && <div className="mt-4">{action}</div>}
+        </div>
+    );
+}
+
+export interface DonutSegment {
+    label: string;
+    value: number;
+    color: string;
+}
+
+export function DonutChart({
+    segments,
+    centerLabel = 'Total',
+}: {
+    segments: DonutSegment[];
+    centerLabel?: string;
+}) {
+    const [activeIndex, setActiveIndex] = useState<number | null>(null);
+    const total = segments.reduce((sum, s) => sum + s.value, 0);
+    const safeTotal = total || 1;
+    const radius = 56;
+    const circumference = 2 * Math.PI * radius;
+
+    let cumulative = 0;
+    const activeSegment = activeIndex !== null ? segments[activeIndex] : null;
+
+    return (
+        <div className="flex flex-col items-center gap-6 sm:flex-row sm:justify-center">
+            <div className="relative flex size-40 shrink-0 items-center justify-center">
+                <svg viewBox="0 0 140 140" className="size-full -rotate-90">
+                    <circle cx="70" cy="70" r={radius} fill="none" stroke="var(--muted)" strokeWidth="16" />
+                    {segments.map((seg, idx) => {
+                        const fraction = seg.value / safeTotal;
+                        const dash = fraction * circumference;
+                        const offset = -cumulative * circumference;
+                        cumulative += fraction;
+                        const isHighlighted = activeIndex === idx;
+                        return (
+                            <circle
+                                key={seg.label}
+                                cx="70"
+                                cy="70"
+                                r={radius}
+                                fill="none"
+                                stroke={seg.color}
+                                strokeWidth={isHighlighted ? 20 : 16}
+                                strokeDasharray={`${dash} ${circumference}`}
+                                strokeDashoffset={offset}
+                                className="cursor-pointer transition-all duration-200"
+                                onMouseEnter={() => setActiveIndex(idx)}
+                                onMouseLeave={() => setActiveIndex(null)}
+                            />
+                        );
+                    })}
+                </svg>
+                <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center text-center">
+                    <span className="text-2xl font-semibold tracking-tight tabular-nums">
+                        {activeSegment ? activeSegment.value : total}
+                    </span>
+                    <span className="text-muted-foreground max-w-[84px] truncate text-[11px]">
+                        {activeSegment ? activeSegment.label : centerLabel}
+                    </span>
+                </div>
+            </div>
+
+            <div className="grid w-full max-w-xs gap-2 text-xs">
+                {segments.map((seg, idx) => {
+                    const pct = total > 0 ? Math.round((seg.value / total) * 100) : 0;
+                    const isHighlighted = activeIndex === idx;
+                    return (
+                        <button
+                            key={seg.label}
+                            type="button"
+                            onMouseEnter={() => setActiveIndex(idx)}
+                            onMouseLeave={() => setActiveIndex(null)}
+                            className={`flex items-center justify-between rounded-lg border px-3 py-2 text-left transition-colors ${
+                                isHighlighted ? 'border-primary bg-muted font-medium' : 'border-border hover:bg-muted/50'
+                            }`}
+                        >
+                            <span className="flex items-center gap-2">
+                                <span className="size-2.5 rounded-full" style={{ backgroundColor: seg.color }} />
+                                <span>{seg.label}</span>
+                            </span>
+                            <span className="tabular-nums">
+                                <strong>{seg.value}</strong> <span className="text-muted-foreground">({pct}%)</span>
+                            </span>
+                        </button>
+                    );
+                })}
+            </div>
         </div>
     );
 }

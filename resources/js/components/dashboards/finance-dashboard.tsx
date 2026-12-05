@@ -1,8 +1,10 @@
 import { DataTableShell, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Link } from '@inertiajs/react';
-import { BarChart3, Calculator, CheckCircle2, Clock, CreditCard, RotateCcw } from 'lucide-react';
+import { BarChart3, Calculator, CheckCircle2, Clock, CreditCard, RotateCcw, Search } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 export interface FinanceDashboardData {
     kpis: {
@@ -24,11 +26,26 @@ export interface FinanceDashboardData {
 }
 
 export function FinanceDashboard({ userName, data }: { userName: string; data: FinanceDashboardData }) {
+    const [search, setSearch] = useState('');
+    const totalBilled = data.kpis.paid_total + data.kpis.unpaid_total;
+    const collectionPct = totalBilled > 0 ? Math.round((data.kpis.paid_total / totalBilled) * 100) : 100;
+
+    const filteredInvoices = useMemo(() => {
+        const q = search.trim().toLowerCase();
+        return data.unpaid_invoices.filter(
+            (inv) =>
+                !q ||
+                inv.invoice_number.toLowerCase().includes(q) ||
+                (inv.booking_code ?? '').toLowerCase().includes(q) ||
+                inv.branch_name.toLowerCase().includes(q),
+        );
+    }, [data.unpaid_invoices, search]);
+
     return (
         <PageShell>
             <PageHeader
                 title="Keuangan & Billing"
-                description={`Halo ${userName} — pantau arus kas, tagihan belum dibayar, rekonsiliasi DOKU, dan antrean refund.`}
+                description={`Halo ${userName} — pantau arus kas, rasio penagihan, rekonsiliasi DOKU, dan antrean refund.`}
                 actions={
                     <>
                         <Button asChild size="sm" variant="outline">
@@ -80,6 +97,30 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                 />
             </div>
 
+            <Card className="metric-card-surface">
+                <CardHeader className="pb-2">
+                    <div className="flex items-center justify-between gap-2">
+                        <div>
+                            <CardTitle className="text-base">Rasio Penagihan Tagihan</CardTitle>
+                            <CardDescription className="text-xs">Perbandingan total tagihan lunas terhadap seluruh tagihan aktif.</CardDescription>
+                        </div>
+                        <span className="text-xl font-semibold tabular-nums">{collectionPct}%</span>
+                    </div>
+                </CardHeader>
+                <CardContent className="space-y-2">
+                    <div className="bg-muted h-3 w-full overflow-hidden rounded-full">
+                        <div
+                            className="h-full rounded-full transition-all duration-500"
+                            style={{ width: `${collectionPct}%`, backgroundColor: 'var(--chart-1)' }}
+                        />
+                    </div>
+                    <div className="text-muted-foreground flex justify-between text-xs tabular-nums">
+                        <span>Lunas: IDR {data.kpis.paid_total.toLocaleString('id-ID')}</span>
+                        <span>Belum Dibayar: IDR {data.kpis.unpaid_total.toLocaleString('id-ID')}</span>
+                    </div>
+                </CardContent>
+            </Card>
+
             {data.unpaid_invoices.length === 0 ? (
                 <Card>
                     <CardContent className="text-muted-foreground py-10 text-center text-sm">
@@ -90,6 +131,17 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                 <DataTableShell
                     title="Tagihan Menunggu Pembayaran / Rekonsiliasi"
                     description="Buka detail invoice untuk melakukan rekonsiliasi pembayaran atau meninjau attempt DOKU."
+                    actions={
+                        <div className="relative w-full sm:w-60">
+                            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+                            <Input
+                                value={search}
+                                onChange={(e) => setSearch(e.target.value)}
+                                placeholder="Cari invoice atau booking..."
+                                className="h-9 pl-8 text-xs"
+                            />
+                        </div>
+                    }
                 >
                     <table className="w-full min-w-[680px] border-collapse text-sm">
                         <thead>
@@ -103,7 +155,7 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.unpaid_invoices.map((inv) => (
+                            {filteredInvoices.map((inv) => (
                                 <tr key={inv.id} className="hover:bg-muted/40 transition-colors">
                                     <td className="px-4 py-3 font-mono text-xs font-semibold">{inv.invoice_number}</td>
                                     <td className="px-4 py-3">
@@ -111,7 +163,7 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                                         <div className="text-muted-foreground text-xs">{inv.branch_name}</div>
                                     </td>
                                     <td className="px-4 py-3 text-xs">{inv.due_at ?? '-'}</td>
-                                    <td className="px-4 py-3 font-medium">
+                                    <td className="px-4 py-3 font-medium tabular-nums">
                                         {inv.currency} {Number(inv.total_amount).toLocaleString('id-ID')}
                                     </td>
                                     <td className="px-4 py-3">

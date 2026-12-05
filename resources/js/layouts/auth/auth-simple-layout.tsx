@@ -1,32 +1,77 @@
-import AppLogoIcon from '@/components/app-logo-icon';
 import { Link } from '@inertiajs/react';
+import { CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
+import { type PropsWithChildren } from 'react';
 
 interface AuthLayoutProps {
-    children: React.ReactNode;
     name?: string;
     title?: string;
     description?: string;
 }
 
-export default function AuthSimpleLayout({ children, title, description }: AuthLayoutProps) {
+export default function AuthSimpleLayout({ children, title, description }: PropsWithChildren<AuthLayoutProps>) {
     return (
-        <div className="bg-background flex min-h-svh flex-col items-center justify-center gap-6 p-6 md:p-10">
-            <div className="w-full max-w-sm">
-                <div className="flex flex-col gap-8">
-                    <div className="flex flex-col items-center gap-4">
-                        <Link href={route('home')} className="flex flex-col items-center gap-2 font-medium">
-                            <div className="mb-1 flex h-9 w-9 items-center justify-center rounded-md">
-                                <AppLogoIcon className="size-9 fill-current text-[var(--foreground)] dark:text-white" />
-                            </div>
-                            <span className="sr-only">{title}</span>
-                        </Link>
+        <div className="bg-background text-foreground grid min-h-svh lg:grid-cols-2">
+            <div className="relative hidden flex-col justify-between overflow-hidden bg-neutral-950 p-10 text-neutral-50 lg:flex">
+                <div
+                    className="pointer-events-none absolute inset-0 opacity-40"
+                    style={{
+                        backgroundImage:
+                            'radial-gradient(65% 55% at 85% 15%, rgba(234,88,12,0.35), transparent 65%), radial-gradient(50% 50% at 15% 85%, rgba(124,58,237,0.3), transparent 60%)',
+                    }}
+                />
+                <Link href="/" className="relative z-10 flex items-center gap-2.5 text-lg font-semibold tracking-tight">
+                    <div className="relative flex size-8 shrink-0 items-center justify-center">
+                        <span className="absolute top-[4px] left-[5px] h-5 w-3.5 rotate-45 rounded-xl border-2 border-current" />
+                        <span className="absolute top-[4px] right-[5px] h-5 w-3.5 -rotate-45 rounded-xl border-2 border-current" />
+                    </div>
+                    <span>MOVARA</span>
+                </Link>
 
-                        <div className="space-y-2 text-center">
-                            <h1 className="text-xl font-medium">{title}</h1>
-                            <p className="text-muted-foreground text-center text-sm">{description}</p>
+                <div className="relative z-10 max-w-md space-y-6">
+                    <h2 className="text-3xl font-semibold tracking-tight leading-tight">
+                        Satu Platform untuk Armada, Reservasi, Pembayaran &amp; Telemetri.
+                    </h2>
+                    <p className="text-sm leading-relaxed text-neutral-400">
+                        Masuk sesuai peran Anda — tampilan otomatis menyesuaikan untuk Pelanggan, Admin Cabang, Finance, Teknisi, Manager, Owner, dan System Admin.
+                    </p>
+                    <div className="space-y-3 pt-2 text-xs text-neutral-300">
+                        <div className="flex items-center gap-2.5">
+                            <CheckCircle2 className="size-4 text-emerald-400" />
+                            <span>Booking real-time anti double-booking &amp; Dynamic Pricing</span>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                            <ShieldCheck className="size-4 text-emerald-400" />
+                            <span>Pembayaran DOKU terverifikasi &amp; Risk Scoring 5 faktor</span>
+                        </div>
+                        <div className="flex items-center gap-2.5">
+                            <MapPin className="size-4 text-emerald-400" />
+                            <span>GPS Monitoring, Geofence &amp; Predictive Maintenance</span>
                         </div>
                     </div>
-                    {children}
+                </div>
+
+                <div className="relative z-10 text-xs text-neutral-500">
+                    MOVARA — Vehicle Rental Management System
+                </div>
+            </div>
+
+            <div className="flex flex-col items-center justify-center p-6 md:p-10">
+                <div className="animate-fade-up w-full max-w-sm space-y-6">
+                    <div className="flex flex-col items-center gap-3 text-center lg:items-start lg:text-left">
+                        <Link href="/" className="flex items-center gap-2 font-semibold lg:hidden">
+                            <div className="relative flex size-7 shrink-0 items-center justify-center">
+                                <span className="absolute top-[3px] left-[4px] h-5 w-3.5 rotate-45 rounded-xl border-2 border-current" />
+                                <span className="absolute top-[3px] right-[4px] h-5 w-3.5 -rotate-45 rounded-xl border-2 border-current" />
+                            </div>
+                            <span>MOVARA</span>
+                        </Link>
+                        <div className="space-y-1">
+                            <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+                            <p className="text-muted-foreground text-sm">{description}</p>
+                        </div>
+                    </div>
+
+                    <div className="bg-card border-border rounded-2xl border p-6 shadow-xs">{children}</div>
                 </div>
             </div>
         </div>

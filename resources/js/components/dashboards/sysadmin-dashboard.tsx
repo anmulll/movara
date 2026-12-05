@@ -2,8 +2,10 @@ import { DataTableShell, PageHeader, PageShell, StatCard } from '@/components/st
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Link } from '@inertiajs/react';
-import { Building2, ClipboardList, ShieldCheck, Users } from 'lucide-react';
+import { Building2, ClipboardList, Search, ShieldCheck, Users } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 export interface SysAdminDashboardData {
     kpis: {
@@ -23,6 +25,20 @@ export interface SysAdminDashboardData {
 }
 
 export function SysAdminDashboard({ userName, data }: { userName: string; data: SysAdminDashboardData }) {
+    const [auditQuery, setAuditQuery] = useState('');
+    const maxRoleCount = Math.max(1, ...data.role_distribution.map((r) => r.count));
+
+    const filteredAudits = useMemo(() => {
+        const q = auditQuery.trim().toLowerCase();
+        return data.recent_audits.filter(
+            (log) =>
+                !q ||
+                log.module.toLowerCase().includes(q) ||
+                log.action.toLowerCase().includes(q) ||
+                log.user_name.toLowerCase().includes(q),
+        );
+    }, [data.recent_audits, auditQuery]);
+
     return (
         <PageShell>
             <PageHeader
@@ -49,13 +65,24 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                 <Card>
                     <CardHeader>
                         <CardTitle className="text-base">Distribusi Role</CardTitle>
-                        <CardDescription>Jumlah akun aktif per peran RBAC.</CardDescription>
+                        <CardDescription>Proporsi akun aktif per peran RBAC.</CardDescription>
                     </CardHeader>
-                    <CardContent className="space-y-2">
+                    <CardContent className="space-y-3">
                         {data.role_distribution.map((row) => (
-                            <div key={row.role} className="flex items-center justify-between rounded-md border px-3 py-2 text-sm">
-                                <span className="font-medium">{row.role}</span>
-                                <Badge variant="secondary">{row.count} akun</Badge>
+                            <div key={row.role} className="space-y-1">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="font-medium">{row.role}</span>
+                                    <span className="text-muted-foreground tabular-nums">{row.count} akun</span>
+                                </div>
+                                <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
+                                    <div
+                                        className="h-full rounded-full transition-all duration-500"
+                                        style={{
+                                            width: `${Math.max(6, (row.count / maxRoleCount) * 100)}%`,
+                                            backgroundColor: 'var(--chart-1)',
+                                        }}
+                                    />
+                                </div>
                             </div>
                         ))}
                     </CardContent>
@@ -65,6 +92,17 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                     className="lg:col-span-2"
                     title="Aktivitas Sistem Terbaru"
                     description="Log tindakan kritis terbaru lintas modul."
+                    actions={
+                        <div className="relative w-full sm:w-56">
+                            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+                            <Input
+                                value={auditQuery}
+                                onChange={(e) => setAuditQuery(e.target.value)}
+                                placeholder="Cari modul, aksi, user..."
+                                className="h-9 pl-8 text-xs"
+                            />
+                        </div>
+                    }
                 >
                     <table className="w-full min-w-[520px] border-collapse text-sm">
                         <thead>
@@ -76,14 +114,14 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                             </tr>
                         </thead>
                         <tbody className="divide-y">
-                            {data.recent_audits.length === 0 ? (
+                            {filteredAudits.length === 0 ? (
                                 <tr>
                                     <td colSpan={4} className="text-muted-foreground px-4 py-6 text-center text-sm">
-                                        Belum ada catatan audit.
+                                        Tidak ada catatan audit yang cocok.
                                     </td>
                                 </tr>
                             ) : (
-                                data.recent_audits.map((log) => (
+                                filteredAudits.map((log) => (
                                     <tr key={log.id} className="hover:bg-muted/40 transition-colors">
                                         <td className="px-4 py-2.5">
                                             <Badge variant="outline">{log.module}</Badge>

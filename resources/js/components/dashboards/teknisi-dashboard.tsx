@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from '@inertiajs/react';
 import { Activity, CalendarClock, Car, Wrench } from 'lucide-react';
+import { useMemo, useState } from 'react';
 
 export interface TeknisiDashboardData {
     kpis: {
@@ -30,12 +31,26 @@ export interface TeknisiDashboardData {
     }[];
 }
 
+function priorityBorder(priority: string): string {
+    const p = priority.toLowerCase();
+    if (p === 'critical' || p === 'high') return 'border-l-4 border-l-rose-500';
+    if (p === 'medium') return 'border-l-4 border-l-amber-500';
+    return 'border-l-4 border-l-emerald-500';
+}
+
 export function TeknisiDashboard({ userName, data }: { userName: string; data: TeknisiDashboardData }) {
+    const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'in_progress'>('all');
+
+    const filteredOrders = useMemo(() => {
+        if (statusFilter === 'all') return data.work_orders;
+        return data.work_orders.filter((wo) => wo.status === statusFilter);
+    }, [data.work_orders, statusFilter]);
+
     return (
         <PageShell>
             <PageHeader
                 title="Bengkel & Servis Armada"
-                description={`Halo ${userName} — pantau antrean work order, jadwal servis berkala, dan rekomendasi predictive maintenance.`}
+                description={`Halo ${userName} — pantau antrean work order berprioritas, jadwal servis berkala, dan rekomendasi predictive maintenance.`}
                 actions={
                     <>
                         <Button asChild size="sm" variant="outline">
@@ -63,21 +78,39 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <Card>
-                    <CardHeader className="flex flex-row items-center justify-between">
+                    <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <CardTitle className="text-base">Antrean Work Order Bengkel</CardTitle>
                             <CardDescription>Kerjakan dan perbarui progres servis pada modul Maintenance.</CardDescription>
                         </div>
-                        <Link href="/maintenance" className="text-muted-foreground hover:text-foreground text-xs">
-                            Kelola →
-                        </Link>
+                        <div className="border-border inline-flex rounded-lg border p-0.5 text-xs">
+                            {[
+                                { id: 'all', label: 'Semua' },
+                                { id: 'open', label: 'Open' },
+                                { id: 'in_progress', label: 'In Progress' },
+                            ].map((opt) => (
+                                <button
+                                    key={opt.id}
+                                    type="button"
+                                    onClick={() => setStatusFilter(opt.id as 'all' | 'open' | 'in_progress')}
+                                    className={`rounded-md px-2.5 py-1 transition-colors ${
+                                        statusFilter === opt.id ? 'bg-muted font-medium' : 'text-muted-foreground'
+                                    }`}
+                                >
+                                    {opt.label}
+                                </button>
+                            ))}
+                        </div>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
-                        {data.work_orders.length === 0 ? (
-                            <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada work order aktif saat ini.</p>
+                        {filteredOrders.length === 0 ? (
+                            <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada work order pada filter ini.</p>
                         ) : (
-                            data.work_orders.map((wo) => (
-                                <div key={wo.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3">
+                            filteredOrders.map((wo) => (
+                                <div
+                                    key={wo.id}
+                                    className={`hover:bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 transition-colors ${priorityBorder(wo.priority)}`}
+                                >
                                     <div>
                                         <div className="flex items-center gap-2">
                                             <span className="font-mono text-xs font-semibold">{wo.work_order_number}</span>
@@ -108,7 +141,7 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                             <p className="text-muted-foreground py-4 text-center text-sm">Belum ada rekomendasi predictive pending.</p>
                         ) : (
                             data.predictions.map((p) => (
-                                <div key={p.id} className="rounded-lg border p-3">
+                                <div key={p.id} className="hover:bg-muted/40 rounded-lg border p-3 transition-colors">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-sm font-medium">{p.vehicle_label}</span>
                                         <StatusBadge status={p.predicted_risk} label={`${p.predicted_risk} (${p.risk_score})`} />
