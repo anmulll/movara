@@ -5,6 +5,7 @@ namespace App\Modules\Fleet\Models;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Fleet\Enums\VehicleCondition;
 use App\Modules\Fleet\Enums\VehicleStatus;
+use App\Modules\Rental\Models\RentalTransaction;
 use App\Shared\Support\Concerns\ScopedByBranch;
 use Database\Factories\VehicleFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -78,6 +79,12 @@ class Vehicle extends Model
     public function statusHistories(): HasMany
     {
         return $this->hasMany(VehicleStatusHistory::class)->latest('changed_at');
+    }
+
+    /** Histori penggunaan/rental kendaraan (PR-004), terbaru di atas. */
+    public function rentalTransactions(): HasMany
+    {
+        return $this->hasMany(RentalTransaction::class)->latest('picked_up_at');
     }
 
     /** Harga sewa efektif: harga kendaraan, atau harga dasar kategori bila kosong. */
