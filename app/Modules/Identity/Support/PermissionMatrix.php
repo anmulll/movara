@@ -36,6 +36,8 @@ final class PermissionMatrix
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
                 'billing.invoice.view', 'billing.payment.view',
+                'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
+                'maintenance.verify', 'maintenance.manage-spare-parts',
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.change-status',
             ],
@@ -46,6 +48,8 @@ final class PermissionMatrix
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
                 'billing.invoice.view', 'billing.payment.view', 'billing.refund.approve',
+                'maintenance.view', 'maintenance.manage-schedules', 'maintenance.manage-work-orders',
+                'maintenance.verify', 'maintenance.manage-spare-parts',
                 // Fleet (PR-002) — usulan Yusuf, perlu konfirmasi PM.
                 'fleet.view', 'fleet.create', 'fleet.update', 'fleet.delete',
                 'fleet.change-status', 'fleet.manage-categories',
@@ -58,6 +62,7 @@ final class PermissionMatrix
                 'billing.refund.request', 'billing.refund.approve',
             ],
             RoleName::Teknisi->value => [
+                'maintenance.view', 'maintenance.execute', 'maintenance.manage-spare-parts',
                 // Fleet (PR-002): hanya lihat & masuk/keluar Maintenance.
                 'fleet.view', 'fleet.set-maintenance',
             ],
@@ -68,6 +73,7 @@ final class PermissionMatrix
                 'bi.view-full', 'dss.view', 'audit.view',
                 'customer.view',
                 'billing.invoice.view', 'billing.payment.view',
+                'maintenance.view',
                 'fleet.view',
             ],
             RoleName::SystemAdministrator->value => [
