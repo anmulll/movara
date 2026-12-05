@@ -6,6 +6,7 @@ use App\Modules\Identity\Http\Controllers\CustomerPortalController;
 use App\Modules\Identity\Http\Controllers\RbacController;
 use App\Modules\Intelligence\Http\Controllers\BiController;
 use App\Modules\Intelligence\Http\Controllers\DssController;
+use App\Modules\Notification\Http\Controllers\NotificationController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
 use App\Modules\Risk\Http\Controllers\RiskController;
@@ -45,6 +46,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 
     Route::get('customer/profile', [CustomerPortalController::class, 'show'])->name('customer.profile.show');
     Route::patch('customer/profile', [CustomerPortalController::class, 'updateProfile'])->name('customer.profile.update');

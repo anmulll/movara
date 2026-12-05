@@ -7,6 +7,8 @@ use App\Modules\Identity\Models\Customer;
 use App\Modules\Identity\Models\CustomerDocument;
 use App\Modules\Identity\Policies\CustomerDocumentPolicy;
 use App\Modules\Identity\Policies\CustomerPolicy;
+use App\Modules\Notification\Models\Notification;
+use App\Modules\Notification\Policies\NotificationPolicy;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use App\Modules\Reservation\Models\Reservation;
@@ -45,6 +47,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Reservation::class, ReservationPolicy::class);
         Gate::policy(Customer::class, CustomerPolicy::class);
         Gate::policy(CustomerDocument::class, CustomerDocumentPolicy::class);
+        Gate::policy(Notification::class, NotificationPolicy::class);
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
     }

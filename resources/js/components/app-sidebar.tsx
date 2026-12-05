@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, Calculator, CalendarRange, ClipboardList, Compass, Folder, LayoutGrid, ShieldAlert, ShieldCheck, UserCheck, Users } from 'lucide-react';
+import { BarChart3, Bell, Calculator, CalendarRange, ClipboardList, Compass, Folder, LayoutGrid, ShieldAlert, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [
@@ -26,6 +26,11 @@ export function AppSidebar() {
             title: 'Dashboard',
             url: '/dashboard',
             icon: LayoutGrid,
+        },
+        {
+            title: 'Notifikasi',
+            url: '/notifications',
+            icon: Bell,
         },
         ...(canAny('customer.view-own')
             ? [{ title: 'Profil Pelanggan', url: '/customer/profile', icon: UserCheck }]
