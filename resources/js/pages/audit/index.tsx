@@ -1,11 +1,13 @@
+import { EmptyState, PageHeader, PageShell } from '@/components/studio-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
+import { ClipboardList } from 'lucide-react';
 import { useState } from 'react';
 
 interface AuditItem {
@@ -49,13 +51,11 @@ export default function AuditIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Audit Log" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Audit &amp; Security Log</h1>
-                    <p className="text-muted-foreground text-sm">
-                        Catatan aktivitas kritis sistem. Field sensitif otomatis disanitasi menjadi <code>[REDACTED]</code>.
-                    </p>
-                </div>
+            <PageShell>
+                <PageHeader
+                    title="Audit & Security Log"
+                    description="Catatan aktivitas kritis sistem. Field sensitif otomatis disanitasi menjadi [REDACTED]."
+                />
 
                 <form onSubmit={applyFilter} className="flex flex-wrap gap-2">
                     <Select value={module} onValueChange={setModule}>
@@ -84,10 +84,11 @@ export default function AuditIndex({
 
                 {logs.length === 0 ? (
                     <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base">Belum ada audit log</CardTitle>
-                            <CardDescription>Tidak ada aktivitas yang cocok dengan filter saat ini.</CardDescription>
-                        </CardHeader>
+                        <EmptyState
+                            icon={ClipboardList}
+                            title="Belum ada audit log"
+                            description="Tidak ada aktivitas yang cocok dengan filter saat ini."
+                        />
                     </Card>
                 ) : (
                     <div className="space-y-2">
@@ -123,7 +124,7 @@ export default function AuditIndex({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

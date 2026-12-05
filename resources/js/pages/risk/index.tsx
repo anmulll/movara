@@ -1,4 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
+import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -93,17 +94,25 @@ export default function RiskIndex({
         });
     };
 
+    const pendingReviewCount = assessments.filter((a) => a.status === 'pending_review').length;
+    const highCriticalCount = assessments.filter((a) => a.risk_level === 'HIGH' || a.risk_level === 'CRITICAL').length;
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Risk & Fraud" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div>
-                    <h1 className="text-xl font-semibold">Risk &amp; Fraud Assessment</h1>
-                    <p className="text-muted-foreground text-sm">
-                        Pemantauan skor risiko transaksi dan manual review untuk level HIGH / CRITICAL.
-                    </p>
+                <PageHeader
+                    title="Risk & Fraud Assessment"
+                    description="Pemantauan skor risiko transaksi dan manual review untuk level HIGH / CRITICAL."
+                    badge={pendingReviewCount > 0 ? <StatusBadge status="pending_review" label={`${pendingReviewCount} Perlu Review`} /> : undefined}
+                />
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Total Assessment" value={assessments.length} icon={ShieldAlert} />
+                    <StatCard label="Menunggu Manual Review" value={pendingReviewCount} />
+                    <StatCard label="HIGH / CRITICAL" value={highCriticalCount} />
                 </div>
 
                 <Card>
@@ -339,7 +348,7 @@ export default function RiskIndex({
                         </form>
                     </DialogContent>
                 </Dialog>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

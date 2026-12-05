@@ -1,5 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
-import { Badge } from '@/components/ui/badge';
+import { EmptyState, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { CalendarPlus, CalendarRange, CreditCard } from 'lucide-react';
+import { CalendarCheck, CalendarClock, CalendarPlus, CalendarRange, CreditCard } from 'lucide-react';
 import { useState } from 'react';
 
 interface ReservationChangeItem {
@@ -85,40 +85,54 @@ export default function ReservationsIndex({
         router.post(`/reservations/changes/${changeId}/decide`, { approve });
     };
 
+    const confirmedCount = reservations.filter((r) => r.status === 'confirmed').length;
+    const pendingCount = reservations.filter((r) => r.status === 'pending_payment' || r.status === 'on_hold').length;
+
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Reservasi" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-xl font-semibold">Daftar Reservasi</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Menampilkan reservasi sesuai hak akses role dan cakupan cabang Anda.
-                        </p>
-                    </div>
-                    {canCreate && (
-                        <Button asChild>
-                            <Link href="/reservations/create">
-                                <CalendarPlus className="mr-2 h-4 w-4" />
-                                Buat Booking
-                            </Link>
-                        </Button>
-                    )}
+                <PageHeader
+                    title="Daftar Reservasi"
+                    description="Menampilkan reservasi sesuai hak akses role dan cakupan cabang Anda."
+                    actions={
+                        canCreate ? (
+                            <Button asChild size="sm">
+                                <Link href="/reservations/create">
+                                    <CalendarPlus className="size-4" />
+                                    Buat Booking
+                                </Link>
+                            </Button>
+                        ) : undefined
+                    }
+                />
+
+                <div className="grid gap-4 sm:grid-cols-3">
+                    <StatCard label="Total Reservasi" value={reservations.length} icon={CalendarRange} />
+                    <StatCard label="Terkonfirmasi" value={confirmedCount} icon={CalendarCheck} />
+                    <StatCard label="Menunggu Pembayaran / Hold" value={pendingCount} icon={CalendarClock} />
                 </div>
 
                 {reservations.length === 0 ? (
                     <Card>
-                        <CardHeader className="items-center text-center">
-                            <CalendarRange className="text-muted-foreground mb-2 h-8 w-8" />
-                            <CardTitle className="text-base">Belum ada data reservasi</CardTitle>
-                            <CardDescription>
-                                {canCreate
+                        <EmptyState
+                            icon={CalendarRange}
+                            title="Belum ada data reservasi"
+                            description={
+                                canCreate
                                     ? 'Silakan buat booking baru untuk menguji alur reservasi dan pengecekan availability.'
-                                    : 'Belum ada reservasi pada cakupan akses Anda.'}
-                            </CardDescription>
-                        </CardHeader>
+                                    : 'Belum ada reservasi pada cakupan akses Anda.'
+                            }
+                            action={
+                                canCreate ? (
+                                    <Button asChild size="sm">
+                                        <Link href="/reservations/create">Buat Booking</Link>
+                                    </Button>
+                                ) : undefined
+                            }
+                        />
                     </Card>
                 ) : (
                     <div className="grid gap-3">
@@ -128,7 +142,7 @@ export default function ReservationsIndex({
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
                                             <CardTitle className="text-base">{r.booking_code}</CardTitle>
-                                            <Badge variant={statusVariant(r.status)}>{r.status}</Badge>
+                                            <StatusBadge status={r.status} />
                                         </div>
                                         <div className="text-muted-foreground text-xs">
                                             Customer #{r.customer_id} • Kendaraan #{r.vehicle_id}
@@ -169,7 +183,7 @@ export default function ReservationsIndex({
                                                         {c.reason ? `(${c.reason})` : ''}
                                                     </span>
                                                     <div className="flex items-center gap-2">
-                                                        <Badge variant="outline">{c.status}</Badge>
+                                                        <StatusBadge status={c.status} />
                                                         {c.status === 'pending' && r.can_approve && (
                                                             <>
                                                                 <Button
@@ -286,7 +300,7 @@ export default function ReservationsIndex({
                         </form>
                     </DialogContent>
                 </Dialog>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

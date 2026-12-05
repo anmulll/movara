@@ -1,10 +1,12 @@
 import { NavFooter } from '@/components/nav-footer';
 import { NavMain } from '@/components/nav-main';
 import { NavUser } from '@/components/nav-user';
+import { Button } from '@/components/ui/button';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { buildNavGroups } from '@/lib/navigation';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { Activity, BarChart3, Bell, Calculator, CalendarRange, ClipboardList, Compass, CreditCard, Folder, LayoutGrid, MapPin, ShieldAlert, ShieldCheck, UserCheck, Users, Wrench } from 'lucide-react';
+import { Folder, Plus } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [
@@ -18,64 +20,12 @@ const footerNavItems: NavItem[] = [
 export function AppSidebar() {
     const { auth } = usePage<SharedData>().props;
     const perms = new Set(auth.permissions ?? []);
-
-    const canAny = (...list: string[]) => list.some((p) => perms.has(p));
-
-    const mainNavItems: NavItem[] = [
-        {
-            title: 'Dashboard',
-            url: '/dashboard',
-            icon: LayoutGrid,
-        },
-        {
-            title: 'Notifikasi',
-            url: '/notifications',
-            icon: Bell,
-        },
-        ...(canAny('customer.view-own')
-            ? [{ title: 'Profil Pelanggan', url: '/customer/profile', icon: UserCheck }]
-            : []),
-        ...(canAny('customer.view')
-            ? [{ title: 'Pelanggan', url: '/admin/customers', icon: Users }]
-            : []),
-        ...(canAny('reservation.view', 'reservation.view-own', 'reservation.create')
-            ? [{ title: 'Reservasi', url: '/reservations', icon: CalendarRange }]
-            : []),
-        ...(canAny('billing.invoice.view', 'billing.invoice.view-own', 'billing.payment.view', 'billing.payment.view-own')
-            ? [{ title: 'Pembayaran & Invoice', url: '/billing/invoices', icon: CreditCard }]
-            : []),
-        ...(canAny('pricing.view', 'pricing.manage-rules')
-            ? [{ title: 'Dynamic Pricing', url: '/pricing', icon: Calculator }]
-            : []),
-        ...(canAny('risk.view', 'risk.review', 'risk.manage-rules')
-            ? [{ title: 'Risk & Fraud', url: '/risk', icon: ShieldAlert }]
-            : []),
-        ...(canAny('maintenance.view', 'maintenance.execute', 'maintenance.manage-work-orders', 'maintenance.manage-schedules')
-            ? [{ title: 'Maintenance', url: '/maintenance', icon: Wrench }]
-            : []),
-        ...(canAny('maintenance.view')
-            ? [{ title: 'Predictive Maintenance', url: '/predictive-maintenance', icon: Activity }]
-            : []),
-        ...(canAny('monitoring.view', 'monitoring.manage-devices', 'monitoring.manage-geofences')
-            ? [{ title: 'GPS Monitoring', url: '/monitoring', icon: MapPin }]
-            : []),
-        ...(canAny('bi.view-full', 'bi.view-financial', 'bi.view-limited')
-            ? [{ title: 'BI Dashboard', url: '/bi', icon: BarChart3 }]
-            : []),
-        ...(canAny('dss.view')
-            ? [{ title: 'Decision Support', url: '/dss', icon: Compass }]
-            : []),
-        ...(canAny('rbac.manage')
-            ? [{ title: 'RBAC & Cabang', url: '/admin/rbac', icon: ShieldCheck }]
-            : []),
-        ...(canAny('audit.view')
-            ? [{ title: 'Audit Log', url: '/audit-logs', icon: ClipboardList }]
-            : []),
-    ];
+    const navGroups = buildNavGroups(auth.permissions ?? []);
+    const canCreateReservation = perms.has('reservation.create');
 
     return (
         <Sidebar collapsible="icon" variant="inset">
-            <SidebarHeader>
+            <SidebarHeader className="gap-2">
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton size="lg" asChild>
@@ -85,10 +35,26 @@ export function AppSidebar() {
                         </SidebarMenuButton>
                     </SidebarMenuItem>
                 </SidebarMenu>
+
+                {canCreateReservation && (
+                    <Button
+                        asChild
+                        variant="outline"
+                        size="sm"
+                        className="w-full justify-center gap-2 shadow-xs group-data-[collapsible=icon]:size-8 group-data-[collapsible=icon]:p-0"
+                    >
+                        <Link href="/reservations/create" prefetch title="Buat Reservasi Baru">
+                            <Plus className="size-4 shrink-0" />
+                            <span className="group-data-[collapsible=icon]:hidden">Buat Reservasi</span>
+                        </Link>
+                    </Button>
+                )}
             </SidebarHeader>
 
             <SidebarContent>
-                <NavMain items={mainNavItems} />
+                {navGroups.map((group) => (
+                    <NavMain key={group.title} label={group.title} items={group.items} />
+                ))}
             </SidebarContent>
 
             <SidebarFooter>

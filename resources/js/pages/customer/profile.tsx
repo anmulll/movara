@@ -1,6 +1,6 @@
 import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
-import { Badge } from '@/components/ui/badge';
+import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, useForm } from '@inertiajs/react';
-import { Award, FileCheck2, Star, Upload, UserCheck } from 'lucide-react';
+import { Award, CalendarRange, FileCheck2, ShieldCheck, Star, Upload, UserCheck } from 'lucide-react';
 
 interface ActiveMembership {
     level_code: string | null;
@@ -167,28 +167,45 @@ export default function CustomerProfilePage({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Profil Pelanggan" />
-            <div className="flex flex-1 flex-col gap-6 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h1 className="text-2xl font-semibold tracking-tight">Profil & Verifikasi Pelanggan</h1>
-                        <p className="text-sm text-muted-foreground">
-                            Lengkapi data identitas, unggah KTP & SIM, pantau membership, serta riwayat transaksi Anda.
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant={badgeVariant(customer.verification_status)}>
-                            Verifikasi: {customer.verification_status}
-                        </Badge>
-                        <Badge variant={badgeVariant(customer.account_status)}>
-                            Akun: {customer.account_status}
-                        </Badge>
-                        <Badge variant="outline">
-                            <Award className="mr-1 h-3.5 w-3.5" />
-                            {customer.active_membership?.level_name ?? 'Belum Ada Membership'}
-                        </Badge>
-                    </div>
+                <PageHeader
+                    title="Profil & Verifikasi Pelanggan"
+                    description="Lengkapi data identitas, unggah KTP & SIM, pantau membership, serta riwayat transaksi Anda."
+                    actions={
+                        <>
+                            <StatusBadge status={customer.verification_status} label={`Verifikasi: ${customer.verification_status}`} />
+                            <StatusBadge status={customer.account_status} label={`Akun: ${customer.account_status}`} />
+                        </>
+                    }
+                />
+
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <StatCard
+                        label="Status Verifikasi"
+                        value={customer.verification_status}
+                        icon={ShieldCheck}
+                        note={`${documents.length} dokumen terunggah`}
+                    />
+                    <StatCard
+                        label="Membership Aktif"
+                        value={customer.active_membership?.level_name ?? 'Reguler'}
+                        icon={Award}
+                        note={`Diskon ${customer.active_membership?.discount_rate ?? '0.00'}%`}
+                    />
+                    <StatCard
+                        label="Total Reservasi"
+                        value={reservations.length}
+                        icon={CalendarRange}
+                        note="Riwayat pemesanan Anda"
+                    />
+                    <StatCard
+                        label="Review Terkirim"
+                        value={reviews.length}
+                        icon={Star}
+                        note="Ulasan layanan MOVARA"
+                    />
                 </div>
 
                 <div className="grid gap-6 lg:grid-cols-2">
@@ -351,7 +368,7 @@ export default function CustomerProfilePage({
                                                     </div>
                                                 </div>
                                                 <div className="flex items-center gap-2">
-                                                    <Badge variant={badgeVariant(doc.verification_status)}>{doc.verification_status}</Badge>
+                                                    <StatusBadge status={doc.verification_status} />
                                                     <a
                                                         href={doc.download_url}
                                                         target="_blank"
@@ -394,7 +411,7 @@ export default function CustomerProfilePage({
                                                         {m.valid_from} {m.valid_until ? `s.d. ${m.valid_until}` : ''}
                                                     </div>
                                                 </div>
-                                                <Badge variant={badgeVariant(m.status)}>{m.status}</Badge>
+                                                <StatusBadge status={m.status} />
                                             </div>
                                         ))}
                                     </div>
@@ -415,7 +432,7 @@ export default function CustomerProfilePage({
                                                         {r.branch_name} • {r.start_at} → {r.end_at}
                                                     </div>
                                                 </div>
-                                                <Badge variant={badgeVariant(r.status)}>{r.status}</Badge>
+                                                <StatusBadge status={r.status} />
                                             </div>
                                         ))}
                                     </div>
@@ -506,7 +523,7 @@ export default function CustomerProfilePage({
                         </CardContent>
                     </Card>
                 </div>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

@@ -1,5 +1,6 @@
 import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
+import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -332,70 +333,47 @@ export default function MaintenanceIndex({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Maintenance Management" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
+            <PageShell>
                 <FlashBanner />
 
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-xl font-semibold">Maintenance Management</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Jadwal preventive, work order corrective, pemakaian sparepart, biaya, histori, dan blokir kelayakan kendaraan.
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        {permissions.canManageSchedules && (
-                            <Button size="sm" variant="outline" onClick={() => setScheduleModalOpen(true)}>
-                                <CalendarClock className="mr-1.5 h-4 w-4" />
-                                Jadwal Preventive
-                            </Button>
-                        )}
-                        {(permissions.canManageSchedules || permissions.canExecute) && (
-                            <Button size="sm" variant="outline" onClick={() => setOdometerModalOpen(true)}>
-                                <Gauge className="mr-1.5 h-4 w-4" />
-                                Sync Odometer
-                            </Button>
-                        )}
-                        {permissions.canManageWorkOrders && (
-                            <Button size="sm" onClick={() => setWorkOrderModalOpen(true)}>
-                                <Plus className="mr-1.5 h-4 w-4" />
-                                Buat Work Order
-                            </Button>
-                        )}
-                        {permissions.canManageSpareParts && (
-                            <Button size="sm" variant="secondary" onClick={() => setSparePartModalOpen(true)}>
-                                <PackagePlus className="mr-1.5 h-4 w-4" />
-                                Sparepart
-                            </Button>
-                        )}
-                    </div>
-                </div>
+                <PageHeader
+                    title="Maintenance Management"
+                    description="Jadwal preventive, work order corrective, pemakaian sparepart, biaya, histori, dan blokir kelayakan kendaraan."
+                    actions={
+                        <>
+                            {permissions.canManageSchedules && (
+                                <Button size="sm" variant="outline" onClick={() => setScheduleModalOpen(true)}>
+                                    <CalendarClock className="size-4" />
+                                    Jadwal Preventive
+                                </Button>
+                            )}
+                            {(permissions.canManageSchedules || permissions.canExecute) && (
+                                <Button size="sm" variant="outline" onClick={() => setOdometerModalOpen(true)}>
+                                    <Gauge className="size-4" />
+                                    Sync Odometer
+                                </Button>
+                            )}
+                            {permissions.canManageWorkOrders && (
+                                <Button size="sm" onClick={() => setWorkOrderModalOpen(true)}>
+                                    <Plus className="size-4" />
+                                    Buat Work Order
+                                </Button>
+                            )}
+                            {permissions.canManageSpareParts && (
+                                <Button size="sm" variant="secondary" onClick={() => setSparePartModalOpen(true)}>
+                                    <PackagePlus className="size-4" />
+                                    Sparepart
+                                </Button>
+                            )}
+                        </>
+                    }
+                />
 
-                {/* Ringkasan KPI Operasional */}
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Jadwal Due (Jatuh Tempo)</CardDescription>
-                            <CardTitle className="text-2xl">{dueCount}</CardTitle>
-                        </CardHeader>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Jadwal Upcoming</CardDescription>
-                            <CardTitle className="text-2xl">{upcomingCount}</CardTitle>
-                        </CardHeader>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Work Order Belum Selesai/Verifikasi</CardDescription>
-                            <CardTitle className="text-2xl">{openWoCount}</CardTitle>
-                        </CardHeader>
-                    </Card>
-                    <Card>
-                        <CardHeader className="pb-2">
-                            <CardDescription>Kendaraan Diblokir dari Rental</CardDescription>
-                            <CardTitle className="text-2xl">{blockedVehicles.length}</CardTitle>
-                        </CardHeader>
-                    </Card>
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <StatCard label="Jadwal Due (Jatuh Tempo)" value={dueCount} icon={CalendarClock} />
+                    <StatCard label="Jadwal Upcoming" value={upcomingCount} icon={CheckCircle2} />
+                    <StatCard label="Work Order Aktif" value={openWoCount} icon={Wrench} />
+                    <StatCard label="Kendaraan Diblokir" value={blockedVehicles.length} icon={ShieldBan} />
                 </div>
 
                 {/* Alert Kendaraan Terblokir */}
@@ -1250,7 +1228,7 @@ export default function MaintenanceIndex({
                         </form>
                     </DialogContent>
                 </Dialog>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

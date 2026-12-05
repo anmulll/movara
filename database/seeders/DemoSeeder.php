@@ -57,7 +57,7 @@ class DemoSeeder extends Seeder
         }
 
         if ($customerUser !== null) {
-            Customer::firstOrCreate(
+            Customer::updateOrCreate(
                 ['user_id' => $customerUser->id],
                 [
                     'address' => 'Jl. Perintis Kemerdekaan, Makassar',
