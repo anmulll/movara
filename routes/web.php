@@ -1,7 +1,11 @@
 <?php
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Identity\Http\Controllers\CustomerAdminController;
+use App\Modules\Identity\Http\Controllers\CustomerPortalController;
 use App\Modules\Identity\Http\Controllers\RbacController;
+use App\Modules\Intelligence\Http\Controllers\BiController;
+use App\Modules\Intelligence\Http\Controllers\DssController;
 use App\Modules\Notification\Http\Controllers\NotificationController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
@@ -26,9 +30,17 @@ Route::middleware(['auth'])->group(function () {
     Route::post('reservations/changes/{change}/decide', [ReservationController::class, 'decideReschedule'])->name('reservations.changes.decide');
 
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
+    Route::post('pricing/rules', [PricingController::class, 'storeRule'])->name('pricing.rules.store');
+    Route::post('pricing/rules/{ruleSet}/approve', [PricingController::class, 'approveRule'])->name('pricing.rules.approve');
 
     Route::get('risk', [RiskController::class, 'index'])->name('risk.index');
+    Route::post('risk/simulate', [RiskController::class, 'simulate'])->name('risk.simulate');
     Route::post('risk/{assessment}/review', [RiskController::class, 'review'])->name('risk.review');
+    Route::post('risk/rules/{ruleSet}/approve', [RiskController::class, 'approveRule'])->name('risk.rules.approve');
+
+    Route::get('bi', [BiController::class, 'index'])->name('bi.index');
+    Route::get('dss', [DssController::class, 'index'])->name('dss.index');
+    Route::post('dss/run', [DssController::class, 'store'])->name('dss.run');
 
     Route::get('admin/rbac', [RbacController::class, 'index'])->name('rbac.index');
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
@@ -38,6 +50,17 @@ Route::middleware(['auth'])->group(function () {
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
     Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+
+    Route::get('customer/profile', [CustomerPortalController::class, 'show'])->name('customer.profile.show');
+    Route::patch('customer/profile', [CustomerPortalController::class, 'updateProfile'])->name('customer.profile.update');
+    Route::post('customer/documents', [CustomerPortalController::class, 'uploadDocument'])->name('customer.documents.store');
+    Route::get('customer/documents/{document}/download', [CustomerPortalController::class, 'downloadDocument'])->name('customer.documents.download');
+    Route::post('customer/reviews', [CustomerPortalController::class, 'submitReview'])->name('customer.reviews.store');
+
+    Route::get('admin/customers', [CustomerAdminController::class, 'index'])->name('admin.customers.index');
+    Route::post('admin/customer-documents/{document}/verify', [CustomerAdminController::class, 'verifyDocument'])->name('admin.customer-documents.verify');
+    Route::post('admin/customers/{customer}/membership', [CustomerAdminController::class, 'assignMembership'])->name('admin.customers.membership');
+    Route::post('admin/customers/{customer}/status', [CustomerAdminController::class, 'updateStatus'])->name('admin.customers.status');
 });
 
 require __DIR__.'/settings.php';

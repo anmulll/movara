@@ -8,22 +8,24 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * Serialisasi booking per kendaraan (cegah double booking).
- * - Jika tabel vehicles ada: SELECT ... FOR UPDATE pada baris kendaraan (sesuai arsitektur).
- * - Jika belum (menunggu modul Fleet) dan MySQL: advisory lock GET_LOCK per kendaraan.
- * Wajib dipanggil di dalam DB transaction.
+ * - Jika tabel vehicles ada: buka DB transaction lalu SELECT ... FOR UPDATE pada baris kendaraan.
+ * - Jika belum (menunggu modul Fleet) dan MySQL: advisory lock GET_LOCK di LUAR DB transaction
+ *   agar lock baru dilepas setelah COMMIT.
  */
 class VehicleLock
 {
-    public function run(int $vehicleId, Closure $callback): mixed
+    public function transaction(int $vehicleId, Closure $callback): mixed
     {
         if (Schema::hasTable('vehicles')) {
-            DB::table('vehicles')->where('id', $vehicleId)->lockForUpdate()->first();
+            return DB::transaction(function () use ($vehicleId, $callback) {
+                DB::table('vehicles')->where('id', $vehicleId)->lockForUpdate()->first();
 
-            return $callback();
+                return $callback();
+            });
         }
 
         if (DB::getDriverName() !== 'mysql') {
-            return $callback();
+            return DB::transaction($callback);
         }
 
         $name = "reservation_vehicle_{$vehicleId}";
@@ -31,7 +33,7 @@ class VehicleLock
         abort_unless($got === 1, 503, 'Sistem sibuk, coba lagi.');
 
         try {
-            return $callback();
+            return DB::transaction($callback);
         } finally {
             DB::select('SELECT RELEASE_LOCK(?)', [$name]);
         }
