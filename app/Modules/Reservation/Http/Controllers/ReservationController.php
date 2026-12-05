@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Modules\Billing\Enums\InvoiceStatus;
 use App\Modules\Billing\Models\Invoice;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Fleet\Models\Vehicle;
+use App\Modules\Identity\Models\Customer;
 use App\Modules\Reservation\Exceptions\ReservationException;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Models\ReservationChange;
@@ -108,8 +110,31 @@ class ReservationController extends Controller
             }
         }
 
+        $vehicleQuery = Vehicle::query()->operational()->with('category:id,name,base_daily_rate')->orderBy('brand');
+        if ($user->can('reservation.view')) {
+            $vehicleQuery->visibleTo($user);
+        }
+
+        $customers = $user->can('reservation.view')
+            ? Customer::query()->with('user:id,name,email')->orderBy('id')->limit(100)->get()
+                ->map(fn (Customer $c) => [
+                    'id' => $c->id,
+                    'label' => ($c->user?->name ?? "Customer #{$c->id}")." ({$c->verification_status->value})",
+                ])->all()
+            : Customer::query()->where('user_id', $user->id)->get()
+                ->map(fn (Customer $c) => [
+                    'id' => $c->id,
+                    'label' => "{$user->name} ({$c->verification_status->value})",
+                ])->all();
+
         return Inertia::render('reservations/create', [
             'branches' => $branchQuery->get(['id', 'code', 'name']),
+            'vehicles' => $vehicleQuery->get()->map(fn (Vehicle $v) => [
+                'id' => $v->id,
+                'branch_id' => $v->branch_id,
+                'label' => "{$v->brand} {$v->model} ({$v->plate_number}) — IDR ".number_format((float) ($v->effectiveDailyRate() ?? 0), 0, ',', '.').'/hari',
+            ])->all(),
+            'customers' => $customers,
         ]);
     }
 
