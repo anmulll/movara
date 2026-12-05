@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { Calculator, CalendarRange, ClipboardList, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { BarChart3, Calculator, CalendarRange, ClipboardList, Compass, ShieldAlert, ShieldCheck } from 'lucide-react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -39,6 +39,20 @@ export default function Dashboard() {
             desc: 'Skor risiko transaksi dan antrean manual review.',
             href: '/risk',
             icon: ShieldAlert,
+        },
+        {
+            show: canAny('bi.view-full', 'bi.view-financial', 'bi.view-limited'),
+            title: 'BI Dashboard',
+            desc: 'Ringkasan revenue, fleet, customer, dan maintenance sesuai cakupan.',
+            href: '/bi',
+            icon: BarChart3,
+        },
+        {
+            show: canAny('dss.view'),
+            title: 'Decision Support (DSS)',
+            desc: 'Analisis akuisisi unit, peremajaan armada, dan performa cabang.',
+            href: '/dss',
+            icon: Compass,
         },
         {
             show: canAny('rbac.manage'),

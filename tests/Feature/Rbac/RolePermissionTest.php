@@ -62,15 +62,19 @@ class RolePermissionTest extends TestCase
         $this->assertFalse($admin->can('bi.view-full'));
     }
 
-    public function test_open_permissions_exist_but_are_not_granted_to_any_role(): void
+    public function test_rule_management_permissions_are_granted_only_to_owner_and_manager(): void
     {
-        foreach (RoleName::cases() as $role) {
+        foreach ([RoleName::Owner, RoleName::ManagerCabang] as $role) {
+            $user = $this->userWithRole($role);
+            $this->assertTrue($user->can('pricing.manage-rules'));
+            $this->assertTrue($user->can('risk.manage-rules'));
+        }
+
+        foreach ([RoleName::Customer, RoleName::AdminRental, RoleName::FinanceStaff, RoleName::Teknisi, RoleName::SystemAdministrator] as $role) {
             $user = $this->userWithRole($role);
             $this->assertFalse($user->can('pricing.manage-rules'));
             $this->assertFalse($user->can('risk.manage-rules'));
         }
-
-        $this->assertDatabaseHas('permissions', ['name' => 'pricing.manage-rules']);
     }
 
     public function test_branch_scope_limits_non_owner_users(): void

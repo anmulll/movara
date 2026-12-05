@@ -1,8 +1,16 @@
 <?php
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Billing\Http\Controllers\BillingController;
+use App\Modules\Billing\Http\Controllers\DokuWebhookController;
+use App\Modules\Billing\Http\Controllers\RefundController;
+use App\Modules\Identity\Http\Controllers\CustomerAdminController;
+use App\Modules\Identity\Http\Controllers\CustomerPortalController;
 use App\Modules\Identity\Http\Controllers\RbacController;
+use App\Modules\Intelligence\Http\Controllers\BiController;
+use App\Modules\Intelligence\Http\Controllers\DssController;
 use App\Modules\Maintenance\Http\Controllers\MaintenanceController;
+use App\Modules\Notification\Http\Controllers\NotificationController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
 use App\Modules\Risk\Http\Controllers\RiskController;
@@ -12,6 +20,9 @@ use Inertia\Inertia;
 Route::get('/', function () {
     return Inertia::render('welcome');
 })->name('home');
+
+Route::post('webhooks/doku/notification', [DokuWebhookController::class, 'handle'])
+    ->name('webhooks.doku.notification');
 
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', function () {
@@ -24,11 +35,29 @@ Route::middleware(['auth'])->group(function () {
     Route::post('reservations/{reservation}/cancel', [ReservationController::class, 'cancel'])->name('reservations.cancel');
     Route::post('reservations/{reservation}/reschedule', [ReservationController::class, 'requestReschedule'])->name('reservations.reschedule');
     Route::post('reservations/changes/{change}/decide', [ReservationController::class, 'decideReschedule'])->name('reservations.changes.decide');
+    Route::post('reservations/{reservation}/invoice', [BillingController::class, 'createFromReservation'])->name('reservations.invoice.store');
+
+    Route::get('billing/invoices', [BillingController::class, 'index'])->name('billing.invoices.index');
+    Route::get('billing/invoices/{invoice}', [BillingController::class, 'show'])->name('billing.invoices.show');
+    Route::post('billing/invoices/{invoice}/payments', [BillingController::class, 'createPayment'])->name('billing.invoices.payments.store');
+    Route::post('billing/payments/{payment}/reconcile', [BillingController::class, 'reconcilePayment'])->name('billing.payments.reconcile');
+    Route::post('billing/payments/{payment}/refunds', [RefundController::class, 'store'])->name('billing.payments.refunds.store');
+    Route::post('billing/refunds/{refund}/approve', [RefundController::class, 'approve'])->name('billing.refunds.approve');
+    Route::post('billing/refunds/{refund}/reject', [RefundController::class, 'reject'])->name('billing.refunds.reject');
+    Route::get('billing/payments/return', [BillingController::class, 'paymentReturn'])->name('billing.payments.return');
 
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
+    Route::post('pricing/rules', [PricingController::class, 'storeRule'])->name('pricing.rules.store');
+    Route::post('pricing/rules/{ruleSet}/approve', [PricingController::class, 'approveRule'])->name('pricing.rules.approve');
 
     Route::get('risk', [RiskController::class, 'index'])->name('risk.index');
+    Route::post('risk/simulate', [RiskController::class, 'simulate'])->name('risk.simulate');
     Route::post('risk/{assessment}/review', [RiskController::class, 'review'])->name('risk.review');
+    Route::post('risk/rules/{ruleSet}/approve', [RiskController::class, 'approveRule'])->name('risk.rules.approve');
+
+    Route::get('bi', [BiController::class, 'index'])->name('bi.index');
+    Route::get('dss', [DssController::class, 'index'])->name('dss.index');
+    Route::post('dss/run', [DssController::class, 'store'])->name('dss.run');
 
     Route::get('maintenance', [MaintenanceController::class, 'index'])->name('maintenance.index');
     Route::post('maintenance/schedules', [MaintenanceController::class, 'storeSchedule'])->name('maintenance.schedules.store');
@@ -47,6 +76,21 @@ Route::middleware(['auth'])->group(function () {
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
+
+    Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('notifications/{notification}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
+
+    Route::get('customer/profile', [CustomerPortalController::class, 'show'])->name('customer.profile.show');
+    Route::patch('customer/profile', [CustomerPortalController::class, 'updateProfile'])->name('customer.profile.update');
+    Route::post('customer/documents', [CustomerPortalController::class, 'uploadDocument'])->name('customer.documents.store');
+    Route::get('customer/documents/{document}/download', [CustomerPortalController::class, 'downloadDocument'])->name('customer.documents.download');
+    Route::post('customer/reviews', [CustomerPortalController::class, 'submitReview'])->name('customer.reviews.store');
+
+    Route::get('admin/customers', [CustomerAdminController::class, 'index'])->name('admin.customers.index');
+    Route::post('admin/customer-documents/{document}/verify', [CustomerAdminController::class, 'verifyDocument'])->name('admin.customer-documents.verify');
+    Route::post('admin/customers/{customer}/membership', [CustomerAdminController::class, 'assignMembership'])->name('admin.customers.membership');
+    Route::post('admin/customers/{customer}/status', [CustomerAdminController::class, 'updateStatus'])->name('admin.customers.status');
 });
 
 require __DIR__.'/settings.php';
