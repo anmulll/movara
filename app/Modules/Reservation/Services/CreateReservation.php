@@ -39,7 +39,7 @@ class CreateReservation
             throw ReservationException::customerNotEligible();
         }
 
-        return DB::transaction(fn () => $this->lock->run($vehicleId, function () use (
+        return $this->lock->transaction($vehicleId, function () use (
             $customerId, $vehicleId, $pickupBranchId, $returnBranchId, $start, $end, $actorId
         ) {
             if (! $this->availability->isAvailable($vehicleId, $start, $end)) {
@@ -58,7 +58,7 @@ class CreateReservation
             );
 
             return $reservation;
-        }));
+        });
     }
 
     private function persist(int $customerId, int $vehicleId, int $pickupBranchId, ?int $returnBranchId, CarbonInterface $start, CarbonInterface $end, ?int $actorId): Reservation

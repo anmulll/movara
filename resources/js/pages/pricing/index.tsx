@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, router } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { AlertTriangle, Calculator } from 'lucide-react';
 import { useState } from 'react';
 
@@ -57,10 +57,24 @@ export default function PricingIndex({
     filters: { base_price: string; days: string; discount_rate: string; extra_amount: string; risk_level: string };
 }) {
     const [form, setForm] = useState(filters);
+    const ruleForm = useForm({
+        code: 'default',
+        demand_multiplier: '1.15',
+        season_from: '',
+        season_to: '',
+        season_multiplier: '',
+    });
 
     const submitSimulation = (e: React.FormEvent) => {
         e.preventDefault();
         router.get('/pricing', form, { preserveState: true, replace: true });
+    };
+
+    const submitNewRule = (e: React.FormEvent) => {
+        e.preventDefault();
+        ruleForm.post('/pricing/rules', {
+            onSuccess: () => ruleForm.reset('season_from', 'season_to', 'season_multiplier'),
+        });
     };
 
     return (
@@ -212,6 +226,77 @@ export default function PricingIndex({
                         </CardContent>
                     </Card>
                 </div>
+
+                {canManageRules && (
+                    <Card>
+                        <CardHeader>
+                            <CardTitle className="text-base">Buat Versi Rule Set Baru (Draft)</CardTitle>
+                            <CardDescription>
+                                Khusus Owner / Manager Cabang. Rule baru disimpan sebagai Draft sampai Anda klik Aktifkan.
+                            </CardDescription>
+                        </CardHeader>
+                        <CardContent>
+                            <form onSubmit={submitNewRule} className="grid gap-3 sm:grid-cols-5 sm:items-end">
+                                <div>
+                                    <Label htmlFor="rule_code">Kode</Label>
+                                    <Input
+                                        id="rule_code"
+                                        value={ruleForm.data.code}
+                                        onChange={(e) => ruleForm.setData('code', e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <Label htmlFor="demand_multiplier">Demand Multiplier</Label>
+                                    <Input
+                                        id="demand_multiplier"
+                                        type="number"
+                                        step="0.01"
+                                        min="0.01"
+                                        value={ruleForm.data.demand_multiplier}
+                                        onChange={(e) => ruleForm.setData('demand_multiplier', e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div>
+                                    <Label htmlFor="season_from">Season Dari (MM-DD)</Label>
+                                    <Input
+                                        id="season_from"
+                                        placeholder="12-20"
+                                        value={ruleForm.data.season_from}
+                                        onChange={(e) => ruleForm.setData('season_from', e.target.value)}
+                                    />
+                                </div>
+                                <div>
+                                    <Label htmlFor="season_to">Season Sampai (MM-DD)</Label>
+                                    <Input
+                                        id="season_to"
+                                        placeholder="01-05"
+                                        value={ruleForm.data.season_to}
+                                        onChange={(e) => ruleForm.setData('season_to', e.target.value)}
+                                    />
+                                </div>
+                                <div className="flex gap-2">
+                                    <div className="flex-1">
+                                        <Label htmlFor="season_multiplier">Season ×</Label>
+                                        <Input
+                                            id="season_multiplier"
+                                            type="number"
+                                            step="0.01"
+                                            min="0.01"
+                                            placeholder="1.25"
+                                            value={ruleForm.data.season_multiplier}
+                                            onChange={(e) => ruleForm.setData('season_multiplier', e.target.value)}
+                                        />
+                                    </div>
+                                    <Button type="submit" className="self-end" disabled={ruleForm.processing}>
+                                        Simpan Draft
+                                    </Button>
+                                </div>
+                            </form>
+                        </CardContent>
+                    </Card>
+                )}
             </div>
         </AppLayout>
     );

@@ -86,6 +86,17 @@ class CoreModulesHttpTest extends TestCase
         $this->actingAs($customer)->get('/pricing')->assertForbidden();
         $this->actingAs($admin)->get('/pricing?base_price=500000&days=2')->assertOk();
 
+        $this->actingAs($admin)->post('/pricing/rules', ['code' => 'default', 'demand_multiplier' => '1.2'])->assertForbidden();
+        $this->actingAs($owner)->post('/pricing/rules', [
+            'code' => 'default',
+            'demand_multiplier' => '1.2',
+            'season_from' => '12-20',
+            'season_to' => '01-05',
+            'season_multiplier' => '1.3',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('pricing_rule_sets', ['code' => 'default', 'version' => 2, 'is_active' => false]);
+
         $draft = PricingRuleSet::create([
             'code' => 'promo',
             'version' => 2,
@@ -128,6 +139,19 @@ class CoreModulesHttpTest extends TestCase
         ])->assertRedirect();
 
         $this->assertSame('approved', $assessment->fresh()->status);
+
+        // Simulasi Risk dari UI
+        $this->actingAs($customer)->post('/risk/simulate', ['customer_id' => 1])->assertForbidden();
+        $this->actingAs($manager)->post('/risk/simulate', [
+            'customer_id' => 77,
+            'multiple_rental_pattern' => 100,
+            'identity_inconsistency' => 100,
+            'late_return_history' => 100,
+            'damage_history' => 0,
+            'suspicious_payment' => 0,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('risk_assessments', ['customer_id' => 77, 'score' => 70, 'risk_level' => 'HIGH']);
     }
 
     public function test_rbac_and_audit_pages_are_protected(): void

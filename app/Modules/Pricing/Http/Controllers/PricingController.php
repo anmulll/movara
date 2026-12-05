@@ -3,6 +3,7 @@
 namespace App\Modules\Pricing\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Pricing\Exceptions\PricingException;
 use App\Modules\Pricing\Models\PricingRuleSet;
 use App\Modules\Pricing\Services\PricingCalculator;
@@ -101,6 +102,55 @@ class PricingController extends Controller
                 'risk_level' => $request->input('risk_level', ''),
             ],
         ]);
+    }
+
+    public function storeRule(Request $request, PricingRuleService $rules, AuditLogger $audit): RedirectResponse
+    {
+        abort_unless($request->user()->can('pricing.manage-rules'), 403);
+
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:50'],
+            'demand_multiplier' => ['required', 'numeric', 'gt:0'],
+            'season_from' => ['nullable', 'regex:/^\d{2}-\d{2}$/'],
+            'season_to' => ['nullable', 'regex:/^\d{2}-\d{2}$/'],
+            'season_multiplier' => ['nullable', 'numeric', 'gt:0'],
+            'risk_multiplier_enabled' => ['boolean'],
+        ]);
+
+        $seasons = [];
+        if (! empty($data['season_from']) && ! empty($data['season_to']) && ! empty($data['season_multiplier'])) {
+            $seasons[] = [
+                'from' => $data['season_from'],
+                'to' => $data['season_to'],
+                'multiplier' => (string) $data['season_multiplier'],
+            ];
+        }
+
+        $nextVersion = ((int) PricingRuleSet::where('code', $data['code'])->max('version')) + 1;
+
+        $ruleSet = new PricingRuleSet([
+            'code' => $data['code'],
+            'version' => $nextVersion,
+            'formula_key' => PricingCalculator::FORMULA_MULTIPLICATIVE_V1,
+            'config_json' => [
+                'demand_multiplier' => (string) $data['demand_multiplier'],
+                'season_multipliers' => $seasons,
+                'risk_multiplier_enabled' => (bool) ($data['risk_multiplier_enabled'] ?? false),
+                'risk_multipliers' => ['LOW' => '1.0000', 'MEDIUM' => '1.0000', 'HIGH' => '1.0000', 'CRITICAL' => '1.0000'],
+            ],
+            'is_active' => false,
+        ]);
+
+        try {
+            $rules->validate($ruleSet);
+        } catch (PricingException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        $ruleSet->save();
+        $audit->record('pricing.rule.create', 'pricing', $ruleSet, new: ['code' => $ruleSet->code, 'version' => $ruleSet->version], userId: $request->user()->id);
+
+        return back()->with('success', "Draft rule {$ruleSet->code} v{$ruleSet->version} berhasil dibuat. Klik Aktifkan untuk memakai.");
     }
 
     public function approveRule(Request $request, PricingRuleSet $ruleSet, PricingRuleService $rules): RedirectResponse

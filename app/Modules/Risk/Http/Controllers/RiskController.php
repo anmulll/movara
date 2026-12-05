@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Modules\Risk\Exceptions\RiskException;
 use App\Modules\Risk\Models\RiskAssessment;
 use App\Modules\Risk\Models\RiskRuleSet;
+use App\Modules\Risk\Services\RiskEvaluator;
 use App\Modules\Risk\Services\RiskReviewService;
 use App\Modules\Risk\Services\RiskRuleService;
+use App\Shared\Support\Contracts\RiskSignals;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -79,6 +81,49 @@ class RiskController extends Controller
         }
 
         return back()->with('success', "Risk rule {$ruleSet->code} v{$ruleSet->version} berhasil diaktifkan.");
+    }
+
+    public function simulate(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+        abort_unless($user->can('risk.view') || $user->can('risk.review'), 403);
+
+        $data = $request->validate([
+            'customer_id' => ['required', 'integer', 'min:1'],
+            'multiple_rental_pattern' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'identity_inconsistency' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'late_return_history' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'damage_history' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'suspicious_payment' => ['nullable', 'numeric', 'min:0', 'max:100'],
+        ]);
+
+        $scores = array_filter([
+            'multiple_rental_pattern' => $data['multiple_rental_pattern'] ?? null,
+            'identity_inconsistency' => $data['identity_inconsistency'] ?? null,
+            'late_return_history' => $data['late_return_history'] ?? null,
+            'damage_history' => $data['damage_history'] ?? null,
+            'suspicious_payment' => $data['suspicious_payment'] ?? null,
+        ], fn ($v) => $v !== null && $v !== '');
+
+        if ($scores !== []) {
+            app()->bind(RiskSignals::class, fn () => new class($scores) implements RiskSignals
+            {
+                public function __construct(private array $s) {}
+
+                public function normalizedScores(int $customerId, ?int $reservationId = null): array
+                {
+                    return $this->s;
+                }
+            });
+        }
+
+        try {
+            $assessment = app(RiskEvaluator::class)->assess((int) $data['customer_id'], null, $user->id);
+        } catch (RiskException $e) {
+            return back()->with('error', $e->getMessage());
+        }
+
+        return back()->with('success', "Simulasi Risk #{$assessment->id} selesai: Skor {$assessment->score} ({$assessment->risk_level} — {$assessment->status}).");
     }
 
     public function review(Request $request, RiskAssessment $assessment, RiskReviewService $reviews): RedirectResponse

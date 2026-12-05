@@ -11,7 +11,13 @@ use App\Modules\Billing\Models\Refund;
 use App\Modules\Billing\Policies\InvoicePolicy;
 use App\Modules\Billing\Policies\PaymentPolicy;
 use App\Modules\Billing\Policies\RefundPolicy;
+use App\Modules\Identity\Models\Customer;
+use App\Modules\Identity\Models\CustomerDocument;
+use App\Modules\Identity\Policies\CustomerDocumentPolicy;
+use App\Modules\Identity\Policies\CustomerPolicy;
 use App\Modules\Intelligence\Support\UnintegratedBiMetricsSource;
+use App\Modules\Notification\Models\Notification;
+use App\Modules\Notification\Policies\NotificationPolicy;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Reservation\Policies\ReservationPolicy;
 use App\Modules\Reservation\Support\UnintegratedCustomerEligibility;
@@ -48,6 +54,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         Gate::policy(Reservation::class, ReservationPolicy::class);
+        Gate::policy(Customer::class, CustomerPolicy::class);
+        Gate::policy(CustomerDocument::class, CustomerDocumentPolicy::class);
+        Gate::policy(Notification::class, NotificationPolicy::class);
         Gate::policy(Invoice::class, InvoicePolicy::class);
         Gate::policy(Payment::class, PaymentPolicy::class);
         Gate::policy(Refund::class, RefundPolicy::class);
