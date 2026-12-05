@@ -123,19 +123,19 @@ export default function PredictiveMaintenancePage({
                                 </CardHeader>
                                 <CardContent className="space-y-3 text-xs">
                                     <div className="flex flex-wrap gap-x-5 gap-y-1">
-                                        <span>Odometer: <strong>{p.input_snapshot_json.odometer_km.toLocaleString()} km</strong></span>
-                                        <span>Umur: <strong>{p.input_snapshot_json.vehicle_age_years} thn</strong></span>
-                                        <span>Booking (90h): <strong>{p.input_snapshot_json.recent_bookings_90d}</strong></span>
-                                        <span>WO / Corrective (180h): <strong>{p.input_snapshot_json.work_orders_180d} / {p.input_snapshot_json.corrective_orders_180d}</strong></span>
-                                        <span>Biaya (180h): <strong>IDR {p.input_snapshot_json.total_cost_180d.toLocaleString()}</strong></span>
+                                        <span>Odometer: <strong>{Number(p.input_snapshot_json?.odometer_km ?? 0).toLocaleString('id-ID')} km</strong></span>
+                                        <span>Umur: <strong>{p.input_snapshot_json?.vehicle_age_years ?? 0} thn</strong></span>
+                                        <span>Booking (90h): <strong>{p.input_snapshot_json?.recent_bookings_90d ?? 0}</strong></span>
+                                        <span>WO / Corrective (180h): <strong>{p.input_snapshot_json?.work_orders_180d ?? 0} / {p.input_snapshot_json?.corrective_orders_180d ?? 0}</strong></span>
+                                        <span>Biaya (180h): <strong>IDR {Number(p.input_snapshot_json?.total_cost_180d ?? 0).toLocaleString('id-ID')}</strong></span>
                                         {p.recommended_due_date && (
                                             <span>Target Servis: <strong>{p.recommended_due_date}</strong></span>
                                         )}
                                     </div>
 
-                                    {p.input_snapshot_json.triggered_factors?.length > 0 && (
+                                    {(p.input_snapshot_json?.triggered_factors?.length ?? 0) > 0 && (
                                         <div className="flex flex-wrap gap-1.5">
-                                            {p.input_snapshot_json.triggered_factors.map((f) => (
+                                            {(p.input_snapshot_json?.triggered_factors ?? []).map((f) => (
                                                 <Badge key={f.code} variant="secondary">
                                                     {f.label} (+{f.points})
                                                 </Badge>

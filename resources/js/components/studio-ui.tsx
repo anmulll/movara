@@ -76,7 +76,7 @@ const TONE_CLASSES: Record<StatusTone, string> = {
 };
 
 export function resolveStatusTone(value: string): StatusTone {
-    const normalized = value.trim().toLowerCase();
+    const normalized = String(value ?? '').trim().toLowerCase();
     if (
         [
             'active',
