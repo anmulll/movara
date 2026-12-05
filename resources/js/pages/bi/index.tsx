@@ -87,12 +87,12 @@ export default function BiIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Business Intelligence" />
+            <Head title="Laporan Bisnis" />
             <PageShell>
                 <PageHeader
-                    title="Business Intelligence Dashboard"
-                    description="Ringkasan performa reservasi, pendapatan, armada, pelanggan, dan maintenance."
-                    badge={<StatusBadge status="info" label={`Scope: ${dashboard.scope}`} />}
+                    title="Laporan Bisnis & Performa"
+                    description="Ringkasan performa pemesanan, pendapatan, pemakaian armada, pelanggan, dan perawatan."
+                    badge={<StatusBadge status="info" label={`Cakupan: ${dashboard.scope}`} />}
                 />
 
                 {!dashboard.data_available && (

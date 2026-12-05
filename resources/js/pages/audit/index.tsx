@@ -50,11 +50,11 @@ export default function AuditIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Audit Log" />
+            <Head title="Catatan Aktivitas" />
             <PageShell>
                 <PageHeader
-                    title="Audit & Security Log"
-                    description="Catatan aktivitas kritis sistem. Field sensitif otomatis disanitasi menjadi [REDACTED]."
+                    title="Catatan Aktivitas & Keamanan"
+                    description="Riwayat tindakan penting di seluruh bagian. Data rahasia otomatis disembunyikan demi keamanan."
                 />
 
                 <form onSubmit={applyFilter} className="bg-card flex flex-wrap gap-2 rounded-xl border p-3">

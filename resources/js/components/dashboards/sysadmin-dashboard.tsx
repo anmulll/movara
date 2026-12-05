@@ -42,13 +42,13 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
     return (
         <PageShell>
             <PageHeader
-                title="System Governance & RBAC"
-                description={`Halo ${userName} — kelola hak akses pengguna, penugasan cabang, dan pantau integritas aktivitas sistem.`}
+                title="Pengaturan Hak Akses & Cabang"
+                description={`Halo ${userName} — atur peran pengguna, penempatan cabang, dan pantau catatan aktivitas.`}
                 actions={
                     <Button asChild size="sm">
                         <Link href="/admin/rbac">
                             <ShieldCheck className="size-4" />
-                            Kelola RBAC &amp; Cabang
+                            Kelola Hak Akses &amp; Cabang
                         </Link>
                     </Button>
                 }
@@ -56,16 +56,16 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard label="Total Pengguna" value={data.kpis.total_users} icon={Users} />
-                <StatCard label="Role Terdefinisi" value={data.kpis.total_roles} icon={ShieldCheck} />
+                <StatCard label="Peran Tersedia" value={data.kpis.total_roles} icon={ShieldCheck} />
                 <StatCard label="Cabang Aktif" value={data.kpis.active_branches} icon={Building2} />
-                <StatCard label="Entri Audit Log" value={data.kpis.audit_count} icon={ClipboardList} />
+                <StatCard label="Catatan Aktivitas" value={data.kpis.audit_count} icon={ClipboardList} />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-3">
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">Distribusi Role</CardTitle>
-                        <CardDescription>Proporsi akun aktif per peran RBAC.</CardDescription>
+                        <CardTitle className="text-base">Sebaran Peran Pengguna</CardTitle>
+                        <CardDescription>Jumlah akun aktif pada setiap peran.</CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
                         {data.role_distribution.map((row) => (
@@ -90,15 +90,15 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
 
                 <DataTableShell
                     className="lg:col-span-2"
-                    title="Aktivitas Sistem Terbaru"
-                    description="Log tindakan kritis terbaru lintas modul."
+                    title="Aktivitas Terbaru"
+                    description="Catatan tindakan penting terbaru di seluruh bagian."
                     actions={
                         <div className="relative w-full sm:w-56">
                             <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
                             <Input
                                 value={auditQuery}
                                 onChange={(e) => setAuditQuery(e.target.value)}
-                                placeholder="Cari modul, aksi, user..."
+                                placeholder="Cari bagian, tindakan, atau nama..."
                                 className="h-9 pl-8 text-xs"
                             />
                         </div>
@@ -107,8 +107,8 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                     <table className="w-full min-w-[520px] border-collapse text-sm">
                         <thead>
                             <tr className="bg-muted/45 border-b text-left text-xs font-medium text-muted-foreground">
-                                <th className="px-4 py-3">Modul</th>
-                                <th className="px-4 py-3">Aksi</th>
+                                <th className="px-4 py-3">Bagian</th>
+                                <th className="px-4 py-3">Tindakan</th>
                                 <th className="px-4 py-3">Pengguna</th>
                                 <th className="px-4 py-3">Waktu</th>
                             </tr>

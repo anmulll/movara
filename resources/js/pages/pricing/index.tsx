@@ -80,25 +80,25 @@ export default function PricingIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dynamic Pricing" />
+            <Head title="Tarif Otomatis" />
             <PageShell>
                 <FlashBanner />
                 <PageHeader
-                    title="Dynamic Pricing"
-                    description="Kelola rule set harga sewa dan uji simulasi kalkulasi rincian biaya."
-                    badge={<StatusBadge status={hasActiveRule ? 'active' : 'draft'} label={hasActiveRule ? 'Rule Aktif' : 'Draft Only'} />}
+                    title="Tarif Otomatis"
+                    description="Atur ketentuan harga sewa dan uji perkiraan rincian biaya."
+                    badge={<StatusBadge status={hasActiveRule ? 'active' : 'draft'} label={hasActiveRule ? 'Ketentuan Aktif' : 'Masih Draf'} />}
                 />
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <StatCard label="Total Rule Set" value={ruleSets.length} icon={Calculator} />
-                    <StatCard label="Status Rule" value={hasActiveRule ? 'Aktif' : 'Draft'} />
-                    <StatCard label="Formula" value="multiplicative_v1" />
+                    <StatCard label="Total Aturan Tarif" value={ruleSets.length} icon={Calculator} />
+                    <StatCard label="Status Ketentuan" value={hasActiveRule ? 'Aktif' : 'Draf'} />
+                    <StatCard label="Metode Hitung" value="Otomatis Bertingkat" />
                 </div>
                 {!hasActiveRule && (
                     <Alert>
                         <AlertTriangle className="h-4 w-4" />
                         <AlertDescription>
-                            Seluruh <strong>Pricing Rule Set</strong> saat ini berstatus <strong>Draft (Non-aktif)</strong> menunggu pengesahan
-                            keputusan tim (<code>D-03 / D-17</code>). Simulasi harga produksi otomatis ditolak selama belum ada rule set aktif.
+                            Seluruh <strong>Aturan Tarif</strong> saat ini masih berstatus <strong>Draf</strong> dan menunggu persetujuan tim.
+                            Simulasi tarif resmi belum dapat dijalankan sebelum ada aturan yang disetujui.
                         </AlertDescription>
                     </Alert>
                 )}

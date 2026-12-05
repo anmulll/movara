@@ -65,34 +65,33 @@ export default function PredictiveMaintenancePage({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Predictive Maintenance" />
+            <Head title="Prediksi Servis" />
             <PageShell>
                 <FlashBanner />
 
                 <PageHeader
-                    title="Predictive Maintenance"
-                    description="Rekomendasi kebutuhan servis berdasarkan odometer, umur, penggunaan, histori kerusakan, biaya, dan downtime."
+                    title="Prediksi Jadwal Servis"
+                    description="Perkiraan kebutuhan perawatan kendaraan berdasarkan jarak tempuh, usia unit, frekuensi pemakaian, riwayat kerusakan, dan biaya."
                     actions={
                         canGenerate ? (
                             <Button size="sm" onClick={() => router.post('/predictive-maintenance/generate')}>
                                 <Activity className="size-4" />
-                                Jalankan Analisis Armada
+                                Periksa Kondisi Armada
                             </Button>
                         ) : undefined
                     }
                 />
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <StatCard label="Total Prediksi" value={predictions.length} icon={Activity} />
-                    <StatCard label="Risiko HIGH / CRITICAL" value={highCount} />
+                    <StatCard label="Total Pengingat" value={predictions.length} icon={Activity} />
+                    <StatCard label="Prioritas Tinggi & Kritis" value={highCount} />
                     <StatCard label="Menunggu Tindak Lanjut" value={pendingCount} />
                 </div>
 
                 <Alert>
                     <Info className="h-4 w-4" />
                     <AlertDescription>
-                        Menggunakan metode baseline rule-based transparan (<code>rule_baseline_v1</code>) — bukan machine learning — sehingga
-                        setiap faktor pemicu dan skor dapat dijelaskan dan diaudit.
+                        Perhitungan ini menggunakan penilaian standar berbasis riwayat servis dan jarak tempuh, sehingga setiap alasan dan skornya mudah dipahami tim bengkel.
                     </AlertDescription>
                 </Alert>
 
@@ -100,8 +99,8 @@ export default function PredictiveMaintenancePage({
                     <Card>
                         <EmptyState
                             icon={Activity}
-                            title="Belum ada hasil analisis predictive maintenance"
-                            description="Klik 'Jalankan Analisis Armada' untuk mengevaluasi seluruh kendaraan pada cakupan cabang Anda."
+                            title="Belum ada hasil pemeriksaan armada"
+                            description="Klik 'Periksa Kondisi Armada' untuk mengecek kendaraan yang memerlukan servis."
                         />
                     </Card>
                 ) : (

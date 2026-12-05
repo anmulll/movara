@@ -12,15 +12,15 @@ import { Monitor, Moon, Search, SlidersHorizontal, Sun } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 const PRESETS: { id: ColorPreset; label: string; swatch: string }[] = [
-    { id: 'default', label: 'Default', swatch: 'bg-neutral-900 dark:bg-neutral-100' },
-    { id: 'tangerine', label: 'Tangerine', swatch: 'bg-orange-600' },
-    { id: 'soft-pop', label: 'Soft Pop', swatch: 'bg-violet-600' },
+    { id: 'default', label: 'Klasik', swatch: 'bg-neutral-900 dark:bg-neutral-100' },
+    { id: 'tangerine', label: 'Oranye Hangat', swatch: 'bg-orange-600' },
+    { id: 'soft-pop', label: 'Ungu Modern', swatch: 'bg-violet-600' },
 ];
 
 const APPEARANCES: { id: Appearance; label: string; icon: typeof Sun }[] = [
-    { id: 'light', label: 'Light', icon: Sun },
-    { id: 'dark', label: 'Dark', icon: Moon },
-    { id: 'system', label: 'System', icon: Monitor },
+    { id: 'light', label: 'Terang', icon: Sun },
+    { id: 'dark', label: 'Gelap', icon: Moon },
+    { id: 'system', label: 'Otomatis', icon: Monitor },
 ];
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
@@ -82,7 +82,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                         className="text-muted-foreground h-8 gap-2 px-2.5 text-xs"
                     >
                         <Search className="size-3.5" />
-                        <span className="hidden sm:inline">Cari modul...</span>
+                        <span className="hidden sm:inline">Cari menu...</span>
                         <kbd className="border-border bg-muted hidden rounded border px-1.5 py-0.5 text-[10px] font-medium sm:inline">
                             Ctrl K
                         </kbd>
@@ -95,8 +95,8 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                         variant="ghost"
                         size="icon"
                         onClick={toggleThemeQuick}
-                        aria-label="Toggle theme"
-                        title="Toggle Light/Dark theme"
+                        aria-label="Ganti tema"
+                        title="Ganti mode terang atau gelap"
                         className="size-8"
                     >
                         {isDarkActive ? <Sun className="size-4" /> : <Moon className="size-4" />}
@@ -107,8 +107,8 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                         variant="ghost"
                         size="icon"
                         onClick={() => setCustomizeOpen(true)}
-                        aria-label="Customize theme"
-                        title="Kustomisasi Tampilan"
+                        aria-label="Ubah tampilan"
+                        title="Tema & Warna"
                         className="size-8"
                     >
                         <SlidersHorizontal className="size-4" />
@@ -119,19 +119,19 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
             <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
                 <DialogContent className="sm:max-w-lg">
                     <DialogHeader>
-                        <DialogTitle>Cari Modul MOVARA</DialogTitle>
-                        <DialogDescription>Navigasi cepat sesuai hak akses akun Anda.</DialogDescription>
+                        <DialogTitle>Cari Menu MOVARA</DialogTitle>
+                        <DialogDescription>Pindah cepat ke halaman sesuai hak akses Anda.</DialogDescription>
                     </DialogHeader>
                     <div className="space-y-3">
                         <Input
                             autoFocus
                             value={query}
                             onChange={(e) => setQuery(e.target.value)}
-                            placeholder="Ketik nama modul (mis. Reservasi, GPS, BI)..."
+                            placeholder="Ketik nama menu (mis. Reservasi, GPS, Laporan)..."
                         />
                         <div className="max-h-72 space-y-1 overflow-y-auto pr-1">
                             {filteredItems.length === 0 ? (
-                                <p className="text-muted-foreground py-6 text-center text-sm">Tidak ada modul yang cocok.</p>
+                                <p className="text-muted-foreground py-6 text-center text-sm">Menu tidak ditemukan.</p>
                             ) : (
                                 filteredItems.map((item) => (
                                     <button
@@ -156,13 +156,13 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
             <Sheet open={customizeOpen} onOpenChange={setCustomizeOpen}>
                 <SheetContent side="right" className="w-80 sm:max-w-sm">
                     <SheetHeader>
-                        <SheetTitle>Kustomisasi Tampilan</SheetTitle>
-                        <SheetDescription>Pilih preset warna dan mode tampilan MOVARA Studio.</SheetDescription>
+                        <SheetTitle>Tema &amp; Warna</SheetTitle>
+                        <SheetDescription>Pilih warna aksen dan mode tampilan yang paling nyaman untuk Anda.</SheetDescription>
                     </SheetHeader>
 
                     <div className="mt-6 space-y-6 px-4">
                         <div className="space-y-2.5">
-                            <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Color Preset</p>
+                            <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Pilihan Warna</p>
                             <div className="grid grid-cols-1 gap-2">
                                 {PRESETS.map((item) => {
                                     const active = preset === item.id;
@@ -184,7 +184,7 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                         </div>
 
                         <div className="space-y-2.5">
-                            <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Appearance</p>
+                            <p className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">Mode Tampilan</p>
                             <div className="grid grid-cols-3 gap-2">
                                 {APPEARANCES.map((item) => {
                                     const active = appearance === item.id;

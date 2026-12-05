@@ -37,15 +37,15 @@ const PRIMARY_NAV = [
 ];
 
 const PRESETS: { id: ColorPreset; label: string; swatch: string }[] = [
-    { id: 'default', label: 'Default', swatch: 'bg-neutral-900 dark:bg-neutral-100' },
-    { id: 'tangerine', label: 'Tangerine', swatch: 'bg-orange-600' },
-    { id: 'soft-pop', label: 'Soft Pop', swatch: 'bg-violet-600' },
+    { id: 'default', label: 'Klasik', swatch: 'bg-neutral-900 dark:bg-neutral-100' },
+    { id: 'tangerine', label: 'Oranye Hangat', swatch: 'bg-orange-600' },
+    { id: 'soft-pop', label: 'Ungu Modern', swatch: 'bg-violet-600' },
 ];
 
 const APPEARANCES: { id: Appearance; label: string; icon: typeof Sun }[] = [
-    { id: 'light', label: 'Light', icon: Sun },
-    { id: 'dark', label: 'Dark', icon: Moon },
-    { id: 'system', label: 'System', icon: Monitor },
+    { id: 'light', label: 'Terang', icon: Sun },
+    { id: 'dark', label: 'Gelap', icon: Moon },
+    { id: 'system', label: 'Otomatis', icon: Monitor },
 ];
 
 export default function CustomerPortalLayout({
@@ -170,7 +170,7 @@ export default function CustomerPortalLayout({
                                 <DropdownMenuItem asChild>
                                     <Link href="/billing/invoices">
                                         <CreditCard className="mr-2 size-4" />
-                                        Tagihan &amp; Invoice
+                                        Tagihan &amp; Pembayaran
                                     </Link>
                                 </DropdownMenuItem>
                                 <DropdownMenuItem asChild>

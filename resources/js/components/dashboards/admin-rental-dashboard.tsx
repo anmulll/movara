@@ -56,7 +56,7 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
         <PageShell>
             <PageHeader
                 title="Operasional Cabang"
-                description={`Halo ${userName} — pantau antrean pickup, rental aktif, verifikasi pelanggan, dan kesiapan armada cabang.`}
+                description={`Halo ${userName} — pantau antrean serah terima, sewa yang sedang berjalan, verifikasi pelanggan, dan kesiapan armada cabang.`}
                 actions={
                     <>
                         <Button asChild size="sm" variant="outline">
@@ -68,7 +68,7 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
                         <Button asChild size="sm">
                             <Link href="/reservations/create">
                                 <CalendarPlus className="size-4" />
-                                Buat Booking
+                                Buat Pesanan
                             </Link>
                         </Button>
                     </>
@@ -76,10 +76,10 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
             />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard label="Siap Pickup" value={data.kpis.ready_pickup_count} icon={KeyRound} note="Reservasi confirmed belum pickup" />
-                <StatCard label="Rental Berjalan" value={data.kpis.active_rentals_count} icon={RotateCcw} note="Unit sedang digunakan pelanggan" />
-                <StatCard label="Verifikasi Pending" value={data.kpis.pending_customers_count} icon={UserCheck} note="Pelanggan menunggu verifikasi" />
-                <StatCard label="Armada Siap Sewa" value={data.kpis.available_vehicles_count} icon={Car} note="Status Available di cabang Anda" />
+                <StatCard label="Siap Diserahkan" value={data.kpis.ready_pickup_count} icon={KeyRound} note="Pesanan terkonfirmasi menunggu serah terima" />
+                <StatCard label="Sedang Disewa" value={data.kpis.active_rentals_count} icon={RotateCcw} note="Unit sedang digunakan pelanggan" />
+                <StatCard label="Menunggu Verifikasi" value={data.kpis.pending_customers_count} icon={UserCheck} note="Pelanggan perlu dicek datanya" />
+                <StatCard label="Armada Siap Sewa" value={data.kpis.available_vehicles_count} icon={Car} note="Unit tersedia di cabang Anda" />
             </div>
 
             {(data.alerts.pending_risk_count > 0 || data.alerts.geofence_exited_count > 0) && (
@@ -90,8 +90,8 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
                                 <div className="flex items-center gap-3">
                                     <ShieldAlert className="size-5 text-rose-600" />
                                     <div>
-                                        <div className="text-sm font-semibold">{data.alerts.pending_risk_count} Transaksi Perlu Review Risiko</div>
-                                        <div className="text-muted-foreground text-xs">Skor HIGH / CRITICAL menunggu keputusan.</div>
+                                        <div className="text-sm font-semibold">{data.alerts.pending_risk_count} Transaksi Perlu Tinjauan Risiko</div>
+                                        <div className="text-muted-foreground text-xs">Transaksi berisiko tinggi menunggu keputusan Anda.</div>
                                     </div>
                                 </div>
                                 <Button asChild size="sm" variant="outline">
@@ -106,8 +106,8 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
                                 <div className="flex items-center gap-3">
                                     <MapPin className="size-5 text-amber-600" />
                                     <div>
-                                        <div className="text-sm font-semibold">{data.alerts.geofence_exited_count} Event Keluar Geofence</div>
-                                        <div className="text-muted-foreground text-xs">Periksa posisi kendaraan pada peta monitoring.</div>
+                                        <div className="text-sm font-semibold">{data.alerts.geofence_exited_count} Peringatan Keluar Batas Wilayah</div>
+                                        <div className="text-muted-foreground text-xs">Periksa posisi kendaraan pada peta pemantauan.</div>
                                     </div>
                                 </div>
                                 <Button asChild size="sm" variant="outline">
@@ -123,8 +123,8 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
                 <div className="border-border inline-flex rounded-lg border p-0.5 text-xs">
                     {[
                         { id: 'all', label: 'Semua Antrean' },
-                        { id: 'pickup', label: `Siap Pickup (${data.pickup_queue.length})` },
-                        { id: 'active', label: `Rental Aktif (${data.active_rentals.length})` },
+                        { id: 'pickup', label: `Siap Diserahkan (${data.pickup_queue.length})` },
+                        { id: 'active', label: `Sedang Disewa (${data.active_rentals.length})` },
                     ].map((item) => (
                         <button
                             key={item.id}

@@ -101,28 +101,27 @@ export default function RiskIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Risk & Fraud" />
+            <Head title="Keamanan & Risiko" />
             <PageShell>
                 <FlashBanner />
 
                 <PageHeader
-                    title="Risk & Fraud Assessment"
-                    description="Pemantauan skor risiko transaksi dan manual review untuk level HIGH / CRITICAL."
-                    badge={pendingReviewCount > 0 ? <StatusBadge status="pending_review" label={`${pendingReviewCount} Perlu Review`} /> : undefined}
+                    title="Keamanan & Pemeriksaan Risiko"
+                    description="Pemantauan skor keamanan transaksi dan tinjauan manual untuk transaksi berisiko tinggi."
+                    badge={pendingReviewCount > 0 ? <StatusBadge status="pending_review" label={`${pendingReviewCount} Perlu Ditinjau`} /> : undefined}
                 />
 
                 <div className="grid gap-4 sm:grid-cols-3">
-                    <StatCard label="Total Assessment" value={assessments.length} icon={ShieldAlert} />
-                    <StatCard label="Menunggu Manual Review" value={pendingReviewCount} />
-                    <StatCard label="HIGH / CRITICAL" value={highCriticalCount} />
+                    <StatCard label="Total Pemeriksaan" value={assessments.length} icon={ShieldAlert} />
+                    <StatCard label="Menunggu Tinjauan" value={pendingReviewCount} />
+                    <StatCard label="Risiko Tinggi & Kritis" value={highCriticalCount} />
                 </div>
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">Simulasi Penilaian Risiko (Demo / UAT)</CardTitle>
+                        <CardTitle className="text-base">Simulasi Pemeriksaan Risiko</CardTitle>
                         <CardDescription>
-                            Jalankan scoring dengan bobot aktif (25/30/15/15/15) menggunakan skor faktor contoh (0–100) sambil menunggu sinyal
-                            otomatis dari modul rekan.
+                            Uji perhitungan skor risiko dengan bobot aktif (25/30/15/15/15) menggunakan nilai contoh (0–100).
                         </CardDescription>
                     </CardHeader>
                     <CardContent>

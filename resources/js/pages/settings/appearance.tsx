@@ -16,9 +16,9 @@ const breadcrumbs: BreadcrumbItem[] = [
 ];
 
 const PRESETS: { id: ColorPreset; label: string; desc: string; swatch: string }[] = [
-    { id: 'default', label: 'Default', desc: 'Monokrom presisi', swatch: 'bg-neutral-900 dark:bg-neutral-100' },
-    { id: 'tangerine', label: 'Tangerine', desc: 'Aksen oranye energik', swatch: 'bg-orange-600' },
-    { id: 'soft-pop', label: 'Soft Pop', desc: 'Aksen violet modern', swatch: 'bg-violet-600' },
+    { id: 'default', label: 'Klasik', desc: 'Tampilan monokrom bersih', swatch: 'bg-neutral-900 dark:bg-neutral-100' },
+    { id: 'tangerine', label: 'Oranye Hangat', desc: 'Nuansa oranye cerah', swatch: 'bg-orange-600' },
+    { id: 'soft-pop', label: 'Ungu Modern', desc: 'Nuansa ungu lembut', swatch: 'bg-violet-600' },
 ];
 
 export default function Appearance() {

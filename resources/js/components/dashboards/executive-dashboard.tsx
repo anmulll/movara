@@ -51,26 +51,26 @@ export function ExecutiveDashboard({ userName, data }: { userName: string; data:
     const fleetSegments = [
         { label: 'Disewa', value: fleet?.rented ?? 0, color: 'var(--chart-1)' },
         { label: 'Tersedia', value: fleet?.available ?? 0, color: 'var(--chart-2)' },
-        { label: 'Maintenance', value: fleet?.maintenance ?? 0, color: 'var(--chart-3)' },
+        { label: 'Dalam Perawatan', value: fleet?.maintenance ?? 0, color: 'var(--chart-3)' },
     ];
 
     return (
         <PageShell>
             <PageHeader
-                title={data.is_owner ? 'Executive Overview — MOVARA' : 'Manajemen Cabang'}
-                description={`Halo ${userName} — ringkasan kinerja finansial, utilisasi armada interaktif, dan item keputusan manajemen.`}
+                title={data.is_owner ? 'Ringkasan Eksekutif — MOVARA' : 'Manajemen Cabang'}
+                description={`Halo ${userName} — pantau kinerja pendapatan, pemakaian armada, dan hal-hal yang perlu diputuskan.`}
                 actions={
                     <>
                         <Button asChild size="sm" variant="outline">
                             <Link href="/dss">
                                 <Compass className="size-4" />
-                                Decision Support (DSS)
+                                Rekomendasi Cabang
                             </Link>
                         </Button>
                         <Button asChild size="sm">
                             <Link href="/bi">
                                 <BarChart3 className="size-4" />
-                                Buka BI Dashboard
+                                Buka Laporan Bisnis
                             </Link>
                         </Button>
                     </>
@@ -79,32 +79,32 @@ export function ExecutiveDashboard({ userName, data }: { userName: string; data:
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
-                    label="Revenue Bulan Ini"
+                    label="Pendapatan Bulan Ini"
                     value={`IDR ${revenueTotal.toLocaleString('id-ID')}`}
                     icon={TrendingUp}
                     note={
                         data.bi.revenue?.growth_pct !== null && data.bi.revenue?.growth_pct !== undefined
-                            ? `Pertumbuhan ${data.bi.revenue.growth_pct}% vs bulan lalu`
-                            : 'Total invoice PAID periode berjalan'
+                            ? `Tumbuh ${data.bi.revenue.growth_pct}% dibanding bulan lalu`
+                            : 'Total tagihan lunas periode berjalan'
                     }
                 />
                 <StatCard
-                    label="Utilisasi Armada"
+                    label="Pemakaian Armada"
                     value={`${fleet?.utilization_rate_pct ?? 0}%`}
                     icon={Car}
                     note={`${fleet?.rented ?? 0} disewa • ${fleet?.available ?? 0} tersedia • ${fleet?.maintenance ?? 0} servis`}
                 />
                 <StatCard
-                    label="Completion Rate Reservasi"
+                    label="Tingkat Pesanan Selesai"
                     value={`${data.bi.reservations.completion_rate_pct}%`}
                     icon={CalendarCheck}
-                    note={`${data.bi.reservations.confirmed} terkonfirmasi dari ${data.bi.reservations.total} booking`}
+                    note={`${data.bi.reservations.confirmed} terkonfirmasi dari ${data.bi.reservations.total} pesanan`}
                 />
                 <StatCard
                     label="Perlu Keputusan"
                     value={decisionCount}
                     icon={ShieldAlert}
-                    note={`${data.pending_risk_count} risk • ${data.pending_reschedule_count} reschedule • ${data.high_predictions_count} predictive`}
+                    note={`${data.pending_risk_count} risiko • ${data.pending_reschedule_count} ubah jadwal • ${data.high_predictions_count} servis`}
                 />
             </div>
 

@@ -29,29 +29,29 @@ export default function AuthSimpleLayout({ children, title, description }: Props
 
                 <div className="relative z-10 max-w-md space-y-6">
                     <h2 className="text-3xl font-semibold tracking-tight leading-tight">
-                        Satu Platform untuk Armada, Reservasi, Pembayaran &amp; Telemetri.
+                        Satu Tempat untuk Kelola Armada, Pemesanan, Pembayaran &amp; Pemantauan.
                     </h2>
                     <p className="text-sm leading-relaxed text-neutral-400">
-                        Masuk sesuai peran Anda — tampilan otomatis menyesuaikan untuk Pelanggan, Admin Cabang, Finance, Teknisi, Manager, Owner, dan System Admin.
+                        Masuk sesuai peran Anda — tampilan otomatis menyesuaikan untuk Pelanggan, Admin Cabang, Keuangan, Teknisi, Manager, Owner, dan Admin Sistem.
                     </p>
                     <div className="space-y-3 pt-2 text-xs text-neutral-300">
                         <div className="flex items-center gap-2.5">
                             <CheckCircle2 className="size-4 text-emerald-400" />
-                            <span>Booking real-time anti double-booking &amp; Dynamic Pricing</span>
+                            <span>Pemesanan langsung anti bentrok jadwal &amp; tarif otomatis</span>
                         </div>
                         <div className="flex items-center gap-2.5">
                             <ShieldCheck className="size-4 text-emerald-400" />
-                            <span>Pembayaran DOKU terverifikasi &amp; Risk Scoring 5 faktor</span>
+                            <span>Pembayaran online terverifikasi &amp; pemeriksaan risiko transaksi</span>
                         </div>
                         <div className="flex items-center gap-2.5">
                             <MapPin className="size-4 text-emerald-400" />
-                            <span>GPS Monitoring, Geofence &amp; Predictive Maintenance</span>
+                            <span>Pantau lokasi GPS, batas wilayah &amp; jadwal servis kendaraan</span>
                         </div>
                     </div>
                 </div>
 
                 <div className="relative z-10 text-xs text-neutral-500">
-                    MOVARA — Vehicle Rental Management System
+                    MOVARA — Platform Rental Kendaraan Multi-Cabang
                 </div>
             </div>
 

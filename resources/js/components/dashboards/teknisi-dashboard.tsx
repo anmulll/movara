@@ -49,20 +49,20 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
     return (
         <PageShell>
             <PageHeader
-                title="Bengkel & Servis Armada"
-                description={`Halo ${userName} — pantau antrean work order berprioritas, jadwal servis berkala, dan rekomendasi predictive maintenance.`}
+                title="Bengkel & Perawatan Armada"
+                description={`Halo ${userName} — pantau antrean tugas servis, jadwal perawatan rutin, dan pengingat kondisi kendaraan.`}
                 actions={
                     <>
                         <Button asChild size="sm" variant="outline">
                             <Link href="/predictive-maintenance">
                                 <Activity className="size-4" />
-                                Predictive Maintenance
+                                Prediksi Servis
                             </Link>
                         </Button>
                         <Button asChild size="sm">
                             <Link href="/maintenance">
                                 <Wrench className="size-4" />
-                                Buka Work Order
+                                Buka Daftar Servis
                             </Link>
                         </Button>
                     </>
@@ -70,24 +70,24 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
             />
 
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                <StatCard label="Work Order Aktif" value={data.kpis.open_wo_count} icon={Wrench} note="Belum selesai / belum verifikasi" />
-                <StatCard label="Jadwal Servis Aktif" value={data.kpis.due_schedules_count} icon={CalendarClock} note="Due & scheduled" />
-                <StatCard label="Unit di Bengkel" value={data.kpis.maintenance_vehicles_count} icon={Car} note="Status Maintenance" />
-                <StatCard label="Prediksi Risiko Tinggi" value={data.kpis.high_predictions_count} icon={Activity} note="HIGH / CRITICAL pending" />
+                <StatCard label="Tugas Servis Aktif" value={data.kpis.open_wo_count} icon={Wrench} note="Belum selesai dikerjakan atau diperiksa" />
+                <StatCard label="Jadwal Servis Rutin" value={data.kpis.due_schedules_count} icon={CalendarClock} note="Sudah waktunya atau terjadwal" />
+                <StatCard label="Unit di Bengkel" value={data.kpis.maintenance_vehicles_count} icon={Car} note="Sedang dalam perawatan" />
+                <StatCard label="Perlu Segera Dicek" value={data.kpis.high_predictions_count} icon={Activity} note="Prioritas tinggi menunggu pengecekan" />
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
                 <Card>
                     <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <CardTitle className="text-base">Antrean Work Order Bengkel</CardTitle>
-                            <CardDescription>Kerjakan dan perbarui progres servis pada modul Maintenance.</CardDescription>
+                            <CardTitle className="text-base">Antrean Tugas Servis Bengkel</CardTitle>
+                            <CardDescription>Kerjakan dan perbarui perkembangan servis di menu Perawatan Armada.</CardDescription>
                         </div>
                         <div className="border-border inline-flex rounded-lg border p-0.5 text-xs">
                             {[
                                 { id: 'all', label: 'Semua' },
-                                { id: 'open', label: 'Open' },
-                                { id: 'in_progress', label: 'In Progress' },
+                                { id: 'open', label: 'Belum Dikerjakan' },
+                                { id: 'in_progress', label: 'Sedang Dikerjakan' },
                             ].map((opt) => (
                                 <button
                                     key={opt.id}
@@ -104,7 +104,7 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                         {filteredOrders.length === 0 ? (
-                            <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada work order pada filter ini.</p>
+                            <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada tugas servis pada filter ini.</p>
                         ) : (
                             filteredOrders.map((wo) => (
                                 <div
@@ -129,8 +129,8 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                 <Card>
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
-                            <CardTitle className="text-base">Peringatan Predictive Maintenance</CardTitle>
-                            <CardDescription>Unit yang direkomendasikan segera dicek berdasarkan histori &amp; odometer.</CardDescription>
+                            <CardTitle className="text-base">Pengingat Prediksi Servis</CardTitle>
+                            <CardDescription>Unit yang disarankan segera dicek berdasarkan riwayat dan jarak tempuh.</CardDescription>
                         </div>
                         <Link href="/predictive-maintenance" className="text-muted-foreground hover:text-foreground text-xs">
                             Lihat semua →
@@ -138,7 +138,7 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                         {data.predictions.length === 0 ? (
-                            <p className="text-muted-foreground py-4 text-center text-sm">Belum ada rekomendasi predictive pending.</p>
+                            <p className="text-muted-foreground py-4 text-center text-sm">Belum ada pengingat servis yang menunggu.</p>
                         ) : (
                             data.predictions.map((p) => (
                                 <div key={p.id} className="hover:bg-muted/40 rounded-lg border p-3 transition-colors">

@@ -62,11 +62,11 @@ export default function DssIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Decision Support System" />
+            <Head title="Rekomendasi Cabang" />
             <PageShell>
                 <PageHeader
-                    title="Decision Support System (DSS)"
-                    description="Analisis akuisisi kendaraan, peremajaan armada, dan performa cabang. Keputusan akhir tetap pada manajemen."
+                    title="Rekomendasi Pengelolaan Armada & Cabang"
+                    description="Analisis penambahan kendaraan, peremajaan armada, dan performa tiap cabang sebagai bahan pertimbangan manajemen."
                 />
                 <div className="grid gap-4 sm:grid-cols-3">
                     <StatCard label="Riwayat Analisis" value={runs.length} icon={Compass} />
@@ -76,20 +76,20 @@ export default function DssIndex({
 
                 <Card>
                     <CardHeader>
-                        <CardTitle className="text-base">Jalankan Analisis Baru</CardTitle>
+                        <CardTitle className="text-base">Buat Analisis Baru</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
                             <div>
                                 <Label>Jenis Analisis</Label>
                                 <Select value={form.data.analysis_type} onValueChange={(v) => form.setData('analysis_type', v)}>
-                                    <SelectTrigger className="w-52">
+                                    <SelectTrigger className="w-56">
                                         <SelectValue />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="vehicle_acquisition">Vehicle Acquisition</SelectItem>
-                                        <SelectItem value="fleet_retirement">Fleet Retirement</SelectItem>
-                                        <SelectItem value="branch_performance">Branch Performance</SelectItem>
+                                        <SelectItem value="vehicle_acquisition">Penambahan Kendaraan</SelectItem>
+                                        <SelectItem value="fleet_retirement">Peremajaan / Pensiun Unit</SelectItem>
+                                        <SelectItem value="branch_performance">Performa Cabang</SelectItem>
                                     </SelectContent>
                                 </Select>
                             </div>

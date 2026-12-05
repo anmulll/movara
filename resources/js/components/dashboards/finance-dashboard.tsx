@@ -44,26 +44,26 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
     return (
         <PageShell>
             <PageHeader
-                title="Keuangan & Billing"
-                description={`Halo ${userName} — pantau arus kas, rasio penagihan, rekonsiliasi DOKU, dan antrean refund.`}
+                title="Keuangan & Tagihan"
+                description={`Halo ${userName} — pantau arus kas, rasio penagihan, pencocokan pembayaran, dan pengembalian dana.`}
                 actions={
                     <>
                         <Button asChild size="sm" variant="outline">
                             <Link href="/pricing">
                                 <Calculator className="size-4" />
-                                Dynamic Pricing
+                                Tarif Otomatis
                             </Link>
                         </Button>
                         <Button asChild size="sm" variant="outline">
                             <Link href="/bi">
                                 <BarChart3 className="size-4" />
-                                Laporan BI Finansial
+                                Laporan Keuangan
                             </Link>
                         </Button>
                         <Button asChild size="sm">
                             <Link href="/billing/invoices">
                                 <CreditCard className="size-4" />
-                                Semua Invoice
+                                Semua Tagihan
                             </Link>
                         </Button>
                     </>
@@ -75,25 +75,25 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                     label="Pendapatan Terverifikasi"
                     value={`IDR ${data.kpis.paid_total.toLocaleString('id-ID')}`}
                     icon={CheckCircle2}
-                    note="Total invoice berstatus PAID"
+                    note="Total tagihan berstatus lunas"
                 />
                 <StatCard
                     label="Piutang Belum Dibayar"
                     value={`IDR ${data.kpis.unpaid_total.toLocaleString('id-ID')}`}
                     icon={Clock}
-                    note={`${data.kpis.unpaid_count} invoice UNPAID`}
+                    note={`${data.kpis.unpaid_count} tagihan belum dibayar`}
                 />
                 <StatCard
-                    label="Payment Pending Reconcile"
+                    label="Menunggu Pencocokan"
                     value={data.kpis.pending_payments_count}
                     icon={CreditCard}
-                    note="Attempt DOKU menunggu verifikasi"
+                    note="Pembayaran online menunggu verifikasi"
                 />
                 <StatCard
-                    label="Antrean Refund"
+                    label="Antrean Pengembalian Dana"
                     value={data.kpis.pending_refunds_count}
                     icon={RotateCcw}
-                    note="Permintaan refund menunggu proses"
+                    note="Permintaan pengembalian dana menunggu proses"
                 />
             </div>
 
@@ -129,15 +129,15 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                 </Card>
             ) : (
                 <DataTableShell
-                    title="Tagihan Menunggu Pembayaran / Rekonsiliasi"
-                    description="Buka detail invoice untuk melakukan rekonsiliasi pembayaran atau meninjau attempt DOKU."
+                    title="Tagihan Menunggu Pembayaran / Pencocokan"
+                    description="Buka detail tagihan untuk mencocokkan pembayaran atau memeriksa transaksi online."
                     actions={
                         <div className="relative w-full sm:w-60">
                             <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
                             <Input
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
-                                placeholder="Cari invoice atau booking..."
+                                placeholder="Cari nomor tagihan atau pesanan..."
                                 className="h-9 pl-8 text-xs"
                             />
                         </div>
@@ -146,8 +146,8 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                     <table className="w-full min-w-[680px] border-collapse text-sm">
                         <thead>
                             <tr className="bg-muted/45 border-b text-left text-xs font-medium text-muted-foreground">
-                                <th className="px-4 py-3">No. Invoice</th>
-                                <th className="px-4 py-3">Booking &amp; Cabang</th>
+                                <th className="px-4 py-3">No. Tagihan</th>
+                                <th className="px-4 py-3">Pesanan &amp; Cabang</th>
                                 <th className="px-4 py-3">Jatuh Tempo</th>
                                 <th className="px-4 py-3">Nominal</th>
                                 <th className="px-4 py-3">Status</th>

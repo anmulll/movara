@@ -67,30 +67,30 @@ export default function RbacIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="RBAC & Cabang" />
+            <Head title="Hak Akses & Cabang" />
             <PageShell>
                 <FlashBanner />
 
                 <PageHeader
-                    title="Manajemen Role, Permission & Cabang"
-                    description="Khusus System Administrator. Setiap perubahan akses tercatat di audit log."
+                    title="Pengaturan Peran, Hak Akses & Cabang"
+                    description="Khusus Admin Utama. Setiap perubahan hak akses tercatat pada riwayat aktivitas."
                 />
 
                 <div className="grid gap-4 sm:grid-cols-3">
                     <StatCard label="Total Pengguna" value={users.length} icon={Users} />
-                    <StatCard label="Total Role" value={roles.length} icon={ShieldCheck} />
+                    <StatCard label="Total Peran" value={roles.length} icon={ShieldCheck} />
                     <StatCard label="Total Cabang" value={branches.length} icon={Building2} />
                 </div>
 
                 <Card>
                     <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                        <CardTitle className="text-base">Penugasan Role &amp; Cabang Pengguna</CardTitle>
+                        <CardTitle className="text-base">Penugasan Peran &amp; Cabang Pengguna</CardTitle>
                         <div className="relative w-full sm:w-64">
                             <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
                             <Input
                                 value={userQuery}
                                 onChange={(e) => setUserQuery(e.target.value)}
-                                placeholder="Cari nama, email, role..."
+                                placeholder="Cari nama, email, atau peran..."
                                 className="h-9 pl-8 text-xs"
                             />
                         </div>
