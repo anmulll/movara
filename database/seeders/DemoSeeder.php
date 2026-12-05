@@ -4,10 +4,13 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use App\Modules\Branches\Models\Branch;
+use App\Modules\Identity\Enums\AccountStatus;
 use App\Modules\Identity\Enums\RoleName;
+use App\Modules\Identity\Enums\VerificationStatus;
+use App\Modules\Identity\Models\Customer;
 use Illuminate\Database\Seeder;
 
-/** Data demo untuk LOKAL saja. Jalankan manual: php artisan db:seed --class=DemoSeeder */
+/** Data demo untuk LOKAL / STAGING saja. Jalankan manual: php artisan db:seed --class=DemoSeeder */
 class DemoSeeder extends Seeder
 {
     public function run(): void
@@ -18,7 +21,11 @@ class DemoSeeder extends Seeder
             return;
         }
 
-        $this->call(RolePermissionSeeder::class);
+        $this->call([
+            RolePermissionSeeder::class,
+            PricingRiskDraftSeeder::class,
+            MembershipLevelSeeder::class,
+        ]);
 
         $mks = Branch::firstOrCreate(['code' => 'MKS'], ['name' => 'Cabang Makassar', 'address' => 'Makassar', 'is_active' => true]);
         Branch::firstOrCreate(['code' => 'GWA'], ['name' => 'Cabang Gowa', 'address' => 'Gowa', 'is_active' => true]);
@@ -33,6 +40,7 @@ class DemoSeeder extends Seeder
             ['sysadmin@movara.test', 'Demo System Admin', RoleName::SystemAdministrator],
         ];
 
+        $customerUser = null;
         foreach ($accounts as [$email, $name, $role]) {
             $user = User::firstOrCreate(['email' => $email], [
                 'name' => $name, 'password' => 'password', 'email_verified_at' => now(), 'status' => 'active',
@@ -42,6 +50,23 @@ class DemoSeeder extends Seeder
             if (! in_array($role, [RoleName::Customer, RoleName::Owner, RoleName::SystemAdministrator], true)) {
                 $user->branches()->syncWithoutDetaching([$mks->id => ['is_primary' => true]]);
             }
+
+            if ($role === RoleName::Customer) {
+                $customerUser = $user;
+            }
         }
+
+        if ($customerUser !== null) {
+            Customer::firstOrCreate(
+                ['user_id' => $customerUser->id],
+                [
+                    'address' => 'Jl. Perintis Kemerdekaan, Makassar',
+                    'verification_status' => VerificationStatus::Verified,
+                    'account_status' => AccountStatus::Active,
+                ],
+            );
+        }
+
+        $this->call(FleetDemoSeeder::class);
     }
 }
