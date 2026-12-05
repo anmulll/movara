@@ -2,6 +2,8 @@
 
 namespace App\Modules\Fleet\Models;
 
+use Database\Factories\VehicleFactory;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Fleet\Enums\VehicleCondition;
 use App\Modules\Fleet\Enums\VehicleStatus;
@@ -15,6 +17,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Vehicle extends Model
 {
+    use HasFactory;
     use ScopedByBranch;
     use SoftDeletes;
 
@@ -34,6 +37,11 @@ class Vehicle extends Model
         'condition' => 'good',
         'odometer_km' => 0,
     ];
+
+    protected static function newFactory(): VehicleFactory
+    {
+        return VehicleFactory::new();
+    }
 
     protected function casts(): array
     {
