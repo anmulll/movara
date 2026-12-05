@@ -15,7 +15,7 @@ return new class extends Migration
             $table->foreignId('reservation_id')->unique()->constrained('reservations')->restrictOnDelete();
             $table->foreignId('vehicle_id')->constrained('vehicles')->restrictOnDelete();
             // Disalin dari reservation; FK menunggu kontrak customer_id final (D-13).
-            $table->unsignedBigInteger('customer_id')->index();
+            $table->foreignId('customer_id')->constrained('customers')->restrictOnDelete(); // disalin dari reservation
             $table->foreignId('branch_id')->constrained('branches');                       // cabang pickup
             $table->foreignId('return_branch_id')->nullable()->constrained('branches');   // cabang return
             $table->string('status', 20)->index();                                        // RentalStatus

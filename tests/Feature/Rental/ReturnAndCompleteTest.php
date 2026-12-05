@@ -18,15 +18,18 @@ use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Models\Reservation;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class ReturnAndCompleteTest extends TestCase
 {
+     use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branch;
 
     private User $admin;
+    private int $customerId;
 
     private Vehicle $vehicle;
 
@@ -38,13 +41,14 @@ class ReturnAndCompleteTest extends TestCase
         $this->admin = User::factory()->create();
         $this->admin->assignRole(RoleName::AdminRental->value);
         $this->admin->branches()->attach($this->branch->id, ['is_primary' => true]);
+        $this->customerId = $this->makeVerifiedCustomer()->id;
         $this->vehicle = Vehicle::factory()->forBranch($this->branch)->create(['odometer_km' => 10000]);
     }
 
     private function activeRental(): RentalTransaction
     {
         $res = Reservation::create([
-            'booking_code' => 'BK-'.uniqid(), 'customer_id' => 1, 'vehicle_id' => $this->vehicle->id, 'branch_id' => $this->branch->id,
+            'booking_code' => 'BK-'.uniqid(), 'customer_id' => $this->customerId, 'vehicle_id' => $this->vehicle->id, 'branch_id' => $this->branch->id,
             'start_at' => now()->subDay(), 'end_at' => now()->addDay(), 'status' => ReservationStatus::Confirmed,
         ]);
 

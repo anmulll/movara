@@ -16,15 +16,19 @@ use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class PickupTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     private Branch $branch;
 
     private User $admin;
+
+    private int $customerId;
 
     protected function setUp(): void
     {
@@ -34,12 +38,13 @@ class PickupTest extends TestCase
         $this->admin = User::factory()->create();
         $this->admin->assignRole(RoleName::AdminRental->value);
         $this->admin->branches()->attach($this->branch->id, ['is_primary' => true]);
+        $this->customerId = $this->makeVerifiedCustomer()->id;
     }
 
     private function reservation(Vehicle $vehicle, ReservationStatus $status = ReservationStatus::Confirmed, string $code = 'BK-1'): Reservation
     {
         return Reservation::create([
-            'booking_code' => $code, 'customer_id' => 1, 'vehicle_id' => $vehicle->id, 'branch_id' => $this->branch->id,
+            'booking_code' => $code, 'customer_id' => $this->customerId, 'vehicle_id' => $vehicle->id, 'branch_id' => $this->branch->id,
             'start_at' => now()->subHour(), 'end_at' => now()->addDays(2), 'status' => $status,
         ]);
     }
