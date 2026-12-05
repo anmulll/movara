@@ -28,19 +28,23 @@ final class PermissionMatrix
         return [
             RoleName::Customer->value => [
                 'reservation.view-own', 'reservation.create', 'reservation.cancel-own',
+                'customer.view-own', 'customer.update-own', 'customer.review-own',
             ],
             RoleName::AdminRental->value => [
                 'reservation.view', 'reservation.create', 'reservation.update', 'reservation.cancel',
                 'pricing.view', 'risk.view', 'risk.review', 'bi.view-limited',
+                'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
             ],
             RoleName::ManagerCabang->value => [
                 'reservation.view', 'reservation.approve',
                 'pricing.view', 'pricing.manage-rules',
                 'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
+                'customer.view', 'customer.verify', 'customer.manage-membership', 'customer.manage-status',
             ],
             RoleName::FinanceStaff->value => [
                 'reservation.view', 'pricing.view', 'bi.view-financial',
+                'customer.view',
             ],
             RoleName::Teknisi->value => [],
             RoleName::Owner->value => [
@@ -48,6 +52,7 @@ final class PermissionMatrix
                 'pricing.view', 'pricing.manage-rules',
                 'risk.view', 'risk.review', 'risk.manage-rules',
                 'bi.view-full', 'dss.view', 'audit.view',
+                'customer.view',
             ],
             RoleName::SystemAdministrator->value => [
                 'rbac.manage',

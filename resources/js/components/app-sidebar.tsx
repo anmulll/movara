@@ -4,7 +4,7 @@ import { NavUser } from '@/components/nav-user';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
 import { type NavItem, type SharedData } from '@/types';
 import { Link, usePage } from '@inertiajs/react';
-import { BarChart3, Calculator, CalendarRange, ClipboardList, Compass, Folder, LayoutGrid, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { BarChart3, Calculator, CalendarRange, ClipboardList, Compass, Folder, LayoutGrid, ShieldAlert, ShieldCheck, UserCheck, Users } from 'lucide-react';
 import AppLogo from './app-logo';
 
 const footerNavItems: NavItem[] = [
@@ -27,6 +27,12 @@ export function AppSidebar() {
             url: '/dashboard',
             icon: LayoutGrid,
         },
+        ...(canAny('customer.view-own')
+            ? [{ title: 'Profil Pelanggan', url: '/customer/profile', icon: UserCheck }]
+            : []),
+        ...(canAny('customer.view')
+            ? [{ title: 'Pelanggan', url: '/admin/customers', icon: Users }]
+            : []),
         ...(canAny('reservation.view', 'reservation.view-own', 'reservation.create')
             ? [{ title: 'Reservasi', url: '/reservations', icon: CalendarRange }]
             : []),

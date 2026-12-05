@@ -1,6 +1,8 @@
 <?php
 
 use App\Modules\Audit\Http\Controllers\AuditLogController;
+use App\Modules\Identity\Http\Controllers\CustomerAdminController;
+use App\Modules\Identity\Http\Controllers\CustomerPortalController;
 use App\Modules\Identity\Http\Controllers\RbacController;
 use App\Modules\Intelligence\Http\Controllers\BiController;
 use App\Modules\Intelligence\Http\Controllers\DssController;
@@ -43,6 +45,17 @@ Route::middleware(['auth'])->group(function () {
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
+
+    Route::get('customer/profile', [CustomerPortalController::class, 'show'])->name('customer.profile.show');
+    Route::patch('customer/profile', [CustomerPortalController::class, 'updateProfile'])->name('customer.profile.update');
+    Route::post('customer/documents', [CustomerPortalController::class, 'uploadDocument'])->name('customer.documents.store');
+    Route::get('customer/documents/{document}/download', [CustomerPortalController::class, 'downloadDocument'])->name('customer.documents.download');
+    Route::post('customer/reviews', [CustomerPortalController::class, 'submitReview'])->name('customer.reviews.store');
+
+    Route::get('admin/customers', [CustomerAdminController::class, 'index'])->name('admin.customers.index');
+    Route::post('admin/customer-documents/{document}/verify', [CustomerAdminController::class, 'verifyDocument'])->name('admin.customer-documents.verify');
+    Route::post('admin/customers/{customer}/membership', [CustomerAdminController::class, 'assignMembership'])->name('admin.customers.membership');
+    Route::post('admin/customers/{customer}/status', [CustomerAdminController::class, 'updateStatus'])->name('admin.customers.status');
 });
 
 require __DIR__.'/settings.php';
