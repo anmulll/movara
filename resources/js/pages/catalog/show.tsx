@@ -1,4 +1,5 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
+import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
 import { FadeInUp, MOVARA_EASE } from '@/components/motion-primitives';
 import { StatusBadge } from '@/components/studio-ui';
@@ -120,6 +121,13 @@ export default function CatalogShow({
     });
 
     const formErrors = errors as Record<string, string | undefined>;
+    const generalError =
+        formErrors.booking ??
+        formErrors.reservation ??
+        formErrors.customer_id ??
+        formErrors.vehicle_id ??
+        formErrors.branch_id ??
+        formErrors.return_branch_id;
 
     const durationDays = useMemo(() => {
         const s = new Date(data.start_at).getTime();
@@ -163,6 +171,7 @@ export default function CatalogShow({
             <Head title={`${vehicle.brand} ${vehicle.model} — MOVARA`} />
 
             <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+                <FlashBanner />
                 {/* TOP BACK + 3-STEP BOOKING STEPPER */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <Button asChild variant="ghost" size="sm" className="w-fit -ml-2">
@@ -335,11 +344,29 @@ export default function CatalogShow({
 
                                 <CardContent className="pt-5">
                                     <form onSubmit={handleDirectBooking} className="space-y-4">
-                                        {(formErrors.reservation || formErrors.customer_id || formErrors.vehicle_id) && (
+                                        {generalError && (
                                             <Alert variant="destructive">
                                                 <AlertTriangle className="size-4" />
+                                                <AlertDescription className="text-xs">{generalError}</AlertDescription>
+                                            </Alert>
+                                        )}
+
+                                        {!data.customer_id && (
+                                            <Alert>
+                                                <AlertTriangle className="size-4" />
                                                 <AlertDescription className="text-xs">
-                                                    {formErrors.reservation ?? formErrors.customer_id ?? formErrors.vehicle_id}
+                                                    Profil pelanggan belum ditemukan pada akun ini. Lengkapi profil Anda di halaman{' '}
+                                                    <Link href="/customer/profile" className="font-semibold underline">
+                                                        Profil Pelanggan
+                                                    </Link>{' '}
+                                                    atau gunakan formulir{' '}
+                                                    <Link
+                                                        href={`/reservations/create?vehicle_id=${vehicle.id}&branch_id=${vehicle.branch_id}`}
+                                                        className="font-semibold underline"
+                                                    >
+                                                        Buat Reservasi
+                                                    </Link>
+                                                    .
                                                 </AlertDescription>
                                             </Alert>
                                         )}
