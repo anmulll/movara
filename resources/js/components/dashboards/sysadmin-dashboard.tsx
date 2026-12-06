@@ -45,12 +45,20 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                 title="Pengaturan Hak Akses & Cabang"
                 description={`Halo ${userName} — atur peran pengguna, penempatan cabang, dan pantau catatan aktivitas.`}
                 actions={
-                    <Button asChild size="sm">
-                        <Link href="/admin/rbac">
-                            <ShieldCheck className="size-4" />
-                            Kelola Hak Akses &amp; Cabang
-                        </Link>
-                    </Button>
+                    <>
+                        <Button asChild size="sm" variant="outline" className="rounded-xl">
+                            <Link href="/admin/audit">
+                                <ClipboardList className="size-4" />
+                                Log Aktivitas
+                            </Link>
+                        </Button>
+                        <Button asChild size="sm" className="rounded-xl">
+                            <Link href="/admin/rbac">
+                                <ShieldCheck className="size-4" />
+                                Kelola Hak Akses &amp; Cabang
+                            </Link>
+                        </Button>
+                    </>
                 }
             />
 
@@ -62,7 +70,7 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
             </div>
 
             <div className="grid gap-4 lg:grid-cols-3">
-                <Card>
+                <Card className="rounded-2xl">
                     <CardHeader>
                         <CardTitle className="text-base">Sebaran Peran Pengguna</CardTitle>
                         <CardDescription>Jumlah akun aktif pada setiap peran.</CardDescription>
@@ -93,13 +101,14 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                     title="Aktivitas Terbaru"
                     description="Catatan tindakan penting terbaru di seluruh bagian."
                     actions={
-                        <div className="relative w-full sm:w-56">
-                            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+                        <div className="relative w-full sm:w-64">
+                            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-3 size-4" />
                             <Input
+                                aria-label="Cari bagian, tindakan, atau nama pengguna"
                                 value={auditQuery}
                                 onChange={(e) => setAuditQuery(e.target.value)}
                                 placeholder="Cari bagian, tindakan, atau nama..."
-                                className="h-9 pl-8 text-xs"
+                                className="h-9 rounded-xl pl-9 text-xs"
                             />
                         </div>
                     }
@@ -117,7 +126,7 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                             {filteredAudits.length === 0 ? (
                                 <tr>
                                     <td colSpan={4} className="text-muted-foreground px-4 py-6 text-center text-sm">
-                                        Tidak ada catatan audit yang cocok.
+                                        Tidak ada catatan aktivitas yang cocok.
                                     </td>
                                 </tr>
                             ) : (
