@@ -117,7 +117,7 @@ export default function CustomerPortalLayout({
 
                     <div className="flex items-center gap-1.5">
                         <Button asChild size="sm" className="hidden rounded-full sm:inline-flex">
-                            <Link href="/reservations/create">
+                            <Link href="/catalog">
                                 <CalendarPlus className="size-3.5" />
                                 Pesan Mobil
                             </Link>
@@ -287,7 +287,7 @@ export default function CustomerPortalLayout({
                         ))}
                         <div className="bg-border my-2 h-px" />
                         <Link
-                            href="/reservations/create"
+                            href="/catalog"
                             onClick={() => setMobileNavOpen(false)}
                             className="bg-primary text-primary-foreground flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium"
                         >

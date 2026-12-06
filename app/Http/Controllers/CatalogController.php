@@ -68,6 +68,7 @@ class CatalogController extends Controller
             'branches' => $branches,
             'categories' => $categories,
             'customerContext' => [
+                'customer_id' => $customer?->id,
                 'verification_status' => $customer?->verification_status?->value ?? 'unverified',
                 'membership_name' => $customer?->activeMembership?->level?->name ?? 'Reguler',
                 'membership_discount' => (float) ($customer?->activeMembership?->level?->discount_rate ?? 0),
@@ -141,6 +142,7 @@ class CatalogController extends Controller
             'relatedVehicles' => $related,
             'branches' => $branches,
             'customerContext' => [
+                'customer_id' => $customer?->id,
                 'verification_status' => $customer?->verification_status?->value ?? 'unverified',
                 'membership_name' => $customer?->activeMembership?->level?->name ?? 'Reguler',
                 'membership_discount' => (float) ($customer?->activeMembership?->level?->discount_rate ?? 0),

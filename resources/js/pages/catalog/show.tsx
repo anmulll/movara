@@ -1,20 +1,22 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
+import InputError from '@/components/input-error';
 import { FadeInUp, MOVARA_EASE } from '@/components/motion-primitives';
 import { StatusBadge } from '@/components/studio-ui';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
-import { Head, Link, router } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import {
+    AlertTriangle,
     ArrowLeft,
     ArrowRight,
     Award,
     Calendar,
-    Car,
     CheckCircle2,
     Gauge,
     MapPin,
@@ -25,7 +27,7 @@ import {
     Users,
     Wrench,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 
 interface VehicleDetail {
     id: number;
@@ -86,6 +88,7 @@ export default function CatalogShow({
     relatedVehicles: RelatedVehicle[];
     branches: BranchOption[];
     customerContext: {
+        customer_id: number | null;
         verification_status: string;
         membership_name: string;
         membership_discount: number;
@@ -101,28 +104,40 @@ export default function CatalogShow({
         return d;
     }, []);
 
-    const [startAt, setStartAt] = useState(() => toDatetimeLocal(defaultStart));
-    const [endAt, setEndAt] = useState(() => {
+    const defaultEnd = useMemo(() => {
         const end = new Date(defaultStart);
         end.setDate(end.getDate() + initialDays);
-        return toDatetimeLocal(end);
+        return end;
+    }, [defaultStart, initialDays]);
+
+    const { data, setData, post, processing, errors } = useForm({
+        customer_id: customerContext.customer_id ? String(customerContext.customer_id) : '',
+        vehicle_id: String(vehicle.id),
+        branch_id: String(vehicle.branch_id),
+        return_branch_id: String(vehicle.branch_id),
+        start_at: toDatetimeLocal(defaultStart),
+        end_at: toDatetimeLocal(defaultEnd),
     });
-    const [returnBranchId, setReturnBranchId] = useState<string>(String(vehicle.branch_id));
+
+    const formErrors = errors as Record<string, string | undefined>;
 
     const durationDays = useMemo(() => {
-        const s = new Date(startAt).getTime();
-        const e = new Date(endAt).getTime();
+        const s = new Date(data.start_at).getTime();
+        const e = new Date(data.end_at).getTime();
         if (Number.isNaN(s) || Number.isNaN(e) || e <= s) return 1;
         return Math.max(1, Math.ceil((e - s) / (1000 * 60 * 60 * 24)));
-    }, [startAt, endAt]);
+    }, [data.start_at, data.end_at]);
 
     const applyPresetDays = (d: number) => {
-        const base = new Date(startAt);
+        const base = new Date(data.start_at);
         const start = Number.isNaN(base.getTime()) ? new Date(defaultStart) : base;
         const nextEnd = new Date(start);
         nextEnd.setDate(nextEnd.getDate() + d);
-        setStartAt(toDatetimeLocal(start));
-        setEndAt(toDatetimeLocal(nextEnd));
+        setData({
+            ...data,
+            start_at: toDatetimeLocal(start),
+            end_at: toDatetimeLocal(nextEnd),
+        });
     };
 
     const discountPct = customerContext.membership_discount || 0;
@@ -138,16 +153,9 @@ export default function CatalogShow({
         { title: `${vehicle.brand} ${vehicle.model}`, href: `/catalog/${vehicle.id}` },
     ];
 
-    const handleProceedToCheckout = (e: React.FormEvent) => {
+    const handleDirectBooking = (e: React.FormEvent) => {
         e.preventDefault();
-        const params = new URLSearchParams({
-            vehicle_id: String(vehicle.id),
-            branch_id: String(vehicle.branch_id),
-            return_branch_id: returnBranchId,
-            start_at: startAt,
-            end_at: endAt,
-        });
-        router.visit(`/reservations/create?${params.toString()}`);
+        post('/reservations');
     };
 
     return (
@@ -166,15 +174,11 @@ export default function CatalogShow({
 
                     <ol className="flex items-center gap-2 text-xs">
                         <li className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                            <span>1. Detail &amp; Jadwal</span>
+                            <span>1. Detail &amp; Pesan Mobil</span>
                         </li>
                         <span className="text-muted-foreground">→</span>
                         <li className="bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1">
-                            <span>2. Konfirmasi Pesanan</span>
-                        </li>
-                        <span className="text-muted-foreground">→</span>
-                        <li className="bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1">
-                            <span>3. Pembayaran</span>
+                            <span>2. Pembayaran &amp; Perjalanan</span>
                         </li>
                     </ol>
                 </div>
@@ -330,7 +334,16 @@ export default function CatalogShow({
                                 </CardHeader>
 
                                 <CardContent className="pt-5">
-                                    <form onSubmit={handleProceedToCheckout} className="space-y-4">
+                                    <form onSubmit={handleDirectBooking} className="space-y-4">
+                                        {(formErrors.reservation || formErrors.customer_id || formErrors.vehicle_id) && (
+                                            <Alert variant="destructive">
+                                                <AlertTriangle className="size-4" />
+                                                <AlertDescription className="text-xs">
+                                                    {formErrors.reservation ?? formErrors.customer_id ?? formErrors.vehicle_id}
+                                                </AlertDescription>
+                                            </Alert>
+                                        )}
+
                                         <div className="space-y-2">
                                             <div className="flex items-center justify-between text-xs">
                                                 <span className="text-muted-foreground font-medium">Pilih Cepat Durasi</span>
@@ -362,11 +375,12 @@ export default function CatalogShow({
                                                 <Input
                                                     id="start_at"
                                                     type="datetime-local"
-                                                    value={startAt}
-                                                    onChange={(e) => setStartAt(e.target.value)}
+                                                    value={data.start_at}
+                                                    onChange={(e) => setData('start_at', e.target.value)}
                                                     required
                                                     className="text-xs"
                                                 />
+                                                <InputError message={errors.start_at} />
                                             </div>
                                             <div className="space-y-1.5">
                                                 <Label htmlFor="end_at" className="text-xs">
@@ -375,11 +389,12 @@ export default function CatalogShow({
                                                 <Input
                                                     id="end_at"
                                                     type="datetime-local"
-                                                    value={endAt}
-                                                    onChange={(e) => setEndAt(e.target.value)}
+                                                    value={data.end_at}
+                                                    onChange={(e) => setData('end_at', e.target.value)}
                                                     required
                                                     className="text-xs"
                                                 />
+                                                <InputError message={errors.end_at} />
                                             </div>
                                         </div>
 
@@ -396,8 +411,8 @@ export default function CatalogShow({
                                                 </Label>
                                                 <select
                                                     id="return_branch"
-                                                    value={returnBranchId}
-                                                    onChange={(e) => setReturnBranchId(e.target.value)}
+                                                    value={data.return_branch_id}
+                                                    onChange={(e) => setData('return_branch_id', e.target.value)}
                                                     className="border-input bg-background h-9 w-full rounded-lg border px-3 text-xs font-medium"
                                                 >
                                                     {branches.map((b) => (
@@ -451,8 +466,13 @@ export default function CatalogShow({
                                         )}
 
                                         {isAvailable ? (
-                                            <Button type="submit" size="lg" className="h-11 w-full rounded-xl">
-                                                Lanjut ke Konfirmasi Pesanan
+                                            <Button
+                                                type="submit"
+                                                size="lg"
+                                                disabled={processing || !data.customer_id}
+                                                className="h-11 w-full rounded-xl"
+                                            >
+                                                {processing ? 'Membuat Pesanan...' : 'Pesan Mobil Sekarang'}
                                                 <ArrowRight className="size-4" />
                                             </Button>
                                         ) : (
