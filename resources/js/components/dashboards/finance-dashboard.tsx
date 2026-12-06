@@ -48,19 +48,19 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                 description={`Halo ${userName} — pantau arus kas, rasio penagihan, pencocokan pembayaran, dan pengembalian dana.`}
                 actions={
                     <>
-                        <Button asChild size="sm" variant="outline">
+                        <Button asChild size="sm" variant="outline" className="rounded-xl">
                             <Link href="/pricing">
                                 <Calculator className="size-4" />
                                 Tarif Otomatis
                             </Link>
                         </Button>
-                        <Button asChild size="sm" variant="outline">
+                        <Button asChild size="sm" variant="outline" className="rounded-xl">
                             <Link href="/bi">
                                 <BarChart3 className="size-4" />
                                 Laporan Keuangan
                             </Link>
                         </Button>
-                        <Button asChild size="sm">
+                        <Button asChild size="sm" className="rounded-xl">
                             <Link href="/billing/invoices">
                                 <CreditCard className="size-4" />
                                 Semua Tagihan
@@ -73,13 +73,13 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <StatCard
                     label="Pendapatan Terverifikasi"
-                    value={`IDR ${data.kpis.paid_total.toLocaleString('id-ID')}`}
+                    value={`Rp ${data.kpis.paid_total.toLocaleString('id-ID')}`}
                     icon={CheckCircle2}
                     note="Total tagihan berstatus lunas"
                 />
                 <StatCard
                     label="Piutang Belum Dibayar"
-                    value={`IDR ${data.kpis.unpaid_total.toLocaleString('id-ID')}`}
+                    value={`Rp ${data.kpis.unpaid_total.toLocaleString('id-ID')}`}
                     icon={Clock}
                     note={`${data.kpis.unpaid_count} tagihan belum dibayar`}
                 />
@@ -97,11 +97,11 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                 />
             </div>
 
-            <Card className="metric-card-surface">
+            <Card className="metric-card-surface rounded-2xl">
                 <CardHeader className="pb-2">
                     <div className="flex items-center justify-between gap-2">
                         <div>
-                            <CardTitle className="text-base">Rasio Penagihan Tagihan</CardTitle>
+                            <CardTitle className="text-base">Rasio Penagihan</CardTitle>
                             <CardDescription className="text-xs">Perbandingan total tagihan lunas terhadap seluruh tagihan aktif.</CardDescription>
                         </div>
                         <span className="text-xl font-semibold tabular-nums">{collectionPct}%</span>
@@ -115,14 +115,14 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                         />
                     </div>
                     <div className="text-muted-foreground flex justify-between text-xs tabular-nums">
-                        <span>Lunas: IDR {data.kpis.paid_total.toLocaleString('id-ID')}</span>
-                        <span>Belum Dibayar: IDR {data.kpis.unpaid_total.toLocaleString('id-ID')}</span>
+                        <span>Lunas: Rp {data.kpis.paid_total.toLocaleString('id-ID')}</span>
+                        <span>Belum Dibayar: Rp {data.kpis.unpaid_total.toLocaleString('id-ID')}</span>
                     </div>
                 </CardContent>
             </Card>
 
             {data.unpaid_invoices.length === 0 ? (
-                <Card>
+                <Card className="rounded-2xl">
                     <CardContent className="text-muted-foreground py-10 text-center text-sm">
                         Seluruh tagihan pada cakupan cabang Anda telah lunas.
                     </CardContent>
@@ -132,13 +132,14 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                     title="Tagihan Menunggu Pembayaran / Pencocokan"
                     description="Buka detail tagihan untuk mencocokkan pembayaran atau memeriksa transaksi online."
                     actions={
-                        <div className="relative w-full sm:w-60">
-                            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+                        <div className="relative w-full sm:w-64">
+                            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-3 size-4" />
                             <Input
+                                aria-label="Cari nomor tagihan, kode pesanan, atau cabang"
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
                                 placeholder="Cari nomor tagihan atau pesanan..."
-                                className="h-9 pl-8 text-xs"
+                                className="h-9 rounded-xl pl-9 text-xs"
                             />
                         </div>
                     }
@@ -164,14 +165,14 @@ export function FinanceDashboard({ userName, data }: { userName: string; data: F
                                     </td>
                                     <td className="px-4 py-3 text-xs">{inv.due_at ?? '-'}</td>
                                     <td className="px-4 py-3 font-medium tabular-nums">
-                                        {inv.currency} {Number(inv.total_amount).toLocaleString('id-ID')}
+                                        {inv.currency === 'IDR' ? 'Rp' : inv.currency} {Number(inv.total_amount).toLocaleString('id-ID')}
                                     </td>
                                     <td className="px-4 py-3">
                                         <StatusBadge status="UNPAID" />
                                     </td>
                                     <td className="px-4 py-3 text-right">
-                                        <Button asChild size="sm" variant="outline">
-                                            <Link href={`/billing/invoices/${inv.id}`}>Buka Invoice</Link>
+                                        <Button asChild size="sm" variant="outline" className="rounded-xl">
+                                            <Link href={`/billing/invoices/${inv.id}`}>Buka Tagihan</Link>
                                         </Button>
                                     </td>
                                 </tr>
