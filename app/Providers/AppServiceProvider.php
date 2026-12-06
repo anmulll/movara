@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Modules\Fleet\Listeners\SyncVehicleStatusFromMaintenance;
+use App\Modules\Maintenance\Events\MaintenanceScheduleDue;
 use App\Modules\Maintenance\Events\MaintenanceWorkOrderStatusChanged;
+use App\Modules\Monitoring\Events\GeofenceEventDetected;
+use App\Modules\Notification\Listeners\SendOperationalNotifications;
 use App\Modules\Audit\Listeners\LogAuthenticationActivity;
 use App\Modules\Billing\Gateways\DokuCheckoutGateway;
 use App\Modules\Billing\Gateways\PaymentGateway;
@@ -94,5 +97,7 @@ class AppServiceProvider extends ServiceProvider
         Event::listen(Login::class, [LogAuthenticationActivity::class, 'handleLogin']);
         Event::listen(Logout::class, [LogAuthenticationActivity::class, 'handleLogout']);
         Event::listen(MaintenanceWorkOrderStatusChanged::class, SyncVehicleStatusFromMaintenance::class); // PR-002 3.3
+        Event::listen(MaintenanceScheduleDue::class, [SendOperationalNotifications::class, 'handleMaintenanceDue']);
+        Event::listen(GeofenceEventDetected::class, [SendOperationalNotifications::class, 'handleGeofenceDetected']);
     }
 }

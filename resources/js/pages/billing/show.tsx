@@ -8,9 +8,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, CreditCard, ExternalLink, Info, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CreditCard, ExternalLink, Info, MessageCircle, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
 interface InvoiceItemRow {
@@ -90,17 +91,15 @@ interface InvoiceDetail {
     notifications: NotificationLogRow[];
 }
 
-function badgeVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-    if (status === 'PAID' || status === 'PROCESSED') return 'default';
-    if (status === 'FAILED' || status === 'EXPIRED' || status === 'CANCELLED' || status === 'REJECTED') return 'destructive';
-    if (status === 'REFUNDED') return 'outline';
-    return 'secondary';
-}
-
 function formatMoney(amount: string, currency: string): string {
     const num = Number(amount);
     if (Number.isNaN(num)) return `${currency} ${amount}`;
-    return `${currency} ${new Intl.NumberFormat('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num)}`;
+    const prefix = currency === 'IDR' ? 'Rp' : currency;
+    const isWhole = Math.abs(num - Math.round(num)) < 0.005;
+    return `${prefix} ${new Intl.NumberFormat('id-ID', {
+        minimumFractionDigits: isWhole ? 0 : 2,
+        maximumFractionDigits: isWhole ? 0 : 2,
+    }).format(num)}`;
 }
 
 export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
@@ -125,8 +124,26 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
         rejection_reason: '',
     });
 
+    const [approveTarget, setApproveTarget] = useState<RefundRow | null>(null);
+    const [approvingRefund, setApprovingRefund] = useState(false);
+
     const handlePay = () => {
         payForm.post(`/billing/invoices/${invoice.id}/payments`);
+    };
+
+    const confirmApproveRefund = () => {
+        if (!approveTarget) return;
+        setApprovingRefund(true);
+        router.post(
+            `/billing/refunds/${approveTarget.id}/approve`,
+            {},
+            {
+                onFinish: () => {
+                    setApprovingRefund(false);
+                    setApproveTarget(null);
+                },
+            },
+        );
     };
 
     const submitRefundRequest = (e: React.FormEvent) => {
@@ -159,40 +176,61 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
             <PageShell>
                 <FlashBanner />
 
-                <PageHeader
-                    title={invoice.invoice_number}
-                    description={`${invoice.branch_name}${invoice.booking_code ? ` • Booking ${invoice.booking_code} (${invoice.reservation_status})` : ''}`}
-                    badge={<StatusBadge status={invoice.status} />}
-                    actions={
-                        <>
-                            <Button size="sm" variant="outline" asChild>
-                                <Link href="/billing/invoices">
-                                    <ArrowLeft className="size-4" />
-                                    Kembali
-                                </Link>
-                            </Button>
-                            {invoice.can_pay && (
-                                <Button size="sm" onClick={handlePay} disabled={payForm.processing}>
-                                    <CreditCard className="size-4" />
-                                    {payForm.processing ? 'Membuat Checkout DOKU...' : 'Bayar via DOKU Checkout'}
+                <div className="print-only mb-6 border-b pb-4">
+                    <div className="flex items-start justify-between">
+                        <div>
+                            <div className="text-xl font-bold tracking-tight">MOVARA</div>
+                            <div className="text-xs text-neutral-600">Layanan Rental Mobil Profesional • {invoice.branch_name}</div>
+                        </div>
+                        <div className="text-right">
+                            <div className="font-mono text-base font-bold">{invoice.invoice_number}</div>
+                            <div className="text-xs text-neutral-600">
+                                Status: <strong>{invoice.status === 'PAID' ? 'LUNAS' : 'BELUM DIBAYAR'}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="no-print">
+                    <PageHeader
+                        title={invoice.invoice_number}
+                        description={`${invoice.branch_name}${invoice.booking_code ? ` • Pesanan ${invoice.booking_code}` : ''}`}
+                        badge={<StatusBadge status={invoice.status} />}
+                        actions={
+                            <>
+                                <Button size="sm" variant="outline" className="rounded-xl" asChild>
+                                    <Link href="/billing/invoices">
+                                        <ArrowLeft className="size-4" />
+                                        Kembali
+                                    </Link>
                                 </Button>
-                            )}
-                        </>
-                    }
-                />
+                                <Button size="sm" variant="outline" className="rounded-xl" onClick={() => window.print()}>
+                                    <Printer className="size-4" />
+                                    Cetak / PDF
+                                </Button>
+                                {invoice.can_pay && (
+                                    <Button size="sm" className="rounded-xl" onClick={handlePay} disabled={payForm.processing}>
+                                        <CreditCard className="size-4" />
+                                        {payForm.processing ? 'Menyiapkan Pembayaran...' : 'Bayar via DOKU Checkout'}
+                                    </Button>
+                                )}
+                            </>
+                        }
+                    />
+                </div>
 
                 {activePendingPayment && invoice.status === 'UNPAID' && (
-                    <Alert>
+                    <Alert className="rounded-2xl">
                         <Info className="h-4 w-4" />
-                        <AlertTitle>Payment Attempt Aktif Tersedia</AlertTitle>
+                        <AlertTitle>Sesi Pembayaran Aktif Tersedia</AlertTitle>
                         <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
                             <span>
-                                Order <strong>{activePendingPayment.merchant_order_id}</strong> menunggu pembayaran. Anda dapat melanjutkan ke
-                                halaman DOKU Checkout atau membuat attempt baru.
+                                Transaksi <strong>{activePendingPayment.merchant_order_id}</strong> masih menunggu pembayaran. Lanjutkan ke halaman
+                                DOKU Checkout atau buat sesi pembayaran baru.
                             </span>
-                            <Button size="sm" variant="outline" asChild>
+                            <Button size="sm" variant="outline" className="rounded-xl" asChild>
                                 <a href={activePendingPayment.payment_url ?? '#'} target="_blank" rel="noreferrer">
-                                    Lanjutkan ke DOKU <ExternalLink className="ml-2 h-3.5 w-3.5" />
+                                    Lanjutkan ke DOKU <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
                                 </a>
                             </Button>
                         </AlertDescription>
@@ -200,27 +238,27 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                 )}
 
                 <div className="grid gap-4 lg:grid-cols-3">
-                    <Card className="lg:col-span-2">
+                    <Card className="lg:col-span-2 rounded-2xl">
                         <CardHeader>
                             <CardTitle className="text-base">Rincian Tagihan</CardTitle>
-                            <CardDescription>Snapshot komponen biaya untuk invoice ini.</CardDescription>
+                            <CardDescription>Daftar komponen biaya untuk tagihan sewa Anda.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="divide-y rounded-md border">
+                            <div className="divide-y rounded-xl border">
                                 {invoice.items.map((item) => (
-                                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm">
                                         <div>
                                             <div className="font-medium">{item.description}</div>
-                                            <div className="text-muted-foreground text-xs">
-                                                Qty: {item.quantity} × {formatMoney(item.unit_amount, invoice.currency)}
+                                            <div className="text-muted-foreground text-xs tabular-nums">
+                                                {item.quantity} × {formatMoney(item.unit_amount, invoice.currency)}
                                             </div>
                                         </div>
-                                        <div className="font-medium">{formatMoney(item.line_total, invoice.currency)}</div>
+                                        <div className="font-medium tabular-nums">{formatMoney(item.line_total, invoice.currency)}</div>
                                     </div>
                                 ))}
                             </div>
 
-                            <div className="space-y-1.5 border-t pt-3 text-sm">
+                            <div className="space-y-1.5 border-t pt-3 text-sm tabular-nums">
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Subtotal</span>
                                     <span>{formatMoney(invoice.subtotal, invoice.currency)}</span>
@@ -233,7 +271,7 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                                     <span className="text-muted-foreground">Biaya Tambahan</span>
                                     <span>{formatMoney(invoice.additional_charges, invoice.currency)}</span>
                                 </div>
-                                <div className="flex justify-between border-t pt-2 text-base font-semibold">
+                                <div className="flex justify-between border-t pt-2.5 text-base font-semibold">
                                     <span>Total Tagihan</span>
                                     <span>{formatMoney(invoice.total_amount, invoice.currency)}</span>
                                 </div>
@@ -241,71 +279,92 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="metric-card-surface rounded-2xl">
                         <CardHeader>
-                            <CardTitle className="text-base">Informasi Invoice</CardTitle>
+                            <CardTitle className="text-base">Informasi Tagihan</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-2 text-sm">
-                            <div className="flex justify-between">
+                        <CardContent className="space-y-2.5 text-sm">
+                            <div className="flex items-center justify-between">
                                 <span className="text-muted-foreground">Status</span>
-                                <Badge variant={badgeVariant(invoice.status)}>{invoice.status}</Badge>
+                                <StatusBadge status={invoice.status} />
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Diterbitkan</span>
-                                <span>{invoice.issued_at ?? '-'}</span>
+                                <span className="tabular-nums">{invoice.issued_at ?? '-'}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Batas Waktu</span>
-                                <span>{invoice.due_at ?? '-'}</span>
+                                <span className="tabular-nums">{invoice.due_at ?? '-'}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Terverifikasi Lunas</span>
-                                <span>{invoice.paid_at ?? '-'}</span>
+                                <span className="text-muted-foreground">Lunas Pada</span>
+                                <span className="tabular-nums">{invoice.paid_at ?? '-'}</span>
                             </div>
-                            <div className="bg-muted/50 text-muted-foreground mt-3 flex items-start gap-2 rounded-md p-3 text-xs">
+                            <div className="bg-muted/50 text-muted-foreground mt-3 flex items-start gap-2 rounded-xl p-3 text-xs">
                                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
                                 <span>
-                                    Status pembayaran <strong>PAID</strong> hanya ditetapkan setelah backend memverifikasi HTTP Notification
-                                    dari server DOKU.
+                                    Status <strong>Lunas</strong> ditetapkan otomatis segera setelah konfirmasi pembayaran online diterima.
                                 </span>
                             </div>
+                            {invoice.can_pay && (
+                                <Button
+                                    className="no-print mt-2 h-11 w-full rounded-xl font-medium"
+                                    onClick={handlePay}
+                                    disabled={payForm.processing}
+                                >
+                                    <CreditCard className="mr-2 size-4" />
+                                    {payForm.processing ? 'Menyiapkan Pembayaran...' : 'Bayar Sekarang via DOKU'}
+                                </Button>
+                            )}
+                            <Button variant="outline" size="sm" className="no-print mt-1 h-9 w-full rounded-xl" asChild>
+                                <a
+                                    href={buildWhatsAppUrl(
+                                        `Halo MOVARA ${invoice.branch_name}, saya butuh bantuan terkait tagihan ${invoice.invoice_number}${invoice.booking_code ? ` (Pesanan ${invoice.booking_code})` : ''}.`,
+                                    )}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <MessageCircle className="mr-1.5 size-4 text-emerald-600" />
+                                    Bantuan via WhatsApp
+                                </a>
+                            </Button>
                         </CardContent>
                     </Card>
                 </div>
 
-                <Card>
+                <Card className="rounded-2xl">
                     <CardHeader>
-                        <CardTitle className="text-base">Riwayat Payment Attempt & Refund</CardTitle>
-                        <CardDescription>Daftar permintaan pembayaran DOKU Checkout dan transaksi refund terkait.</CardDescription>
+                        <CardTitle className="text-base">Riwayat Pembayaran &amp; Pengembalian Dana</CardTitle>
+                        <CardDescription>Daftar transaksi pembayaran DOKU Checkout serta pengajuan pengembalian dana terkait.</CardDescription>
                     </CardHeader>
                     <CardContent>
                         {invoice.payments.length === 0 ? (
-                            <p className="text-muted-foreground text-sm">Belum ada payment attempt untuk invoice ini.</p>
+                            <p className="text-muted-foreground text-sm">Belum ada transaksi pembayaran untuk tagihan ini.</p>
                         ) : (
                             <div className="grid gap-3">
                                 {invoice.payments.map((p) => (
-                                    <div key={p.id} className="space-y-3 rounded-md border p-3 text-sm">
+                                    <div key={p.id} className="space-y-3 rounded-xl border p-4 text-sm">
                                         <div className="flex flex-wrap items-center justify-between gap-3">
                                             <div className="space-y-1">
                                                 <div className="flex items-center gap-2">
-                                                    <span className="font-medium">{p.merchant_order_id}</span>
-                                                    <Badge variant={badgeVariant(p.status)}>{p.status}</Badge>
+                                                    <span className="font-mono font-medium">{p.merchant_order_id}</span>
+                                                    <StatusBadge status={p.status} />
                                                 </div>
                                                 <div className="text-muted-foreground flex flex-wrap gap-x-4 gap-y-1 text-xs">
                                                     <span>Nominal: {formatMoney(p.amount, p.currency)}</span>
                                                     <span>Dibuat: {p.created_at ?? '-'}</span>
                                                     {p.provider_reference && <span>Ref DOKU: {p.provider_reference}</span>}
-                                                    {p.expires_at && <span>Expired: {p.expires_at}</span>}
-                                                    {p.verified_at && <span>Diverifikasi: {p.verified_at}</span>}
+                                                    {p.expires_at && <span>Kedaluwarsa: {p.expires_at}</span>}
+                                                    {p.verified_at && <span>Terverifikasi: {p.verified_at}</span>}
                                                 </div>
                                                 {p.failure_reason && <div className="text-destructive text-xs">Catatan: {p.failure_reason}</div>}
                                             </div>
 
                                             <div className="flex flex-wrap gap-2">
                                                 {p.status === 'PENDING' && p.payment_url && (
-                                                    <Button size="sm" variant="outline" asChild>
+                                                    <Button size="sm" variant="outline" className="rounded-xl" asChild>
                                                         <a href={p.payment_url} target="_blank" rel="noreferrer">
-                                                            Buka DOKU Checkout <ExternalLink className="ml-2 h-3.5 w-3.5" />
+                                                            Buka DOKU Checkout <ExternalLink className="ml-1.5 h-3.5 w-3.5" />
                                                         </a>
                                                     </Button>
                                                 )}
@@ -313,41 +372,44 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                                                     <Button
                                                         size="sm"
                                                         variant="secondary"
+                                                        className="rounded-xl"
                                                         onClick={() => router.post(`/billing/payments/${p.id}/reconcile`)}
                                                     >
-                                                        <RefreshCw className="mr-2 h-3.5 w-3.5" />
-                                                        Rekonsiliasi Status
+                                                        <RefreshCw className="mr-1.5 h-3.5 w-3.5" />
+                                                        Cocokkan Status
                                                     </Button>
                                                 )}
                                                 {p.can_request_refund && (
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
+                                                        className="rounded-xl"
                                                         onClick={() => {
                                                             setRefundTarget(p);
                                                             refundForm.setData({ amount: p.amount, reason: '' });
+                                                            refundForm.clearErrors();
                                                         }}
                                                     >
-                                                        <RotateCcw className="mr-2 h-3.5 w-3.5" />
-                                                        Ajukan Refund
+                                                        <RotateCcw className="mr-1.5 h-3.5 w-3.5" />
+                                                        Ajukan Pengembalian Dana
                                                     </Button>
                                                 )}
                                             </div>
                                         </div>
 
                                         {p.refunds.length > 0 && (
-                                            <div className="bg-muted/40 space-y-2 rounded-md p-3">
-                                                <div className="text-xs font-medium uppercase">Histori Refund</div>
+                                            <div className="bg-muted/40 space-y-2.5 rounded-xl p-3.5">
+                                                <div className="text-muted-foreground text-xs font-medium">Riwayat Pengembalian Dana</div>
                                                 {p.refunds.map((rf) => (
                                                     <div
                                                         key={rf.id}
-                                                        className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-xs first:border-t-0 first:pt-0"
+                                                        className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5 text-xs first:border-t-0 first:pt-0"
                                                     >
                                                         <div className="space-y-0.5">
-                                                            <div className="flex items-center gap-2">
-                                                                <span className="font-medium">{rf.refund_reference}</span>
-                                                                <Badge variant={badgeVariant(rf.status)}>{rf.status}</Badge>
-                                                                <span>{formatMoney(rf.amount, rf.currency)}</span>
+                                                            <div className="flex flex-wrap items-center gap-2">
+                                                                <span className="font-mono font-medium">{rf.refund_reference}</span>
+                                                                <StatusBadge status={rf.status} />
+                                                                <span className="font-medium tabular-nums">{formatMoney(rf.amount, rf.currency)}</span>
                                                             </div>
                                                             <div className="text-muted-foreground">
                                                                 Alasan: {rf.reason}
@@ -364,16 +426,20 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                                                             <div className="flex gap-2">
                                                                 <Button
                                                                     size="sm"
-                                                                    onClick={() => router.post(`/billing/refunds/${rf.id}/approve`)}
+                                                                    className="rounded-xl"
+                                                                    onClick={() => setApproveTarget(rf)}
                                                                 >
-                                                                    Setujui & Proses
+                                                                    <CheckCircle2 className="mr-1.5 h-3.5 w-3.5" />
+                                                                    Setujui &amp; Proses
                                                                 </Button>
                                                                 <Button
                                                                     size="sm"
                                                                     variant="destructive"
+                                                                    className="rounded-xl"
                                                                     onClick={() => {
                                                                         setRejectTarget(rf);
                                                                         rejectForm.reset();
+                                                                        rejectForm.clearErrors();
                                                                     }}
                                                                 >
                                                                     Tolak
@@ -392,28 +458,26 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                 </Card>
 
                 {invoice.can_view_notifications && (
-                    <Card>
+                    <Card className="rounded-2xl">
                         <CardHeader>
-                            <CardTitle className="text-base">Log HTTP Notification DOKU (Tersanitasi)</CardTitle>
+                            <CardTitle className="text-base">Log Notifikasi Pembayaran (DOKU)</CardTitle>
                             <CardDescription>
-                                Riwayat callback webhook yang diterima backend untuk payment attempt pada invoice ini.
+                                Riwayat notifikasi otomatis dari penyedia pembayaran yang diterima sistem untuk tagihan ini.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {invoice.notifications.length === 0 ? (
-                                <p className="text-muted-foreground text-sm">Belum ada HTTP Notification yang tercatat.</p>
+                                <p className="text-muted-foreground text-sm">Belum ada notifikasi pembayaran yang tercatat.</p>
                             ) : (
                                 <div className="grid gap-2">
                                     {invoice.notifications.map((n) => (
-                                        <div key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3 text-xs">
+                                        <div key={n.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3 text-xs">
                                             <div className="space-y-0.5">
-                                                <div className="flex items-center gap-2">
-                                                    <span className="font-medium">{n.provider_event_key}</span>
-                                                    <Badge variant={n.processing_status === 'PROCESSED' ? 'default' : 'secondary'}>
-                                                        {n.processing_status}
-                                                    </Badge>
+                                                <div className="flex flex-wrap items-center gap-2">
+                                                    <span className="font-mono font-medium">{n.provider_event_key}</span>
+                                                    <StatusBadge status={n.processing_status} />
                                                     <Badge variant={n.signature_valid ? 'outline' : 'destructive'}>
-                                                        {n.signature_valid ? 'Signature Valid' : 'Signature Invalid'}
+                                                        {n.signature_valid ? 'Tanda Tangan Valid' : 'Tanda Tangan Tidak Valid'}
                                                     </Badge>
                                                 </div>
                                                 {n.error_message && <div className="text-destructive">{n.error_message}</div>}
@@ -431,64 +495,106 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                 )}
 
                 <Dialog open={refundTarget !== null} onOpenChange={(o) => !o && setRefundTarget(null)}>
-                    <DialogContent>
+                    <DialogContent className="rounded-2xl">
                         <DialogHeader>
-                            <DialogTitle>Ajukan Permintaan Refund</DialogTitle>
+                            <DialogTitle>Ajukan Pengembalian Dana</DialogTitle>
                             <DialogDescription>
-                                Payment {refundTarget?.merchant_order_id}. Permintaan akan ditinjau oleh Finance Staff / Manager Cabang.
+                                Transaksi {refundTarget?.merchant_order_id}. Pengajuan akan ditinjau oleh staf keuangan atau manajer cabang.
                             </DialogDescription>
                         </DialogHeader>
-                        <form onSubmit={submitRefundRequest} className="space-y-3">
-                            <div>
-                                <Label htmlFor="refund_amount">Nominal Refund ({refundTarget?.currency})</Label>
+                        <form onSubmit={submitRefundRequest} className="space-y-4">
+                            <div className="space-y-1.5">
+                                <Label htmlFor="refund_amount">Nominal Pengembalian ({refundTarget?.currency === 'IDR' ? 'Rp' : refundTarget?.currency})</Label>
                                 <Input
                                     id="refund_amount"
                                     type="number"
                                     step="0.01"
                                     min="1"
+                                    className="h-10 rounded-xl tabular-nums"
                                     value={refundForm.data.amount}
                                     onChange={(e) => refundForm.setData('amount', e.target.value)}
                                     required
                                 />
+                                {refundForm.errors.amount && <p className="text-destructive text-xs">{refundForm.errors.amount}</p>}
                             </div>
-                            <div>
-                                <Label htmlFor="refund_reason">Alasan Refund</Label>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="refund_reason">Alasan Pengembalian Dana</Label>
                                 <Input
                                     id="refund_reason"
+                                    className="h-10 rounded-xl"
                                     value={refundForm.data.reason}
                                     onChange={(e) => refundForm.setData('reason', e.target.value)}
                                     placeholder="Contoh: Pembatalan sesuai kebijakan atau kelebihan bayar"
                                     required
                                 />
+                                {refundForm.errors.reason && <p className="text-destructive text-xs">{refundForm.errors.reason}</p>}
                             </div>
-                            <DialogFooter>
-                                <Button type="submit" disabled={refundForm.processing}>
-                                    {refundForm.processing ? 'Mengirim...' : 'Kirim Permintaan Refund'}
+                            <DialogFooter className="gap-2">
+                                <Button type="button" variant="outline" className="rounded-xl" onClick={() => setRefundTarget(null)}>
+                                    Batal
+                                </Button>
+                                <Button type="submit" className="rounded-xl" disabled={refundForm.processing}>
+                                    {refundForm.processing ? 'Mengirim...' : 'Kirim Pengajuan'}
                                 </Button>
                             </DialogFooter>
                         </form>
                     </DialogContent>
                 </Dialog>
 
-                <Dialog open={rejectTarget !== null} onOpenChange={(o) => !o && setRejectTarget(null)}>
-                    <DialogContent>
+                <Dialog open={approveTarget !== null} onOpenChange={(o) => !o && !approvingRefund && setApproveTarget(null)}>
+                    <DialogContent className="rounded-2xl">
                         <DialogHeader>
-                            <DialogTitle>Tolak Permintaan Refund</DialogTitle>
-                            <DialogDescription>Masukkan alasan penolakan untuk {rejectTarget?.refund_reference}.</DialogDescription>
+                            <DialogTitle>Konfirmasi Persetujuan Pengembalian Dana</DialogTitle>
+                            <DialogDescription>
+                                Anda akan menyetujui dan memproses pengembalian dana{' '}
+                                <strong>{approveTarget ? formatMoney(approveTarget.amount, approveTarget.currency) : ''}</strong> untuk referensi{' '}
+                                <span className="font-mono font-medium">{approveTarget?.refund_reference}</span>. Tindakan ini tidak dapat dibatalkan.
+                            </DialogDescription>
                         </DialogHeader>
-                        <form onSubmit={submitRejectRefund} className="space-y-3">
-                            <div>
+                        <DialogFooter className="gap-2">
+                            <Button
+                                type="button"
+                                variant="outline"
+                                className="rounded-xl"
+                                disabled={approvingRefund}
+                                onClick={() => setApproveTarget(null)}
+                            >
+                                Batal
+                            </Button>
+                            <Button type="button" className="rounded-xl" disabled={approvingRefund} onClick={confirmApproveRefund}>
+                                {approvingRefund ? 'Memproses...' : 'Ya, Setujui & Proses'}
+                            </Button>
+                        </DialogFooter>
+                    </DialogContent>
+                </Dialog>
+
+                <Dialog open={rejectTarget !== null} onOpenChange={(o) => !o && setRejectTarget(null)}>
+                    <DialogContent className="rounded-2xl">
+                        <DialogHeader>
+                            <DialogTitle>Tolak Pengajuan Pengembalian Dana</DialogTitle>
+                            <DialogDescription>Masukkan alasan penolakan untuk referensi {rejectTarget?.refund_reference}.</DialogDescription>
+                        </DialogHeader>
+                        <form onSubmit={submitRejectRefund} className="space-y-4">
+                            <div className="space-y-1.5">
                                 <Label htmlFor="rejection_reason">Alasan Penolakan</Label>
                                 <Input
                                     id="rejection_reason"
+                                    className="h-10 rounded-xl"
                                     value={rejectForm.data.rejection_reason}
                                     onChange={(e) => rejectForm.setData('rejection_reason', e.target.value)}
+                                    placeholder="Jelaskan alasan penolakan secara singkat"
                                     required
                                 />
+                                {rejectForm.errors.rejection_reason && (
+                                    <p className="text-destructive text-xs">{rejectForm.errors.rejection_reason}</p>
+                                )}
                             </div>
-                            <DialogFooter>
-                                <Button type="submit" variant="destructive" disabled={rejectForm.processing}>
-                                    {rejectForm.processing ? 'Memproses...' : 'Tolak Refund'}
+                            <DialogFooter className="gap-2">
+                                <Button type="button" variant="outline" className="rounded-xl" onClick={() => setRejectTarget(null)}>
+                                    Batal
+                                </Button>
+                                <Button type="submit" variant="destructive" className="rounded-xl" disabled={rejectForm.processing}>
+                                    {rejectForm.processing ? 'Memproses...' : 'Tolak Pengajuan'}
                                 </Button>
                             </DialogFooter>
                         </form>

@@ -50,9 +50,13 @@ class BillingController extends Controller
         if ($user->can('billing.invoice.view') || $user->can('billing.payment.view')) {
             $query->visibleTo($user);
         } else {
-            $query->where(function ($q) use ($user) {
+            $customerId = $user->customer?->id;
+            $query->where(function ($q) use ($user, $customerId) {
                 $q->where('created_by', $user->id)
                     ->orWhereHas('reservation', fn ($rq) => $rq->where('created_by', $user->id));
+                if ($customerId !== null) {
+                    $q->orWhere('customer_id', $customerId);
+                }
             });
         }
 

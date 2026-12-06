@@ -1,6 +1,5 @@
 import { FlashBanner } from '@/components/flash-banner';
-import { MonitoringMap } from '@/components/monitoring-map';
-import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
+import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -13,7 +12,9 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { MapPin, Plus, Radio, Route, ShieldAlert } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+
+const MonitoringMap = lazy(() => import('@/components/monitoring-map').then((m) => ({ default: m.MonitoringMap })));
 
 interface BranchOption {
     id: number;
@@ -237,12 +238,20 @@ export default function MonitoringIndex({
                     <StatCard label="Event Geofence Terbaru" value={events.length} icon={ShieldAlert} />
                 </div>
 
-                <MonitoringMap
-                    snapshots={snapshots}
-                    geofences={geofences}
-                    tripHistory={tripHistory}
-                    mapStyleUrl={config.mapStyleUrl}
-                />
+                <Suspense
+                    fallback={
+                        <div className="bg-muted/50 text-muted-foreground flex h-[420px] items-center justify-center rounded-2xl border text-sm">
+                            Memuat peta pemantauan armada...
+                        </div>
+                    }
+                >
+                    <MonitoringMap
+                        snapshots={snapshots}
+                        geofences={geofences}
+                        tripHistory={tripHistory}
+                        mapStyleUrl={config.mapStyleUrl}
+                    />
+                </Suspense>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap gap-2">
@@ -409,11 +418,9 @@ export default function MonitoringIndex({
                                             <div>
                                                 <div className="flex items-center gap-1.5 font-medium">
                                                     <ShieldAlert className="h-3.5 w-3.5" />
-                                                    Vehicle #{ev.vehicle_id} — {ev.geofence_name ?? 'Geofence'}
-                                                    <Badge variant={ev.event_type === 'exited' ? 'destructive' : 'default'}>
-                                                        {ev.event_type}
-                                                    </Badge>
-                                                    {ev.is_simulated && <Badge variant="secondary">SIMULASI</Badge>}
+                                                    Unit #{ev.vehicle_id} — {ev.geofence_name ?? 'Area Geofence'}
+                                                    <StatusBadge status={ev.event_type} />
+                                                    {ev.is_simulated && <Badge variant="secondary">Simulasi</Badge>}
                                                 </div>
                                                 <div className="text-muted-foreground">
                                                     {ev.latitude}, {ev.longitude}
@@ -436,8 +443,8 @@ export default function MonitoringIndex({
                             </CardTitle>
                             <CardDescription>
                                 {filters.vehicle_id
-                                    ? 'Titik lokasi berurutan berdasarkan source_timestamp.'
-                                    : 'Masukkan Vehicle ID pada filter di atas untuk menampilkan rute dan histori perjalanan.'}
+                                    ? 'Titik lokasi berurutan berdasarkan waktu pencatatan GPS.'
+                                    : 'Masukkan ID Unit pada filter di atas untuk menampilkan rute dan riwayat perjalanan.'}
                             </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-2 text-xs">
@@ -569,7 +576,7 @@ export default function MonitoringIndex({
                                 <textarea
                                     id="gf_json"
                                     rows={7}
-                                    className="border-input bg-background w-full rounded-md border p-2 font-mono text-xs"
+                                    className="border-input bg-background w-full rounded-xl border p-2.5 font-mono text-xs"
                                     value={geofenceForm.data.geometry_geojson}
                                     onChange={(e) => geofenceForm.setData('geometry_geojson', e.target.value)}
                                     required

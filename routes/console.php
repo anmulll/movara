@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('maintenance:check-due')->hourly()->withoutOverlapping();
+Schedule::command('movara:send-reminders')->hourly()->withoutOverlapping();

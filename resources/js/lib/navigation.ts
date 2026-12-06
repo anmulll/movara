@@ -25,7 +25,7 @@ export function buildNavGroups(permissions: string[]): NavGroup[] {
     const canAny = (...list: string[]) => list.some((p) => perms.has(p));
 
     const utama: NavItem[] = [
-        { title: 'Dashboard', url: '/dashboard', icon: LayoutGrid },
+        { title: 'Beranda', url: '/dashboard', icon: LayoutGrid },
         { title: 'Notifikasi', url: '/notifications', icon: Bell },
         ...(canAny('customer.view-own') ? [{ title: 'Profil Pelanggan', url: '/customer/profile', icon: UserCheck }] : []),
     ];
@@ -36,13 +36,13 @@ export function buildNavGroups(permissions: string[]): NavGroup[] {
             ? [{ title: 'Reservasi', url: '/reservations', icon: CalendarRange }]
             : []),
         ...(canAny('rental.view', 'rental.pickup', 'rental.return', 'rental.complete')
-            ? [{ title: 'Transaksi Rental', url: '/rentals', icon: KeyRound }]
+            ? [{ title: 'Transaksi Sewa', url: '/rentals', icon: KeyRound }]
             : []),
         ...(canAny('billing.invoice.view', 'billing.invoice.view-own', 'billing.payment.view', 'billing.payment.view-own')
-            ? [{ title: 'Pembayaran & Invoice', url: '/billing/invoices', icon: CreditCard }]
+            ? [{ title: 'Tagihan & Pembayaran', url: '/billing/invoices', icon: CreditCard }]
             : []),
-        ...(canAny('pricing.view', 'pricing.manage-rules') ? [{ title: 'Dynamic Pricing', url: '/pricing', icon: Calculator }] : []),
-        ...(canAny('risk.view', 'risk.review', 'risk.manage-rules') ? [{ title: 'Risk & Fraud', url: '/risk', icon: ShieldAlert }] : []),
+        ...(canAny('pricing.view', 'pricing.manage-rules') ? [{ title: 'Tarif Otomatis', url: '/pricing', icon: Calculator }] : []),
+        ...(canAny('risk.view', 'risk.review', 'risk.manage-rules') ? [{ title: 'Keamanan & Risiko', url: '/risk', icon: ShieldAlert }] : []),
     ];
 
     const analitikArmada: NavItem[] = [
@@ -51,25 +51,25 @@ export function buildNavGroups(permissions: string[]): NavGroup[] {
             ? [{ title: 'Kategori Armada', url: '/fleet/categories', icon: FolderKanban }]
             : []),
         ...(canAny('maintenance.view', 'maintenance.execute', 'maintenance.manage-work-orders', 'maintenance.manage-schedules')
-            ? [{ title: 'Maintenance', url: '/maintenance', icon: Wrench }]
+            ? [{ title: 'Perawatan Armada', url: '/maintenance', icon: Wrench }]
             : []),
-        ...(canAny('maintenance.view') ? [{ title: 'Predictive Maintenance', url: '/predictive-maintenance', icon: Activity }] : []),
+        ...(canAny('maintenance.view') ? [{ title: 'Prediksi Servis', url: '/predictive-maintenance', icon: Activity }] : []),
         ...(canAny('monitoring.view', 'monitoring.manage-devices', 'monitoring.manage-geofences')
-            ? [{ title: 'GPS Monitoring', url: '/monitoring', icon: MapPin }]
+            ? [{ title: 'Pantau GPS', url: '/monitoring', icon: MapPin }]
             : []),
-        ...(canAny('bi.view-full', 'bi.view-financial', 'bi.view-limited') ? [{ title: 'BI Dashboard', url: '/bi', icon: BarChart3 }] : []),
-        ...(canAny('dss.view') ? [{ title: 'Decision Support', url: '/dss', icon: Compass }] : []),
+        ...(canAny('bi.view-full', 'bi.view-financial', 'bi.view-limited') ? [{ title: 'Laporan Bisnis', url: '/bi', icon: BarChart3 }] : []),
+        ...(canAny('dss.view') ? [{ title: 'Rekomendasi Cabang', url: '/dss', icon: Compass }] : []),
     ];
 
     const administrasi: NavItem[] = [
-        ...(canAny('rbac.manage') ? [{ title: 'RBAC & Cabang', url: '/admin/rbac', icon: ShieldCheck }] : []),
-        ...(canAny('audit.view') ? [{ title: 'Audit Log', url: '/audit-logs', icon: ClipboardList }] : []),
+        ...(canAny('rbac.manage') ? [{ title: 'Hak Akses & Cabang', url: '/admin/rbac', icon: ShieldCheck }] : []),
+        ...(canAny('audit.view') ? [{ title: 'Catatan Aktivitas', url: '/audit-logs', icon: ClipboardList }] : []),
     ];
 
     return [
         { title: 'Utama', items: utama },
         { title: 'Operasional & Keuangan', items: operasional },
-        { title: 'Analitik & Armada', items: analitikArmada },
+        { title: 'Laporan & Armada', items: analitikArmada },
         { title: 'Administrasi', items: administrasi },
     ].filter((group) => group.items.length > 0);
 }

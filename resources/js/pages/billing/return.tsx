@@ -1,4 +1,4 @@
-import { PageShell, StatusBadge } from '@/components/studio-ui';
+import { PageHeader, PageShell, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,6 +43,10 @@ export default function BillingReturn({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Status Pembayaran" />
             <PageShell className="max-w-2xl">
+                <PageHeader
+                    title="Status Pembayaran"
+                    description="Verifikasi status transaksi pembayaran Anda secara real-time."
+                />
                 <Card className="metric-card-surface">
                     <CardHeader>
                         <div className="flex items-center gap-2">
@@ -52,41 +56,41 @@ export default function BillingReturn({
                                 <Clock className="h-6 w-6 text-amber-600" />
                             )}
                             <CardTitle>
-                                {isPaid ? 'Pembayaran Telah Terverifikasi' : 'Menunggu Verifikasi Server Pembayaran'}
+                                {isPaid ? 'Pembayaran Telah Terverifikasi' : 'Menunggu Konfirmasi Pembayaran'}
                             </CardTitle>
                         </div>
                         <CardDescription>
-                            Halaman ini menampilkan status aktual yang tercatat di backend MOVARA.
+                            Halaman ini menampilkan status pembayaran terbaru yang tercatat di MOVARA.
                         </CardDescription>
                     </CardHeader>
                     <CardContent className="space-y-4">
                         <Alert>
-                            <AlertTitle>Catatan Keamanan Verifikasi</AlertTitle>
+                            <AlertTitle>Informasi Keamanan Pembayaran</AlertTitle>
                             <AlertDescription>
-                                Pengalihan kembali dari halaman checkout tidak langsung mengubah status transaksi menjadi <strong>PAID</strong>.
-                                Status akhir hanya ditetapkan setelah backend menerima dan memverifikasi notifikasi server-to-server dari DOKU.
+                                Kembali dari halaman pembayaran tidak langsung menandai tagihan sebagai <strong>Lunas</strong>.
+                                Status lunas hanya ditetapkan secara otomatis setelah konfirmasi resmi dari penyedia pembayaran diterima.
                             </AlertDescription>
                         </Alert>
 
                         {invoice && (
-                            <div className="space-y-2 rounded-md border p-3 text-sm">
+                            <div className="bg-muted/20 space-y-2 rounded-xl border p-4 text-sm tabular-nums">
                                 <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Invoice</span>
+                                    <span className="text-muted-foreground">Nomor Tagihan</span>
                                     <span className="font-medium">{invoice.invoice_number}</span>
                                 </div>
                                 {invoice.booking_code && (
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Kode Booking</span>
+                                        <span className="text-muted-foreground">Kode Pesanan</span>
                                         <span>{invoice.booking_code}</span>
                                     </div>
                                 )}
                                 <div className="flex justify-between">
-                                    <span className="text-muted-foreground">Status Invoice</span>
+                                    <span className="text-muted-foreground">Status Tagihan</span>
                                     <StatusBadge status={invoice.status} />
                                 </div>
                                 {payment && (
                                     <div className="flex justify-between">
-                                        <span className="text-muted-foreground">Order Attempt</span>
+                                        <span className="text-muted-foreground">Kode Transaksi</span>
                                         <span>
                                             {payment.merchant_order_id} ({payment.status})
                                         </span>

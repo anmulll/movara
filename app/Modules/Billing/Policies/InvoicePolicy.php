@@ -31,6 +31,10 @@ class InvoicePolicy
             return true;
         }
 
+        if ($user->customer !== null && (int) $invoice->customer_id === (int) $user->customer->id) {
+            return true;
+        }
+
         return $invoice->reservation?->created_by === $user->id;
     }
 }

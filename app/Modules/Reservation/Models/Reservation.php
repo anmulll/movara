@@ -2,6 +2,7 @@
 
 namespace App\Modules\Reservation\Models;
 
+use App\Modules\Branches\Models\Branch;
 use App\Modules\Fleet\Models\Vehicle;
 use App\Modules\Identity\Models\Customer;
 use App\Modules\Reservation\Enums\ReservationStatus;
@@ -36,6 +37,16 @@ class Reservation extends Model
     public function vehicle(): BelongsTo
     {
         return $this->belongsTo(Vehicle::class);
+    }
+
+    public function branch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'branch_id');
+    }
+
+    public function returnBranch(): BelongsTo
+    {
+        return $this->belongsTo(Branch::class, 'return_branch_id');
     }
 
     public function statusHistories(): HasMany

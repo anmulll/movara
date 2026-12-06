@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Pricing\Exceptions\PricingException;
 use App\Modules\Pricing\Models\PricingRuleSet;
+use App\Modules\Pricing\Models\PromoVoucher;
 use App\Modules\Pricing\Services\PricingCalculator;
 use App\Modules\Pricing\Services\PricingRuleService;
 use App\Modules\Pricing\Support\PriceInput;
@@ -88,8 +89,26 @@ class PricingController extends Controller
             }
         }
 
+        $vouchers = PromoVoucher::query()
+            ->latest()
+            ->get()
+            ->map(fn (PromoVoucher $v) => [
+                'id' => $v->id,
+                'code' => $v->code,
+                'name' => $v->name,
+                'discount_type' => $v->discount_type,
+                'discount_value' => (float) $v->discount_value,
+                'min_days' => $v->min_days,
+                'max_discount' => $v->max_discount !== null ? (float) $v->max_discount : null,
+                'quota' => $v->quota,
+                'used_count' => $v->used_count,
+                'valid_until' => $v->valid_until?->format('Y-m-d'),
+                'is_active' => $v->is_active,
+            ]);
+
         return Inertia::render('pricing/index', [
             'ruleSets' => $ruleSets,
+            'vouchers' => $vouchers,
             'hasActiveRule' => $activeRule !== null,
             'canManageRules' => $user->can('pricing.manage-rules'),
             'simulation' => $simulation,

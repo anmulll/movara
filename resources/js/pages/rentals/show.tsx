@@ -103,7 +103,7 @@ export default function RentalsShow({
                                 <p className="text-muted-foreground">Belum ada catatan inspeksi.</p>
                             ) : (
                                 (rental.inspections ?? []).map((ins) => (
-                                    <div key={ins.id} className="rounded-md border p-3">
+                                    <div key={ins.id} className="rounded-xl border p-3">
                                         <div className="flex items-center justify-between">
                                             <span className="font-medium uppercase">{ins.stage}</span>
                                             <StatusBadge status={ins.condition} />
@@ -129,7 +129,7 @@ export default function RentalsShow({
                             ) : (
                                 <>
                                     {(rental.charges ?? []).map((c) => (
-                                        <div key={c.id} className="flex items-center justify-between rounded-md border p-2.5">
+                                        <div key={c.id} className="flex items-center justify-between rounded-xl border p-2.5">
                                             <div>
                                                 <div className="font-medium">{c.description}</div>
                                                 <div className="text-muted-foreground text-xs">{c.type}</div>
@@ -138,7 +138,7 @@ export default function RentalsShow({
                                         </div>
                                     ))}
                                     {(rental.damage_reports ?? []).map((d) => (
-                                        <div key={d.id} className="rounded-md border p-2.5">
+                                        <div key={d.id} className="rounded-xl border p-2.5">
                                             <div className="flex items-center justify-between">
                                                 <span className="font-medium">{d.part ?? 'Kerusakan'}</span>
                                                 <StatusBadge status={d.severity} />

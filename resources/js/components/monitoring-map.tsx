@@ -1,6 +1,9 @@
 import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { useEffect, useRef } from 'react';
+
+maplibregl.setWorkerUrl(maplibreWorkerUrl);
 
 export interface MapSnapshot {
     device_id: number;
