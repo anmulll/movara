@@ -38,6 +38,16 @@ function priorityBorder(priority: string): string {
     return 'border-l-4 border-l-emerald-500';
 }
 
+function riskLabel(risk: string): string {
+    const map: Record<string, string> = {
+        CRITICAL: 'Kritis',
+        HIGH: 'Tinggi',
+        MEDIUM: 'Sedang',
+        LOW: 'Rendah',
+    };
+    return map[risk.toUpperCase()] ?? risk;
+}
+
 export function TeknisiDashboard({ userName, data }: { userName: string; data: TeknisiDashboardData }) {
     const [statusFilter, setStatusFilter] = useState<'all' | 'open' | 'in_progress'>('all');
 
@@ -53,13 +63,13 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                 description={`Halo ${userName} — pantau antrean tugas servis, jadwal perawatan rutin, dan pengingat kondisi kendaraan.`}
                 actions={
                     <>
-                        <Button asChild size="sm" variant="outline">
+                        <Button asChild size="sm" variant="outline" className="rounded-xl">
                             <Link href="/predictive-maintenance">
                                 <Activity className="size-4" />
                                 Prediksi Servis
                             </Link>
                         </Button>
-                        <Button asChild size="sm">
+                        <Button asChild size="sm" className="rounded-xl">
                             <Link href="/maintenance">
                                 <Wrench className="size-4" />
                                 Buka Daftar Servis
@@ -77,13 +87,13 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
             </div>
 
             <div className="grid gap-4 lg:grid-cols-2">
-                <Card>
+                <Card className="rounded-2xl">
                     <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                         <div>
                             <CardTitle className="text-base">Antrean Tugas Servis Bengkel</CardTitle>
                             <CardDescription>Kerjakan dan perbarui perkembangan servis di menu Perawatan Armada.</CardDescription>
                         </div>
-                        <div className="border-border inline-flex rounded-lg border p-0.5 text-xs">
+                        <div className="border-border bg-muted/40 inline-flex rounded-xl border p-1 text-xs">
                             {[
                                 { id: 'all', label: 'Semua' },
                                 { id: 'open', label: 'Belum Dikerjakan' },
@@ -93,8 +103,8 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                                     key={opt.id}
                                     type="button"
                                     onClick={() => setStatusFilter(opt.id as 'all' | 'open' | 'in_progress')}
-                                    className={`rounded-md px-2.5 py-1 transition-colors ${
-                                        statusFilter === opt.id ? 'bg-muted font-medium' : 'text-muted-foreground'
+                                    className={`rounded-lg px-2.5 py-1 transition-colors ${
+                                        statusFilter === opt.id ? 'bg-background text-foreground font-medium shadow-xs' : 'text-muted-foreground hover:text-foreground'
                                     }`}
                                 >
                                     {opt.label}
@@ -104,12 +114,12 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                         {filteredOrders.length === 0 ? (
-                            <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada tugas servis pada filter ini.</p>
+                            <p className="text-muted-foreground py-6 text-center text-sm">Tidak ada tugas servis pada filter ini.</p>
                         ) : (
                             filteredOrders.map((wo) => (
                                 <div
                                     key={wo.id}
-                                    className={`hover:bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 transition-colors ${priorityBorder(wo.priority)}`}
+                                    className={`hover:bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3.5 transition-colors ${priorityBorder(wo.priority)}`}
                                 >
                                     <div>
                                         <div className="flex items-center gap-2">
@@ -126,25 +136,25 @@ export function TeknisiDashboard({ userName, data }: { userName: string; data: T
                     </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="rounded-2xl">
                     <CardHeader className="flex flex-row items-center justify-between">
                         <div>
                             <CardTitle className="text-base">Pengingat Prediksi Servis</CardTitle>
                             <CardDescription>Unit yang disarankan segera dicek berdasarkan riwayat dan jarak tempuh.</CardDescription>
                         </div>
-                        <Link href="/predictive-maintenance" className="text-muted-foreground hover:text-foreground text-xs">
+                        <Link href="/predictive-maintenance" className="text-muted-foreground hover:text-foreground text-xs font-medium">
                             Lihat semua →
                         </Link>
                     </CardHeader>
                     <CardContent className="space-y-2.5">
                         {data.predictions.length === 0 ? (
-                            <p className="text-muted-foreground py-4 text-center text-sm">Belum ada pengingat servis yang menunggu.</p>
+                            <p className="text-muted-foreground py-6 text-center text-sm">Belum ada pengingat servis yang menunggu.</p>
                         ) : (
                             data.predictions.map((p) => (
-                                <div key={p.id} className="hover:bg-muted/40 rounded-lg border p-3 transition-colors">
+                                <div key={p.id} className="hover:bg-muted/40 rounded-xl border p-3.5 transition-colors">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="text-sm font-medium">{p.vehicle_label}</span>
-                                        <StatusBadge status={p.predicted_risk} label={`${p.predicted_risk} (${p.risk_score})`} />
+                                        <StatusBadge status={p.predicted_risk} label={`${riskLabel(p.predicted_risk)} (${p.risk_score})`} />
                                     </div>
                                     <p className="text-muted-foreground mt-1 text-xs leading-relaxed">{p.recommended_action}</p>
                                 </div>

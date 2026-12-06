@@ -1,6 +1,6 @@
 import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
-import { PageHeader, PageShell, StatCard } from '@/components/studio-ui';
+import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -111,17 +111,24 @@ interface MaintenancePermissions {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Maintenance', href: '/maintenance' },
+    { title: 'Perawatan & Bengkel', href: '/maintenance' },
 ];
 
 const formatIdr = (amount: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(amount);
 
-function statusBadgeVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
-    if (status === 'due' || status === 'critical' || status === 'cancelled') return 'destructive';
-    if (status === 'upcoming' || status === 'in_progress' || status === 'high') return 'secondary';
-    if (status === 'verified' || status === 'completed') return 'default';
-    return 'outline';
+function maintenanceTypeLabel(type: string): string {
+    const t = type.toLowerCase();
+    if (t === 'preventive') return 'Servis Rutin';
+    if (t === 'corrective') return 'Perbaikan';
+    return type;
+}
+
+function priorityBorder(priority: string): string {
+    const p = priority.toLowerCase();
+    if (p === 'critical' || p === 'high') return 'border-l-4 border-l-rose-500';
+    if (p === 'medium') return 'border-l-4 border-l-amber-500';
+    return 'border-l-4 border-l-emerald-500';
 }
 
 export default function MaintenanceIndex({
@@ -332,37 +339,37 @@ export default function MaintenanceIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Maintenance Management" />
+            <Head title="Perawatan & Bengkel Armada" />
             <PageShell>
                 <FlashBanner />
 
                 <PageHeader
-                    title="Maintenance Management"
-                    description="Jadwal preventive, work order corrective, pemakaian sparepart, biaya, histori, dan blokir kelayakan kendaraan."
+                    title="Perawatan & Bengkel Armada"
+                    description="Kelola jadwal servis rutin, tugas bengkel, pemakaian suku cadang, biaya perawatan, serta status kelayakan kendaraan."
                     actions={
                         <>
                             {permissions.canManageSchedules && (
-                                <Button size="sm" variant="outline" onClick={() => setScheduleModalOpen(true)}>
+                                <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setScheduleModalOpen(true)}>
                                     <CalendarClock className="size-4" />
-                                    Jadwal Preventive
+                                    Jadwal Servis Rutin
                                 </Button>
                             )}
                             {(permissions.canManageSchedules || permissions.canExecute) && (
-                                <Button size="sm" variant="outline" onClick={() => setOdometerModalOpen(true)}>
+                                <Button size="sm" variant="outline" className="rounded-xl" onClick={() => setOdometerModalOpen(true)}>
                                     <Gauge className="size-4" />
-                                    Sync Odometer
+                                    Perbarui Odometer
                                 </Button>
                             )}
                             {permissions.canManageWorkOrders && (
-                                <Button size="sm" onClick={() => setWorkOrderModalOpen(true)}>
+                                <Button size="sm" className="rounded-xl" onClick={() => setWorkOrderModalOpen(true)}>
                                     <Plus className="size-4" />
-                                    Buat Work Order
+                                    Buat Tugas Servis
                                 </Button>
                             )}
                             {permissions.canManageSpareParts && (
-                                <Button size="sm" variant="secondary" onClick={() => setSparePartModalOpen(true)}>
+                                <Button size="sm" variant="secondary" className="rounded-xl" onClick={() => setSparePartModalOpen(true)}>
                                     <PackagePlus className="size-4" />
-                                    Sparepart
+                                    Suku Cadang
                                 </Button>
                             )}
                         </>
@@ -370,21 +377,21 @@ export default function MaintenanceIndex({
                 />
 
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <StatCard label="Jadwal Due (Jatuh Tempo)" value={dueCount} icon={CalendarClock} />
-                    <StatCard label="Jadwal Upcoming" value={upcomingCount} icon={CheckCircle2} />
-                    <StatCard label="Work Order Aktif" value={openWoCount} icon={Wrench} />
-                    <StatCard label="Kendaraan Diblokir" value={blockedVehicles.length} icon={ShieldBan} />
+                    <StatCard label="Jadwal Jatuh Tempo" value={dueCount} icon={CalendarClock} />
+                    <StatCard label="Jadwal Mendatang" value={upcomingCount} icon={CheckCircle2} />
+                    <StatCard label="Tugas Servis Aktif" value={openWoCount} icon={Wrench} />
+                    <StatCard label="Unit Diblokir" value={blockedVehicles.length} icon={ShieldBan} />
                 </div>
 
                 {/* Alert Kendaraan Terblokir */}
                 {blockedVehicles.length > 0 && (
-                    <Alert variant="destructive">
+                    <Alert variant="destructive" className="rounded-2xl">
                         <ShieldBan className="h-4 w-4" />
-                        <AlertTitle>Blokir Kelayakan Rental Aktif ({blockedVehicles.length} kendaraan)</AlertTitle>
+                        <AlertTitle>Blokir Kelayakan Sewa Aktif ({blockedVehicles.length} unit)</AlertTitle>
                         <AlertDescription className="mt-1 space-y-1 text-xs">
                             {blockedVehicles.map((bv) => (
                                 <div key={bv.vehicle_id}>
-                                    <strong>Vehicle #{bv.vehicle_id}:</strong> {bv.reasons.join(' • ')}
+                                    <strong>Unit #{bv.vehicle_id}:</strong> {bv.reasons.join(' • ')}
                                 </div>
                             ))}
                         </AlertDescription>
@@ -393,40 +400,44 @@ export default function MaintenanceIndex({
 
                 {/* Filter & Tab */}
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex flex-wrap gap-2">
+                    <div className="border-border bg-muted/40 inline-flex flex-wrap gap-1 rounded-xl border p-1">
                         <Button
                             size="sm"
-                            variant={activeTab === 'work_orders' ? 'default' : 'outline'}
+                            className="rounded-lg"
+                            variant={activeTab === 'work_orders' ? 'default' : 'ghost'}
                             onClick={() => setActiveTab('work_orders')}
                         >
-                            Work Orders &amp; Histori ({workOrders.length})
+                            Tugas Servis &amp; Riwayat ({workOrders.length})
                         </Button>
                         <Button
                             size="sm"
-                            variant={activeTab === 'schedules' ? 'default' : 'outline'}
+                            className="rounded-lg"
+                            variant={activeTab === 'schedules' ? 'default' : 'ghost'}
                             onClick={() => setActiveTab('schedules')}
                         >
-                            Jadwal Preventive ({schedules.length})
+                            Jadwal Servis Rutin ({schedules.length})
                         </Button>
                         <Button
                             size="sm"
-                            variant={activeTab === 'spare_parts' ? 'default' : 'outline'}
+                            className="rounded-lg"
+                            variant={activeTab === 'spare_parts' ? 'default' : 'ghost'}
                             onClick={() => setActiveTab('spare_parts')}
                         >
-                            Katalog Sparepart ({spareParts.length})
+                            Katalog Suku Cadang ({spareParts.length})
                         </Button>
                     </div>
 
                     <form onSubmit={applyFilter} className="flex items-center gap-2">
                         <Input
+                            aria-label="Filter berdasarkan ID Unit"
                             type="number"
                             min={1}
-                            placeholder="Filter Vehicle ID..."
+                            placeholder="Filter ID Unit..."
                             value={vehicleFilterInput}
                             onChange={(e) => setVehicleFilterInput(e.target.value)}
-                            className="h-8 w-44"
+                            className="h-9 w-44 rounded-xl"
                         />
-                        <Button type="submit" size="sm" variant="outline">
+                        <Button type="submit" size="sm" variant="outline" className="rounded-xl">
                             Filter
                         </Button>
                         {filters.vehicle_id !== null && (
@@ -434,6 +445,7 @@ export default function MaintenanceIndex({
                                 type="button"
                                 size="sm"
                                 variant="ghost"
+                                className="rounded-xl"
                                 onClick={() => {
                                     setVehicleFilterInput('');
                                     router.get('/maintenance');
@@ -449,27 +461,29 @@ export default function MaintenanceIndex({
                 {activeTab === 'work_orders' && (
                     <div className="space-y-3">
                         {workOrders.length === 0 ? (
-                            <Card>
+                            <Card className="rounded-2xl">
                                 <CardHeader className="items-center text-center">
                                     <Wrench className="text-muted-foreground mb-2 h-8 w-8" />
-                                    <CardTitle className="text-base">Belum ada work order maintenance</CardTitle>
+                                    <CardTitle className="text-base">Belum ada tugas servis bengkel</CardTitle>
                                     <CardDescription>
-                                        Buat work order dari jadwal preventive atau laporan kerusakan/inspeksi kendaraan.
+                                        Buat tugas servis dari jadwal rutin atau dari laporan kerusakan/inspeksi kendaraan.
                                     </CardDescription>
                                 </CardHeader>
                             </Card>
                         ) : (
                             workOrders.map((wo) => (
-                                <Card key={wo.id}>
+                                <Card key={wo.id} className={`rounded-2xl ${priorityBorder(wo.priority)}`}>
                                     <CardHeader className="pb-2">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div className="flex flex-wrap items-center gap-2">
                                                 <CardTitle className="text-base">
-                                                    {wo.work_order_number} — {wo.title}
+                                                    <span className="font-mono text-sm">{wo.work_order_number}</span> — {wo.title}
                                                 </CardTitle>
-                                                <Badge variant={statusBadgeVariant(wo.status)}>{wo.status}</Badge>
-                                                <Badge variant="outline">{wo.maintenance_type}</Badge>
-                                                <Badge variant={statusBadgeVariant(wo.priority)}>{wo.priority}</Badge>
+                                                <StatusBadge status={wo.status} />
+                                                <Badge variant="outline" className="rounded-lg">
+                                                    {maintenanceTypeLabel(wo.maintenance_type)}
+                                                </Badge>
+                                                <StatusBadge status={wo.priority} />
                                                 {wo.status === 'verified' && wo.inspection_passed === false && (
                                                     <Badge variant="destructive">Gagal Inspeksi</Badge>
                                                 )}
@@ -477,45 +491,45 @@ export default function MaintenanceIndex({
                                             <span className="text-muted-foreground text-xs">Dibuka: {wo.opened_at}</span>
                                         </div>
                                         <CardDescription>
-                                            Vehicle #{wo.vehicle_id} • {wo.branch_name ?? `Cabang #${wo.branch_id}`} • Teknisi:{' '}
+                                            Unit #{wo.vehicle_id} • {wo.branch_name ?? `Cabang #${wo.branch_id}`} • Teknisi:{' '}
                                             {wo.technician_name ?? 'Belum ditugaskan'}
-                                            {wo.odometer_at_service !== null ? ` • Odometer: ${wo.odometer_at_service} km` : ''}
+                                            {wo.odometer_at_service !== null ? ` • Odometer: ${wo.odometer_at_service.toLocaleString('id-ID')} km` : ''}
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent className="space-y-3 text-xs">
                                         {wo.description && <p className="text-muted-foreground">{wo.description}</p>}
 
-                                        <div className="bg-muted/40 grid gap-2 rounded-md p-2.5 sm:grid-cols-4">
+                                        <div className="bg-muted/40 grid gap-2 rounded-xl p-3 sm:grid-cols-4">
                                             <div>
                                                 <span className="text-muted-foreground block">Biaya Jasa</span>
-                                                <span className="font-medium">{formatIdr(wo.labor_cost)}</span>
+                                                <span className="font-medium tabular-nums">{formatIdr(wo.labor_cost)}</span>
                                             </div>
                                             <div>
-                                                <span className="text-muted-foreground block">Biaya Sparepart</span>
-                                                <span className="font-medium">{formatIdr(wo.parts_cost)}</span>
+                                                <span className="text-muted-foreground block">Biaya Suku Cadang</span>
+                                                <span className="font-medium tabular-nums">{formatIdr(wo.parts_cost)}</span>
                                             </div>
                                             <div>
                                                 <span className="text-muted-foreground block">Total Biaya</span>
-                                                <span className="font-semibold">{formatIdr(wo.total_cost)}</span>
+                                                <span className="font-semibold tabular-nums">{formatIdr(wo.total_cost)}</span>
                                             </div>
                                             <div>
-                                                <span className="text-muted-foreground block">Downtime</span>
-                                                <span className="font-medium">
+                                                <span className="text-muted-foreground block">Waktu Nonaktif</span>
+                                                <span className="font-medium tabular-nums">
                                                     {wo.downtime_minutes !== null ? `${wo.downtime_minutes} menit` : '-'}
                                                 </span>
                                             </div>
                                         </div>
 
                                         {wo.usages.length > 0 && (
-                                            <div className="space-y-1">
-                                                <span className="font-medium">Pemakaian Sparepart:</span>
-                                                <div className="grid gap-1 sm:grid-cols-2">
+                                            <div className="space-y-1.5">
+                                                <span className="font-medium">Pemakaian Suku Cadang:</span>
+                                                <div className="grid gap-1.5 sm:grid-cols-2">
                                                     {wo.usages.map((u) => (
-                                                        <div key={u.id} className="bg-muted/50 flex justify-between rounded px-2 py-1">
+                                                        <div key={u.id} className="bg-muted/50 flex justify-between rounded-lg px-2.5 py-1.5">
                                                             <span>
                                                                 {u.part_code} — {u.part_name} ({u.quantity} {u.unit})
                                                             </span>
-                                                            <span className="font-medium">{formatIdr(u.total_cost)}</span>
+                                                            <span className="font-medium tabular-nums">{formatIdr(u.total_cost)}</span>
                                                         </div>
                                                     ))}
                                                 </div>
@@ -533,6 +547,7 @@ export default function MaintenanceIndex({
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
+                                                    className="rounded-xl"
                                                     onClick={() => {
                                                         setAssignTarget(wo);
                                                         assignForm.setData(
@@ -541,7 +556,7 @@ export default function MaintenanceIndex({
                                                         );
                                                     }}
                                                 >
-                                                    Assign Teknisi
+                                                    Tugaskan Teknisi
                                                 </Button>
                                             )}
 
@@ -549,10 +564,11 @@ export default function MaintenanceIndex({
                                                 <Button
                                                     size="sm"
                                                     variant="secondary"
+                                                    className="rounded-xl"
                                                     onClick={() => router.post(`/maintenance/work-orders/${wo.id}/start`)}
                                                 >
                                                     <Play className="mr-1 h-3.5 w-3.5" />
-                                                    Mulai Kerja
+                                                    Mulai Kerjakan
                                                 </Button>
                                             )}
 
@@ -561,6 +577,7 @@ export default function MaintenanceIndex({
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
+                                                        className="rounded-xl"
                                                         onClick={() => {
                                                             setUsageTarget(wo);
                                                             const first = spareParts[0];
@@ -572,10 +589,11 @@ export default function MaintenanceIndex({
                                                             });
                                                         }}
                                                     >
-                                                        + Sparepart
+                                                        + Suku Cadang
                                                     </Button>
                                                     <Button
                                                         size="sm"
+                                                        className="rounded-xl"
                                                         onClick={() => {
                                                             setCompleteTarget(wo);
                                                             completeForm.setData({
@@ -596,6 +614,7 @@ export default function MaintenanceIndex({
                                             {wo.can_verify && wo.status === 'completed' && (
                                                 <Button
                                                     size="sm"
+                                                    className="rounded-xl"
                                                     onClick={() => {
                                                         setVerifyTarget(wo);
                                                         verifyForm.setData({ inspection_passed: '1', notes: '' });
@@ -616,43 +635,48 @@ export default function MaintenanceIndex({
                 {activeTab === 'schedules' && (
                     <div className="space-y-3">
                         {schedules.length === 0 ? (
-                            <Card>
+                            <Card className="rounded-2xl">
                                 <CardHeader className="items-center text-center">
                                     <CalendarClock className="text-muted-foreground mb-2 h-8 w-8" />
-                                    <CardTitle className="text-base">Belum ada jadwal preventive maintenance</CardTitle>
+                                    <CardTitle className="text-base">Belum ada jadwal servis rutin</CardTitle>
                                     <CardDescription>
-                                        Tambahkan jadwal berbasis tanggal dan/atau kilometer kendaraan.
+                                        Tambahkan jadwal berdasarkan tanggal dan/atau jarak tempuh kendaraan.
                                     </CardDescription>
                                 </CardHeader>
                             </Card>
                         ) : (
                             schedules.map((s) => (
-                                <Card key={s.id}>
+                                <Card key={s.id} className="rounded-2xl">
                                     <CardHeader className="pb-2">
                                         <div className="flex flex-wrap items-center justify-between gap-2">
                                             <div className="flex items-center gap-2">
                                                 <CardTitle className="text-base">
-                                                    Vehicle #{s.vehicle_id} — {s.maintenance_type}
+                                                    Unit #{s.vehicle_id} — {s.maintenance_type}
                                                 </CardTitle>
-                                                <Badge variant={statusBadgeVariant(s.status)}>{s.status}</Badge>
+                                                <StatusBadge status={s.status} />
                                             </div>
                                             <span className="text-muted-foreground text-xs">{s.branch_name ?? `Cabang #${s.branch_id}`}</span>
                                         </div>
                                         <CardDescription>
                                             Target Tanggal: {s.due_date ?? '-'} • Target Odometer:{' '}
-                                            {s.due_odometer_km !== null ? `${s.due_odometer_km} km` : '-'} • Odometer Terakhir:{' '}
-                                            {s.last_known_odometer_km !== null ? `${s.last_known_odometer_km} km` : '-'}
+                                            {s.due_odometer_km !== null ? `${s.due_odometer_km.toLocaleString('id-ID')} km` : '-'} • Odometer Terakhir:{' '}
+                                            {s.last_known_odometer_km !== null ? `${s.last_known_odometer_km.toLocaleString('id-ID')} km` : '-'}
                                         </CardDescription>
                                     </CardHeader>
                                     <CardContent className="flex flex-wrap items-center justify-between gap-2 text-xs">
                                         <div className="text-muted-foreground">
                                             Interval: {s.interval_days ? `${s.interval_days} hari` : '-'}{' '}
-                                            {s.interval_km ? `/ ${s.interval_km} km` : ''}
+                                            {s.interval_km ? `/ ${s.interval_km.toLocaleString('id-ID')} km` : ''}
                                             {s.notes ? ` • ${s.notes}` : ''}
                                         </div>
                                         {permissions.canManageWorkOrders && !['completed', 'cancelled'].includes(s.status) && (
-                                            <Button size="sm" variant="outline" onClick={() => openWorkOrdersFromSchedule(s)}>
-                                                Buat Work Order
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                className="rounded-xl"
+                                                onClick={() => openWorkOrdersFromSchedule(s)}
+                                            >
+                                                Buat Tugas Servis
                                             </Button>
                                         )}
                                     </CardContent>
@@ -664,25 +688,25 @@ export default function MaintenanceIndex({
 
                 {/* Tab Spareparts */}
                 {activeTab === 'spare_parts' && (
-                    <Card>
+                    <Card className="rounded-2xl">
                         <CardHeader>
-                            <CardTitle className="text-base">Katalog Sparepart</CardTitle>
+                            <CardTitle className="text-base">Katalog Suku Cadang</CardTitle>
                             <CardDescription>
-                                Daftar sparepart yang tersedia untuk dicatat pada work order (tanpa manajemen stok gudang).
+                                Daftar suku cadang yang tersedia untuk dicatat pada tugas servis bengkel.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             {spareParts.length === 0 ? (
-                                <p className="text-muted-foreground text-sm">Belum ada sparepart terdaftar.</p>
+                                <p className="text-muted-foreground text-sm">Belum ada suku cadang terdaftar.</p>
                             ) : (
                                 <div className="divide-y text-sm">
                                     {spareParts.map((part) => (
-                                        <div key={part.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
+                                        <div key={part.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                                             <div>
-                                                <span className="font-medium">{part.part_code}</span> — {part.name} ({part.unit})
+                                                <span className="font-mono font-medium">{part.part_code}</span> — {part.name} ({part.unit})
                                             </div>
-                                            <div className="flex items-center gap-2">
-                                                <span>{formatIdr(part.default_unit_cost)}</span>
+                                            <div className="flex items-center gap-2.5">
+                                                <span className="tabular-nums">{formatIdr(part.default_unit_cost)}</span>
                                                 <Badge variant={part.is_active ? 'default' : 'secondary'}>
                                                     {part.is_active ? 'Aktif' : 'Nonaktif'}
                                                 </Badge>
@@ -890,8 +914,8 @@ export default function MaintenanceIndex({
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="preventive">Preventive</SelectItem>
-                                            <SelectItem value="corrective">Corrective</SelectItem>
+                                            <SelectItem value="preventive">Servis Rutin</SelectItem>
+                                            <SelectItem value="corrective">Perbaikan</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
@@ -902,10 +926,10 @@ export default function MaintenanceIndex({
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="low">Low</SelectItem>
-                                            <SelectItem value="medium">Medium</SelectItem>
-                                            <SelectItem value="high">High</SelectItem>
-                                            <SelectItem value="critical">Critical</SelectItem>
+                                            <SelectItem value="low">Rendah</SelectItem>
+                                            <SelectItem value="medium">Sedang</SelectItem>
+                                            <SelectItem value="high">Tinggi</SelectItem>
+                                            <SelectItem value="critical">Kritis</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
