@@ -1,26 +1,22 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { FadeInUp, MOVARA_EASE, StaggerContainer, StaggerItem } from '@/components/motion-primitives';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppearance } from '@/hooks/use-appearance';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
 import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
 import {
     ArrowRight,
-    Award,
     CalendarCheck,
-    Car,
-    CheckCircle2,
     ChevronDown,
-    Clock,
     CreditCard,
-    Fuel,
+    Luggage,
     MapPin,
+    MessageCircle,
     Moon,
     ShieldCheck,
-    Sparkles,
-    Star,
+    SlidersHorizontal,
     Sun,
     Users,
     Wrench,
@@ -31,129 +27,109 @@ const FLEET_TIERS = [
     {
         id: 'CITY',
         label: 'City Car',
-        tagline: 'Lincah & hemat bahan bakar untuk aktivitas dalam kota',
+        tagline: 'Lincah dan hemat bahan bakar untuk mobilitas harian di dalam kota.',
         examples: 'Honda Brio, Suzuki Ignis',
         rate: 250000,
         seats: 5,
         transmission: 'Otomatis / Manual',
         luggage: '2 Koper',
-        popular: false,
+        featured: false,
     },
     {
         id: 'MPV',
         label: 'MPV Keluarga',
-        tagline: 'Kabin luas dan nyaman untuk perjalanan keluarga maupun bisnis',
+        tagline: 'Kabin lega dan nyaman untuk perjalanan keluarga maupun dinas luar kota.',
         examples: 'Toyota Avanza, Mitsubishi Xpander, Daihatsu Xenia',
         rate: 350000,
         seats: 7,
         transmission: 'Otomatis / Manual',
         luggage: '4 Koper',
-        popular: true,
+        featured: true,
     },
     {
         id: 'SUV',
-        label: 'SUV Premium',
-        tagline: 'Tangguh di segala medan dengan kenyamanan kelas eksekutif',
+        label: 'SUV Eksekutif',
+        tagline: 'Tangguh di berbagai medan dengan kenyamanan dan prestise maksimal.',
         examples: 'Toyota Fortuner, Pajero Sport',
         rate: 550000,
         seats: 7,
         transmission: 'Otomatis',
         luggage: '5 Koper',
-        popular: false,
-    },
-];
-
-const BENEFITS = [
-    {
-        icon: Wrench,
-        title: 'Armada Selalu Prima & Terawat',
-        desc: 'Setiap kendaraan rutin melewati servis berkala dan pengecekan menyeluruh sebelum diserahkan kepada Anda.',
-    },
-    {
-        icon: CreditCard,
-        title: 'Harga Jujur Tanpa Biaya Tersembunyi',
-        desc: 'Total biaya sewa langsung terlihat sejak awal, lengkap dengan potongan otomatis untuk pelanggan member.',
-    },
-    {
-        icon: CalendarCheck,
-        title: 'Jadwal Pasti & Bebas Bentrok',
-        desc: 'Begitu pesanan dibuat, unit pilihan Anda langsung terkunci untuk jadwal perjalanan Anda.',
-    },
-    {
-        icon: ShieldCheck,
-        title: 'Pembayaran Online Aman & Instan',
-        desc: 'Selesaikan pembayaran langsung dari ponsel atau laptop dengan konfirmasi otomatis tanpa kirim bukti manual.',
-    },
-    {
-        icon: MapPin,
-        title: 'Perjalanan Tenang dengan Pantauan GPS',
-        desc: 'Seluruh armada dilengkapi pelacak aktif demi keamanan berkendara dan respon cepat saat dibutuhkan.',
-    },
-    {
-        icon: Award,
-        title: 'Keuntungan Member Hingga 10%',
-        desc: 'Semakin sering bepergian bersama MOVARA, semakin hemat tarif sewa Anda dengan diskon member otomatis.',
+        featured: false,
     },
 ];
 
 const STEPS = [
     {
         num: '01',
-        title: 'Daftar & Verifikasi Cepat',
-        desc: 'Buat akun gratis kurang dari 1 menit, lalu unggah foto KTP dan SIM aktif Anda satu kali saja.',
+        title: 'Daftar & Verifikasi Sekali Saja',
+        desc: 'Buat akun pelanggan dalam hitungan detik, lalu unggah KTP dan SIM A aktif pada halaman profil.',
     },
     {
         num: '02',
-        title: 'Pilih Mobil & Jadwal',
-        desc: 'Jelajahi katalog armada yang tersedia di cabang terdekat dan sesuaikan durasi sewa Anda.',
+        title: 'Pilih Unit & Cek Kalender Kosong',
+        desc: 'Bandingkan armada, lihat kalender ketersediaan unit secara langsung, dan masukkan kode promo.',
     },
     {
         num: '03',
-        title: 'Bayar Online Praktis',
-        desc: 'Lakukan pembayaran digital dengan aman dan terima konfirmasi pesanan secara langsung.',
+        title: 'Bayar Aman via DOKU Checkout',
+        desc: 'Selesaikan pembayaran online dengan verifikasi otomatis tanpa perlu kirim bukti transfer manual.',
     },
     {
         num: '04',
-        title: 'Ambil Kunci & Berangkat',
-        desc: 'Datang ke cabang sesuai jadwal, cek kondisi mobil bersama petugas, dan nikmati perjalanan Anda.',
+        title: 'Serah Terima Digital & Berangkat',
+        desc: 'Inspeksi unit bersama petugas cabang, tanda tangan e-BAST di layar, dan kunci siap diserahkan.',
     },
 ];
 
-const TESTIMONIALS = [
+const GUARANTEES = [
     {
-        name: 'Raka Pratama',
-        role: 'Perjalanan Dinas • Makassar',
-        quote: 'Proses pesannya cepat sekali. Begitu sampai cabang, mobil sudah bersih, wangi, dan serah terima tidak sampai 10 menit.',
+        icon: Wrench,
+        title: 'Armada Terpantau & Terawat',
+        desc: 'Setiap unit melewati jadwal servis berkala dan verifikasi kelayakan sebelum kembali disewakan.',
     },
     {
-        name: 'Nadia Kusuma',
-        role: 'Liburan Keluarga • MPV 5 Hari',
-        quote: 'Suka banget karena estimasi harga dari awal sampai akhir sama persis, tidak ada biaya tambahan aneh-aneh. Mobilnya juga sangat nyaman.',
+        icon: CalendarCheck,
+        title: 'Jadwal Terkunci Otomatis',
+        desc: 'Sistem mengunci unit pilihan Anda begitu pesanan dibuat sehingga bebas bentrok jadwal.',
     },
     {
-        name: 'Dimas Setiawan',
-        role: 'Member Gold • Sewa Rutin',
-        quote: 'Diskon member otomatis kepotong setiap kali booking. Pembayaran online langsung terverifikasi tanpa perlu chat admin berkali-kali.',
+        icon: CreditCard,
+        title: 'Harga Transparan Sejak Awal',
+        desc: 'Tarif harian, diskon member, dan potongan voucher tampil rinci sebelum Anda membayar.',
+    },
+    {
+        icon: ShieldCheck,
+        title: 'Keamanan GPS & Dukungan Cabang',
+        desc: 'Seluruh unit dilengkapi pelacak aktif dengan tim operasional cabang Makassar & Gowa siap membantu.',
     },
 ];
 
 const FAQS = [
     {
-        q: 'Apa saja syarat untuk menyewa mobil di MOVARA?',
-        a: 'Anda cukup mendaftar akun, lalu mengunggah foto KTP dan SIM A aktif pada halaman profil. Setelah terverifikasi, Anda bisa langsung memesan armada kapan saja.',
+        q: 'Apa syarat utama untuk menyewa mobil di MOVARA?',
+        a: 'Cukup daftar akun pelanggan dan unggah foto KTP serta SIM A aktif di halaman Profil. Setelah diverifikasi tim cabang, Anda dapat langsung memesan armada kapan saja.',
     },
     {
-        q: 'Apakah harga yang tampil di kalkulator sudah termasuk biaya tersembunyi?',
-        a: 'Tidak ada biaya tersembunyi. Rincian tarif harian, durasi sewa, dan potongan member ditampilkan transparan sebelum Anda melanjutkan ke pembayaran.',
+        q: 'Apakah total biaya di kalkulator sudah final tanpa biaya tersembunyi?',
+        a: 'Ya. Rincian tarif harian, durasi sewa, diskon member, dan potongan kode promo ditampilkan transparan pada halaman tagihan sebelum Anda melakukan pembayaran.',
     },
     {
-        q: 'Bisakah saya mengubah jadwal sewa jika rencana perjalanan berubah?',
-        a: 'Bisa. Anda dapat mengajukan perubahan jadwal langsung dari halaman Perjalanan Saya selama unit tersedia pada tanggal pengganti.',
+        q: 'Bagaimana jika rencana perjalanan berubah dan saya perlu ubah jadwal?',
+        a: 'Anda dapat mengajukan perubahan jadwal atau pembatalan langsung dari menu Perjalanan Saya selama belum memasuki masa sewa.',
     },
     {
-        q: 'Bagaimana cara mendapatkan diskon member Silver atau Gold?',
-        a: 'Pelanggan aktif yang sering menyewa bersama MOVARA akan mendapatkan peningkatan tingkat member dari tim kami, dan potongan 5% hingga 10% otomatis berlaku saat pemesanan.',
+        q: 'Apakah tersedia kode promo atau diskon pelanggan tetap?',
+        a: 'Tersedia. Anda dapat memasukkan kode promo aktif langsung di panel pemesanan, dan pelanggan member Silver/Gold otomatis memperoleh potongan 5% hingga 10%.',
     },
+];
+
+const DURATION_PRESETS = [1, 2, 3, 5, 7];
+
+const MEMBER_TIERS = [
+    { id: 'reguler', label: 'Reguler', discount: 0 },
+    { id: 'silver', label: 'Silver (5%)', discount: 5 },
+    { id: 'gold', label: 'Gold (10%)', discount: 10 },
 ];
 
 export default function Welcome() {
@@ -161,7 +137,7 @@ export default function Welcome() {
     const { appearance, updateAppearance } = useAppearance();
     const [selectedTierId, setSelectedTierId] = useState('MPV');
     const [days, setDays] = useState(3);
-    const [memberDiscount, setMemberDiscount] = useState(0);
+    const [memberTierId, setMemberTierId] = useState('reguler');
     const [openFaq, setOpenFaq] = useState<number | null>(0);
 
     const heroRef = useRef<HTMLElement>(null);
@@ -171,48 +147,45 @@ export default function Welcome() {
     });
     const heroImageY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
     const heroImageScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
-    const heroContentOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
-
-    const selectedTier = FLEET_TIERS.find((t) => t.id === selectedTierId) ?? FLEET_TIERS[1];
-    const subtotal = selectedTier.rate * days;
-    const discountAmount = Math.round(subtotal * (memberDiscount / 100));
-    const estimatedTotal = subtotal - discountAmount;
 
     const isDarkActive =
         appearance === 'dark' ||
         (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-    const primaryActionHref = auth.user ? '/catalog' : '/register';
+    const selectedTier = FLEET_TIERS.find((t) => t.id === selectedTierId) ?? FLEET_TIERS[1];
+    const selectedMember = MEMBER_TIERS.find((m) => m.id === memberTierId) ?? MEMBER_TIERS[0];
+
+    const subtotal = selectedTier.rate * days;
+    const discountAmount = Math.round((subtotal * selectedMember.discount) / 100);
+    const estimatedTotal = subtotal - discountAmount;
+
+    const primaryHref = auth.user ? '/catalog' : '/register';
 
     return (
         <>
-            <Head title="MOVARA — Sewa Mobil Nyaman, Cepat & Transparan" />
+            <Head title="MOVARA — Rental Mobil Modern Makassar & Gowa" />
+
             <div className="bg-background text-foreground flex min-h-screen flex-col">
-                <header className="border-border/80 bg-background/85 sticky top-0 z-30 border-b backdrop-blur-xl">
+                {/* HEADER */}
+                <header className="border-border/70 bg-background/85 sticky top-0 z-50 border-b backdrop-blur-xl">
                     <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
                         <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-                            <div className="relative flex size-7 shrink-0 items-center justify-center">
+                            <div className="text-primary relative flex size-7 shrink-0 items-center justify-center">
                                 <span className="absolute top-[3px] left-[4px] h-5 w-3.5 rotate-45 rounded-xl border-2 border-current" />
                                 <span className="absolute top-[3px] right-[4px] h-5 w-3.5 -rotate-45 rounded-xl border-2 border-current" />
                             </div>
                             <span className="text-base font-semibold tracking-tight">MOVARA</span>
                         </Link>
 
-                        <nav className="text-muted-foreground hidden items-center gap-6 text-xs font-medium md:flex">
-                            <a href="#simulasi" className="hover:text-foreground transition-colors">
-                                Cek Biaya
-                            </a>
+                        <nav aria-label="Navigasi halaman" className="hidden items-center gap-7 text-sm font-medium text-muted-foreground md:flex">
                             <a href="#armada" className="hover:text-foreground transition-colors">
-                                Pilihan Armada
+                                Armada
                             </a>
-                            <a href="#keunggulan" className="hover:text-foreground transition-colors">
-                                Keunggulan
+                            <a href="#simulasi" className="hover:text-foreground transition-colors">
+                                Simulasi Harga
                             </a>
                             <a href="#cara-sewa" className="hover:text-foreground transition-colors">
                                 Cara Sewa
-                            </a>
-                            <a href="#testimoni" className="hover:text-foreground transition-colors">
-                                Testimoni
                             </a>
                             <a href="#faq" className="hover:text-foreground transition-colors">
                                 FAQ
@@ -224,25 +197,26 @@ export default function Welcome() {
                                 type="button"
                                 variant="ghost"
                                 size="icon"
-                                className="size-8 rounded-full"
                                 onClick={() => updateAppearance(isDarkActive ? 'light' : 'dark')}
-                                aria-label="Ganti tema"
+                                aria-label="Ganti mode terang atau gelap"
+                                className="size-9 rounded-full"
                             >
                                 {isDarkActive ? <Sun className="size-4" /> : <Moon className="size-4" />}
                             </Button>
+
                             {auth.user ? (
-                                <Button asChild size="sm">
+                                <Button asChild size="sm" className="rounded-xl px-4">
                                     <Link href="/dashboard">
-                                        Buka Beranda
-                                        <ArrowRight className="size-4" />
+                                        Buka Dashboard
+                                        <ArrowRight className="size-3.5" />
                                     </Link>
                                 </Button>
                             ) : (
                                 <>
-                                    <Button asChild variant="ghost" size="sm">
+                                    <Button asChild size="sm" variant="ghost" className="rounded-xl">
                                         <Link href="/login">Masuk</Link>
                                     </Button>
-                                    <Button asChild size="sm">
+                                    <Button asChild size="sm" className="rounded-xl px-4">
                                         <Link href="/register">Daftar Gratis</Link>
                                     </Button>
                                 </>
@@ -251,7 +225,7 @@ export default function Welcome() {
                     </div>
                 </header>
 
-                {/* FULL-VIEWPORT CINEMATIC HERO WITH PARALLAX */}
+                {/* EDITORIAL CINEMATIC HERO */}
                 <section
                     ref={heroRef}
                     className="relative flex min-h-[calc(100svh-4rem)] w-full flex-col justify-between overflow-hidden bg-neutral-950 text-neutral-50"
@@ -260,589 +234,428 @@ export default function Welcome() {
                         src="/images/movara/hero-showroom.jpg"
                         alt="Showroom Armada MOVARA"
                         style={{ y: heroImageY, scale: heroImageScale }}
-                        initial={{ opacity: 0, scale: 1.06 }}
-                        animate={{ opacity: 0.82, scale: 1 }}
-                        transition={{ duration: 1.1, ease: MOVARA_EASE }}
+                        initial={{ opacity: 0, scale: 1.05 }}
+                        animate={{ opacity: 0.78, scale: 1 }}
+                        transition={{ duration: 1.0, ease: MOVARA_EASE }}
                         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
                     />
-                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/90 via-neutral-950/55 to-neutral-950/15" />
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-neutral-950 via-neutral-950/50 to-transparent" />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/92 via-neutral-950/60 to-neutral-950/20" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-neutral-950 via-neutral-950/60 to-transparent" />
 
-                    <motion.div
-                        style={{ opacity: heroContentOpacity }}
-                        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-16 sm:px-6 lg:py-20"
-                    >
-                        <StaggerContainer inView={false} staggerDelay={0.1} delayChildren={0.12} className="max-w-xl space-y-6">
-                            <StaggerItem y={16}>
-                                <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-medium text-neutral-100 backdrop-blur-md">
-                                    <Sparkles className="size-3.5 text-amber-400" />
-                                    <span>Sewa Mobil Terpercaya • Mulai Rp 250.000 / Hari</span>
-                                </div>
-                            </StaggerItem>
-
-                            <StaggerItem y={22}>
-                                <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.08]">
-                                    Perjalanan Nyaman Dimulai dari Mobil yang Tepat.
+                    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-16 sm:px-6 lg:py-24">
+                        <StaggerContainer inView={false} staggerDelay={0.09} delayChildren={0.08} className="max-w-xl space-y-6">
+                            <StaggerItem y={18}>
+                                <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[56px] lg:leading-[1.06]">
+                                    Sewa Mobil Tanpa Ribet, Siap Jalan dari Cabang Terdekat.
                                 </h1>
                             </StaggerItem>
 
-                            <StaggerItem y={18}>
-                                <p className="max-w-lg text-base leading-relaxed text-neutral-200 sm:text-lg">
-                                    Pesan mobil bersih dan terawat langsung dari ponsel Anda. Harga transparan sejak awal, serah terima cepat di cabang terdekat, dan dukungan penuh selama perjalanan.
-                                </p>
-                            </StaggerItem>
-
                             <StaggerItem y={16}>
-                                <div className="flex flex-wrap items-center gap-3 pt-1">
-                                    {auth.user ? (
-                                        <>
-                                            <Button
-                                                asChild
-                                                size="lg"
-                                                className="h-11 bg-white px-6 text-neutral-950 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-neutral-200"
-                                            >
-                                                <Link href="/catalog">
-                                                    Jelajahi Katalog Armada
-                                                    <ArrowRight className="size-4" />
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                asChild
-                                                variant="outline"
-                                                size="lg"
-                                                className="h-11 border-white/30 bg-white/10 px-6 text-white backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white"
-                                            >
-                                                <a href="#simulasi">Cek Perkiraan Biaya</a>
-                                            </Button>
-                                        </>
-                                    ) : (
-                                        <>
-                                            <Button
-                                                asChild
-                                                size="lg"
-                                                className="h-11 bg-white px-6 text-neutral-950 transition-transform duration-200 hover:-translate-y-0.5 hover:bg-neutral-200"
-                                            >
-                                                <Link href="/register">
-                                                    Daftar &amp; Mulai Sewa
-                                                    <ArrowRight className="size-4" />
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                asChild
-                                                variant="outline"
-                                                size="lg"
-                                                className="h-11 border-white/30 bg-white/10 px-6 text-white backdrop-blur-md transition-transform duration-200 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white"
-                                            >
-                                                <a href="#simulasi">Cek Perkiraan Biaya</a>
-                                            </Button>
-                                        </>
-                                    )}
-                                </div>
+                                <p className="max-w-lg text-base leading-relaxed text-neutral-200 sm:text-lg">
+                                    Pilih unit terawat, lihat kalender ketersediaan secara langsung, dan bayar online dalam satu alur transparan untuk perjalanan bisnis maupun keluarga.
+                                </p>
                             </StaggerItem>
 
                             <StaggerItem y={14}>
-                                <div className="flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-3 text-xs text-neutral-200">
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <Star className="size-3.5 fill-amber-400 text-amber-400" />
-                                        <strong className="text-white">4,9/5</strong> Kepuasan Pelanggan
-                                    </span>
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <CheckCircle2 className="size-3.5 text-emerald-400" />
-                                        100% Unit Servis Berkala
-                                    </span>
-                                    <span className="inline-flex items-center gap-1.5">
-                                        <ShieldCheck className="size-3.5 text-emerald-400" />
-                                        Pembayaran Online Aman
-                                    </span>
+                                <div className="flex flex-wrap items-center gap-3 pt-2">
+                                    <Button asChild size="lg" className="h-12 rounded-xl px-6 text-sm font-semibold shadow-lg">
+                                        <Link href={primaryHref}>
+                                            {auth.user ? 'Jelajahi Katalog Armada' : 'Daftar & Mulai Sewa'}
+                                            <ArrowRight className="size-4" />
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        asChild
+                                        variant="outline"
+                                        size="lg"
+                                        className="h-12 rounded-xl border-white/30 bg-white/10 px-6 text-sm text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
+                                    >
+                                        <a href="#simulasi">Hitung Perkiraan Biaya</a>
+                                    </Button>
                                 </div>
                             </StaggerItem>
                         </StaggerContainer>
-                    </motion.div>
+                    </div>
 
-                    <motion.div
-                        initial={{ opacity: 0, y: 10 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.75, duration: 0.6, ease: MOVARA_EASE }}
-                        className="relative z-10 flex justify-center pb-6"
-                    >
-                        <a
-                            href="#simulasi"
-                            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-xs text-neutral-200 backdrop-blur-md transition-colors hover:bg-white/20 hover:text-white"
-                        >
-                            <span>Gulir untuk cek biaya &amp; armada</span>
-                            <ChevronDown className="size-3.5 animate-bounce" />
-                        </a>
-                    </motion.div>
+                    {/* BOTTOM EDITORIAL FACT STRIP */}
+                    <div className="relative z-10 border-t border-white/10 bg-neutral-950/65 backdrop-blur-md">
+                        <div className="mx-auto grid max-w-6xl gap-4 px-4 py-4 text-xs text-neutral-200 sm:grid-cols-3 sm:px-6">
+                            <div className="flex items-center gap-2.5">
+                                <MapPin className="text-primary size-4 shrink-0" />
+                                <span>
+                                    <strong className="text-white">Cabang Makassar &amp; Gowa</strong> — Ambil atau kembalikan lintas cabang
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                                <ShieldCheck className="text-primary size-4 shrink-0" />
+                                <span>
+                                    <strong className="text-white">DOKU Checkout &amp; e-BAST</strong> — Pembayaran &amp; serah terima digital
+                                </span>
+                            </div>
+                            <div className="flex items-center gap-2.5">
+                                <CreditCard className="text-primary size-4 shrink-0" />
+                                <span>
+                                    <strong className="text-white">Mulai Rp 250.000 /hari</strong> — Transparan tanpa biaya tersembunyi
+                                </span>
+                            </div>
+                        </div>
+                    </div>
                 </section>
 
-                <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 py-14 sm:px-6 md:py-16">
-                    {/* TRUST METRICS STRIP */}
-                    <StaggerContainer className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                        {[
-                            { value: '15+ Unit', label: 'Armada terawat siap jalan' },
-                            { value: '10 Menit', label: 'Proses serah terima di cabang' },
-                            { value: 'Diskon 10%', label: 'Keuntungan khusus member setia' },
-                            { value: '24 Jam', label: 'Pemantauan GPS & bantuan darurat' },
-                        ].map((stat) => (
-                            <StaggerItem key={stat.label}>
-                                <div className="bg-card metric-card-surface movara-accent-strip interactive-card rounded-2xl border p-5 text-center shadow-sm">
-                                    <div className="text-xl font-semibold tracking-tight tabular-nums sm:text-2xl">{stat.value}</div>
-                                    <div className="text-muted-foreground mt-1 text-xs">{stat.label}</div>
+                <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-20 px-4 py-16 sm:px-6 lg:py-24">
+                    {/* SECTION 1: PILIHAN ARMADA */}
+                    <section id="armada" className="scroll-mt-24 space-y-8">
+                        <FadeInUp>
+                            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+                                <div className="max-w-xl space-y-2">
+                                    <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pilihan Kelas Armada</h2>
+                                    <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
+                                        Setiap kelas disiapkan bersih, terawat berkala, dan dapat dibandingkan langsung di katalog sebelum Anda memesan.
+                                    </p>
                                 </div>
-                            </StaggerItem>
-                        ))}
-                    </StaggerContainer>
-
-                    {/* INTERACTIVE PRICE ESTIMATOR SECTION */}
-                    <section id="simulasi" className="scroll-mt-24 space-y-6">
-                        <FadeInUp className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <span className="text-primary text-xs font-semibold tracking-wider uppercase">Simulasi Harga</span>
-                                <h2 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
-                                    Cek Perkiraan Biaya Sewa Anda
-                                </h2>
-                                <p className="text-muted-foreground mt-1 text-sm">
-                                    Pilih kategori mobil, atur durasi sewa, dan lihat estimasi biaya secara transparan sebelum memesan.
-                                </p>
+                                <Button asChild variant="outline" size="sm" className="w-fit rounded-xl">
+                                    <Link href={primaryHref}>
+                                        Lihat Semua Unit
+                                        <ArrowRight className="size-3.5" />
+                                    </Link>
+                                </Button>
                             </div>
-                            <span className="bg-primary/10 text-primary inline-flex w-fit items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium">
-                                <Car className="size-3.5" />
-                                Hitung Otomatis
-                            </span>
                         </FadeInUp>
 
-                        <FadeInUp delay={0.08}>
-                            <Card className="overflow-hidden border shadow-md">
-                                <div className="grid lg:grid-cols-12">
-                                    <div className="relative flex flex-col justify-between overflow-hidden bg-neutral-100 lg:col-span-5 dark:bg-neutral-900">
-                                        <AnimatePresence mode="wait">
-                                            <motion.div
-                                                key={selectedTier.id}
-                                                initial={{ opacity: 0, scale: 1.04 }}
-                                                animate={{ opacity: 1, scale: 1 }}
-                                                exit={{ opacity: 0, scale: 0.98 }}
-                                                transition={{ duration: 0.4, ease: MOVARA_EASE }}
-                                                className="h-64 w-full lg:h-full lg:min-h-[360px]"
-                                            >
-                                                <VehicleVisual
-                                                    categoryCode={selectedTier.id}
-                                                    alt={selectedTier.label}
-                                                    className="h-full w-full"
-                                                />
-                                            </motion.div>
-                                        </AnimatePresence>
-                                        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent p-5 text-white">
-                                            <AnimatePresence mode="wait">
-                                                <motion.div
-                                                    key={selectedTier.id}
-                                                    initial={{ opacity: 0, y: 8 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    exit={{ opacity: 0, y: -6 }}
-                                                    transition={{ duration: 0.3, ease: MOVARA_EASE }}
-                                                >
-                                                    <div className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md">
-                                                        {selectedTier.label} • {selectedTier.seats} Kursi
-                                                    </div>
-                                                    <div className="mt-1.5 text-sm font-semibold">{selectedTier.examples}</div>
-                                                    <div className="text-xs text-neutral-200">{selectedTier.tagline}</div>
-                                                </motion.div>
-                                            </AnimatePresence>
-                                        </div>
-                                    </div>
-
-                                    <div className="flex flex-col justify-between gap-5 p-6 lg:col-span-7 lg:p-8">
-                                        <div className="space-y-5">
-                                            <div className="space-y-2">
-                                                <div className="text-xs font-medium text-muted-foreground">1. Pilih Kategori Armada</div>
-                                                <div className="grid grid-cols-3 gap-2.5">
-                                                    {FLEET_TIERS.map((tier) => {
-                                                        const active = tier.id === selectedTierId;
-                                                        return (
-                                                            <motion.button
-                                                                key={tier.id}
-                                                                type="button"
-                                                                whileTap={{ scale: 0.98 }}
-                                                                onClick={() => setSelectedTierId(tier.id)}
-                                                                className={`rounded-xl border p-3 text-left transition-all ${
-                                                                    active
-                                                                        ? 'border-primary bg-primary/5 ring-primary/20 ring-1 shadow-xs'
-                                                                        : 'border-border hover:bg-muted/50'
-                                                                }`}
-                                                            >
-                                                                <div className="text-xs font-semibold sm:text-sm">{tier.label}</div>
-                                                                <div className="text-muted-foreground mt-0.5 text-xs tabular-nums">
-                                                                    Rp {(tier.rate / 1000).toLocaleString('id-ID')}rb/hr
-                                                                </div>
-                                                            </motion.button>
-                                                        );
-                                                    })}
-                                                </div>
+                        <div className="grid gap-6 md:grid-cols-3">
+                            {FLEET_TIERS.map((tier, idx) => (
+                                <FadeInUp key={tier.id} delay={idx * 0.06}>
+                                    <div
+                                        className={`bg-card flex h-full flex-col justify-between overflow-hidden rounded-2xl border transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+                                            tier.featured ? 'border-primary/50 ring-primary/15 ring-1' : 'border-border'
+                                        }`}
+                                    >
+                                        <div>
+                                            <div className="relative">
+                                                <VehicleVisual categoryCode={tier.id} brand={tier.label} model={tier.examples} className="h-48 w-full rounded-none" />
+                                                {tier.featured && (
+                                                    <span className="bg-primary text-primary-foreground absolute top-3 left-3 rounded-full px-2.5 py-0.5 text-[11px] font-medium">
+                                                        Paling Diminati
+                                                    </span>
+                                                )}
                                             </div>
 
-                                            <div className="space-y-2">
-                                                <div className="flex items-center justify-between text-xs">
-                                                    <span className="font-medium text-muted-foreground">2. Tentukan Durasi Sewa</span>
-                                                    <span className="bg-muted rounded-md px-2 py-0.5 font-semibold tabular-nums">
-                                                        {days} Hari
+                                            <div className="space-y-3 p-5">
+                                                <div>
+                                                    <h3 className="text-lg font-semibold tracking-tight">{tier.label}</h3>
+                                                    <p className="text-muted-foreground text-xs">{tier.examples}</p>
+                                                </div>
+                                                <p className="text-muted-foreground text-xs leading-relaxed">{tier.tagline}</p>
+
+                                                <div className="text-muted-foreground flex flex-wrap gap-2 pt-1 text-[11px]">
+                                                    <span className="bg-muted/60 inline-flex items-center gap-1 rounded-lg px-2 py-1">
+                                                        <Users className="size-3" /> {tier.seats} Kursi
+                                                    </span>
+                                                    <span className="bg-muted/60 inline-flex items-center gap-1 rounded-lg px-2 py-1">
+                                                        <SlidersHorizontal className="size-3" /> {tier.transmission}
+                                                    </span>
+                                                    <span className="bg-muted/60 inline-flex items-center gap-1 rounded-lg px-2 py-1">
+                                                        <Luggage className="size-3" /> {tier.luggage}
                                                     </span>
                                                 </div>
-                                                <input
-                                                    type="range"
-                                                    min={1}
-                                                    max={14}
-                                                    value={days}
-                                                    onChange={(e) => setDays(Number(e.target.value))}
-                                                    className="accent-primary w-full cursor-pointer"
-                                                />
-                                                <div className="text-muted-foreground flex justify-between text-[11px]">
-                                                    <span>1 hari</span>
-                                                    <span>7 hari</span>
-                                                    <span>14 hari</span>
+                                            </div>
+                                        </div>
+
+                                        <div className="border-border flex items-center justify-between border-t px-5 py-4">
+                                            <div>
+                                                <span className="text-muted-foreground block text-[11px]">Mulai dari</span>
+                                                <span className="text-lg font-semibold tabular-nums">
+                                                    Rp {tier.rate.toLocaleString('id-ID')}
+                                                    <span className="text-muted-foreground text-xs font-normal"> /hari</span>
+                                                </span>
+                                            </div>
+                                            <Button
+                                                size="sm"
+                                                variant={tier.featured ? 'default' : 'outline'}
+                                                className="rounded-xl"
+                                                onClick={() => {
+                                                    setSelectedTierId(tier.id);
+                                                    document.getElementById('simulasi')?.scrollIntoView({ behavior: 'smooth' });
+                                                }}
+                                            >
+                                                Hitung Biaya
+                                            </Button>
+                                        </div>
+                                    </div>
+                                </FadeInUp>
+                            ))}
+                        </div>
+                    </section>
+
+                    {/* SECTION 2: SIMULASI BIAYA INTERAKTIF */}
+                    <section id="simulasi" className="scroll-mt-24">
+                        <FadeInUp>
+                            <div className="bg-card grid gap-8 rounded-3xl border p-6 sm:p-8 lg:grid-cols-12 lg:items-center">
+                                <div className="space-y-6 lg:col-span-7">
+                                    <div className="space-y-1.5">
+                                        <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Hitung Perkiraan Biaya Sewa</h2>
+                                        <p className="text-muted-foreground text-sm">
+                                            Sesuaikan kelas kendaraan, lama pemakaian, dan tingkat keanggotaan untuk melihat estimasi transparan sebelum memesan.
+                                        </p>
+                                    </div>
+
+                                    <div className="space-y-4">
+                                        <div className="space-y-2">
+                                            <div className="text-xs font-medium text-muted-foreground">Kelas Kendaraan</div>
+                                            <div className="grid gap-2 sm:grid-cols-3">
+                                                {FLEET_TIERS.map((tier) => (
+                                                    <button
+                                                        key={tier.id}
+                                                        type="button"
+                                                        onClick={() => setSelectedTierId(tier.id)}
+                                                        className={`rounded-xl border p-3 text-left transition-colors ${
+                                                            selectedTierId === tier.id
+                                                                ? 'border-primary bg-primary/5 text-foreground'
+                                                                : 'border-border text-muted-foreground hover:bg-muted/50'
+                                                        }`}
+                                                    >
+                                                        <div className="text-sm font-semibold">{tier.label}</div>
+                                                        <div className="text-xs tabular-nums">Rp {tier.rate.toLocaleString('id-ID')}/hari</div>
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+
+                                        <div className="grid gap-4 sm:grid-cols-2">
+                                            <div className="space-y-2">
+                                                <div className="text-xs font-medium text-muted-foreground">Durasi Sewa</div>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {DURATION_PRESETS.map((d) => (
+                                                        <button
+                                                            key={d}
+                                                            type="button"
+                                                            onClick={() => setDays(d)}
+                                                            className={`rounded-xl border px-3.5 py-2 text-xs font-medium tabular-nums transition-colors ${
+                                                                days === d
+                                                                    ? 'border-primary bg-primary text-primary-foreground'
+                                                                    : 'border-border text-muted-foreground hover:bg-muted'
+                                                            }`}
+                                                        >
+                                                            {d} Hari
+                                                        </button>
+                                                    ))}
                                                 </div>
                                             </div>
 
                                             <div className="space-y-2">
-                                                <div className="text-xs font-medium text-muted-foreground">3. Simulasi Tingkat Member</div>
-                                                <div className="flex items-center gap-2">
-                                                    {[
-                                                        { label: 'Reguler', pct: 0 },
-                                                        { label: 'Silver (-5%)', pct: 5 },
-                                                        { label: 'Gold (-10%)', pct: 10 },
-                                                    ].map((m) => (
-                                                        <motion.button
-                                                            key={m.label}
+                                                <div className="text-xs font-medium text-muted-foreground">Tingkat Member</div>
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {MEMBER_TIERS.map((m) => (
+                                                        <button
+                                                            key={m.id}
                                                             type="button"
-                                                            whileTap={{ scale: 0.97 }}
-                                                            onClick={() => setMemberDiscount(m.pct)}
-                                                            className={`flex-1 rounded-xl border px-3 py-2 text-xs transition-colors ${
-                                                                memberDiscount === m.pct
-                                                                    ? 'border-primary bg-primary text-primary-foreground font-medium'
+                                                            onClick={() => setMemberTierId(m.id)}
+                                                            className={`rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                                                                memberTierId === m.id
+                                                                    ? 'border-primary bg-primary text-primary-foreground'
                                                                     : 'border-border text-muted-foreground hover:bg-muted'
                                                             }`}
                                                         >
                                                             {m.label}
-                                                        </motion.button>
+                                                        </button>
                                                     ))}
                                                 </div>
                                             </div>
                                         </div>
-
-                                        <div className="bg-muted/50 flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center sm:justify-between">
-                                            <div>
-                                                <div className="text-muted-foreground text-xs">Perkiraan Total Biaya</div>
-                                                <motion.div
-                                                    key={estimatedTotal}
-                                                    initial={{ opacity: 0.5, y: 4 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    transition={{ duration: 0.25, ease: MOVARA_EASE }}
-                                                    className="text-2xl font-semibold tracking-tight tabular-nums sm:text-3xl"
-                                                >
-                                                    Rp {estimatedTotal.toLocaleString('id-ID')}
-                                                </motion.div>
-                                                {discountAmount > 0 && (
-                                                    <div className="mt-0.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                                                        Hemat Rp {discountAmount.toLocaleString('id-ID')} dengan diskon member
-                                                    </div>
-                                                )}
-                                            </div>
-                                            <Button asChild size="lg" className="shrink-0">
-                                                <Link href={auth.user ? '/reservations/create' : '/register'}>
-                                                    Pesan Mobil Sekarang
-                                                    <ArrowRight className="size-4" />
-                                                </Link>
-                                            </Button>
-                                        </div>
                                     </div>
                                 </div>
-                            </Card>
-                        </FadeInUp>
-                    </section>
 
-                    {/* FLEET SHOWCASE */}
-                    <section id="armada" className="scroll-mt-24 space-y-8">
-                        <FadeInUp className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-                            <div className="space-y-1.5">
-                                <span className="text-primary text-xs font-semibold tracking-wider uppercase">Pilihan Armada</span>
-                                <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-                                    Siap Menemani Setiap Rencana Perjalanan Anda
-                                </h2>
-                                <p className="text-muted-foreground max-w-2xl text-sm">
-                                    Dari urusan kerja harian di dalam kota hingga liburan panjang bersama keluarga, pilih kendaraan yang paling pas untuk kebutuhan Anda.
-                                </p>
-                            </div>
-                            <Button asChild variant="outline" size="sm" className="shrink-0">
-                                <Link href={primaryActionHref}>
-                                    Lihat Semua Armada
-                                    <ArrowRight className="size-4" />
-                                </Link>
-                            </Button>
-                        </FadeInUp>
-
-                        <StaggerContainer className="grid gap-6 md:grid-cols-3">
-                            {FLEET_TIERS.map((tier) => (
-                                <StaggerItem key={tier.id} className="flex">
-                                    <Card className="interactive-card group flex w-full flex-col overflow-hidden border">
-                                        <div className="relative">
-                                            <VehicleVisual categoryCode={tier.id} alt={tier.label} className="h-52 w-full" />
-                                            {tier.popular && (
-                                                <span className="bg-primary text-primary-foreground absolute top-3 left-3 rounded-full px-3 py-1 text-[11px] font-semibold shadow-sm">
-                                                    Paling Diminati
-                                                </span>
-                                            )}
-                                        </div>
-                                        <CardHeader className="pb-3">
-                                            <div className="flex items-start justify-between gap-2">
-                                                <div>
-                                                    <CardTitle className="text-lg">{tier.label}</CardTitle>
-                                                    <CardDescription className="mt-1 text-xs leading-relaxed">{tier.tagline}</CardDescription>
-                                                </div>
-                                            </div>
-                                        </CardHeader>
-                                        <CardContent className="flex flex-1 flex-col justify-between gap-5">
-                                            <div className="space-y-3">
-                                                <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
-                                                    <span className="bg-muted/50 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5">
-                                                        <Users className="size-3.5" /> {tier.seats} Penumpang
-                                                    </span>
-                                                    <span className="bg-muted/50 flex items-center gap-1.5 rounded-lg px-2.5 py-1.5">
-                                                        <Fuel className="size-3.5" /> {tier.transmission}
-                                                    </span>
-                                                </div>
-                                                <p className="text-muted-foreground text-xs">
-                                                    Termasuk: <span className="text-foreground font-medium">{tier.examples}</span>
-                                                </p>
-                                            </div>
-
-                                            <div className="border-border flex items-center justify-between border-t pt-4">
-                                                <div>
-                                                    <div className="text-muted-foreground text-[11px]">Mulai dari</div>
-                                                    <div className="text-lg font-semibold tabular-nums">
-                                                        Rp {tier.rate.toLocaleString('id-ID')}
-                                                        <span className="text-muted-foreground text-xs font-normal">/hari</span>
-                                                    </div>
-                                                </div>
-                                                <Button asChild size="sm">
-                                                    <Link href={primaryActionHref}>
-                                                        Pilih Unit
-                                                        <ArrowRight className="size-3.5" />
-                                                    </Link>
-                                                </Button>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </StaggerItem>
-                            ))}
-                        </StaggerContainer>
-                    </section>
-
-                    {/* BENEFITS */}
-                    <section id="keunggulan" className="scroll-mt-24 space-y-8">
-                        <FadeInUp className="mx-auto max-w-2xl space-y-2 text-center">
-                            <span className="text-primary text-xs font-semibold tracking-wider uppercase">Kenapa MOVARA?</span>
-                            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-                                Dirancang Agar Sewa Mobil Terasa Mudah dan Menenangkan
-                            </h2>
-                            <p className="text-muted-foreground text-sm">
-                                Tidak perlu lagi khawatir soal kondisi mobil, harga yang berubah-ubah, atau proses verifikasi yang berbelit.
-                            </p>
-                        </FadeInUp>
-
-                        <StaggerContainer className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                            {BENEFITS.map((item) => (
-                                <StaggerItem key={item.title} className="flex">
-                                    <Card className="metric-card-surface interactive-card w-full">
-                                        <CardHeader>
-                                            <div className="bg-muted text-foreground mb-2 flex size-10 items-center justify-center rounded-xl border">
-                                                <item.icon className="size-4" />
-                                            </div>
-                                            <CardTitle className="text-base">{item.title}</CardTitle>
-                                            <CardDescription className="text-xs leading-relaxed">{item.desc}</CardDescription>
-                                        </CardHeader>
-                                    </Card>
-                                </StaggerItem>
-                            ))}
-                        </StaggerContainer>
-                    </section>
-
-                    {/* HOW IT WORKS */}
-                    <section id="cara-sewa" className="movara-grid-pattern scroll-mt-24 rounded-3xl border p-6 sm:p-10">
-                        <FadeInUp className="mb-8 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-                            <div>
-                                <span className="text-primary text-xs font-semibold tracking-wider uppercase">Cara Sewa</span>
-                                <h2 className="mt-1 text-2xl font-semibold tracking-tight md:text-3xl">
-                                    4 Langkah Mudah Menuju Perjalanan Anda
-                                </h2>
-                            </div>
-                            <span className="text-muted-foreground inline-flex items-center gap-1.5 text-xs">
-                                <Clock className="size-3.5" /> Seluruh proses bisa diselesaikan dari HP
-                            </span>
-                        </FadeInUp>
-
-                        <StaggerContainer className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                            {STEPS.map((step) => (
-                                <StaggerItem key={step.num} className="flex">
-                                    <div className="bg-card/95 interactive-card flex w-full flex-col gap-3 rounded-2xl border p-5 backdrop-blur-sm">
-                                        <span className="bg-primary text-primary-foreground inline-flex size-9 items-center justify-center rounded-xl text-xs font-semibold tabular-nums">
-                                            {step.num}
-                                        </span>
-                                        <h3 className="text-base font-semibold tracking-tight">{step.title}</h3>
-                                        <p className="text-muted-foreground text-xs leading-relaxed">{step.desc}</p>
+                                <div className="metric-card-surface space-y-5 rounded-2xl border p-6 lg:col-span-5">
+                                    <div className="space-y-1 border-b pb-4">
+                                        <div className="text-muted-foreground text-xs">Ringkasan Estimasi</div>
+                                        <div className="text-lg font-semibold">{selectedTier.label}</div>
+                                        <div className="text-muted-foreground text-xs">{selectedTier.examples}</div>
                                     </div>
-                                </StaggerItem>
-                            ))}
-                        </StaggerContainer>
-                    </section>
 
-                    {/* TESTIMONIALS */}
-                    <section id="testimoni" className="scroll-mt-24 space-y-8">
-                        <FadeInUp className="mx-auto max-w-2xl space-y-2 text-center">
-                            <span className="text-primary text-xs font-semibold tracking-wider uppercase">Cerita Pelanggan</span>
-                            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">
-                                Dipercaya untuk Perjalanan Bisnis &amp; Keluarga
-                            </h2>
-                        </FadeInUp>
-
-                        <StaggerContainer className="grid gap-4 md:grid-cols-3">
-                            {TESTIMONIALS.map((item) => (
-                                <StaggerItem key={item.name} className="flex">
-                                    <Card className="metric-card-surface interactive-card flex w-full flex-col justify-between">
-                                        <CardContent className="space-y-4 pt-6">
-                                            <div className="flex gap-0.5 text-amber-500">
-                                                {Array.from({ length: 5 }).map((_, i) => (
-                                                    <Star key={i} className="size-4 fill-current" />
-                                                ))}
-                                            </div>
-                                            <p className="text-sm leading-relaxed">&ldquo;{item.quote}&rdquo;</p>
-                                            <div className="border-border border-t pt-3">
-                                                <div className="text-sm font-semibold">{item.name}</div>
-                                                <div className="text-muted-foreground text-xs">{item.role}</div>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                </StaggerItem>
-                            ))}
-                        </StaggerContainer>
-                    </section>
-
-                    {/* FAQ */}
-                    <section id="faq" className="scroll-mt-24 mx-auto w-full max-w-3xl space-y-6">
-                        <FadeInUp className="space-y-1.5 text-center">
-                            <span className="text-primary text-xs font-semibold tracking-wider uppercase">Pertanyaan Umum</span>
-                            <h2 className="text-2xl font-semibold tracking-tight md:text-3xl">Hal yang Sering Ditanyakan</h2>
-                        </FadeInUp>
-
-                        <StaggerContainer className="space-y-2.5">
-                            {FAQS.map((item, idx) => {
-                                const isOpen = openFaq === idx;
-                                return (
-                                    <StaggerItem key={item.q} y={12}>
-                                        <div className="bg-card overflow-hidden rounded-2xl border transition-colors">
-                                            <button
-                                                type="button"
-                                                onClick={() => setOpenFaq(isOpen ? null : idx)}
-                                                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium"
-                                            >
-                                                <span>{item.q}</span>
-                                                <motion.span
-                                                    animate={{ rotate: isOpen ? 180 : 0 }}
-                                                    transition={{ duration: 0.28, ease: MOVARA_EASE }}
-                                                >
-                                                    <ChevronDown className="text-muted-foreground size-4 shrink-0" />
-                                                </motion.span>
-                                            </button>
-                                            <AnimatePresence initial={false}>
-                                                {isOpen && (
-                                                    <motion.div
-                                                        initial={{ height: 0, opacity: 0 }}
-                                                        animate={{ height: 'auto', opacity: 1 }}
-                                                        exit={{ height: 0, opacity: 0 }}
-                                                        transition={{ duration: 0.3, ease: MOVARA_EASE }}
-                                                        className="overflow-hidden"
-                                                    >
-                                                        <div className="text-muted-foreground border-border border-t px-5 py-4 text-xs leading-relaxed">
-                                                            {item.a}
-                                                        </div>
-                                                    </motion.div>
-                                                )}
-                                            </AnimatePresence>
+                                    <div className="space-y-2 text-sm tabular-nums">
+                                        <div className="flex justify-between">
+                                            <span className="text-muted-foreground">
+                                                {days} hari × Rp {selectedTier.rate.toLocaleString('id-ID')}
+                                            </span>
+                                            <span>Rp {subtotal.toLocaleString('id-ID')}</span>
                                         </div>
-                                    </StaggerItem>
-                                );
-                            })}
-                        </StaggerContainer>
-                    </section>
+                                        {discountAmount > 0 && (
+                                            <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                                                <span>Diskon Member ({selectedMember.discount}%)</span>
+                                                <span>- Rp {discountAmount.toLocaleString('id-ID')}</span>
+                                            </div>
+                                        )}
+                                        <div className="flex items-baseline justify-between border-t pt-3">
+                                            <span className="font-semibold">Perkiraan Total</span>
+                                            <span className="text-2xl font-semibold tracking-tight">
+                                                Rp {estimatedTotal.toLocaleString('id-ID')}
+                                            </span>
+                                        </div>
+                                    </div>
 
-                    {/* FINAL CONVERSION CTA */}
-                    <FadeInUp>
-                        <section className="border-border relative overflow-hidden rounded-3xl border bg-neutral-950 p-8 text-center text-neutral-50 shadow-xl sm:p-12">
-                            <img
-                                src="/images/movara/auth-backdrop.jpg"
-                                alt="Siap berangkat bersama MOVARA"
-                                className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
-                            />
-                            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-neutral-950/95 via-neutral-950/75 to-neutral-950/85" />
-                            <div className="relative z-10 mx-auto max-w-2xl space-y-5">
-                                <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl md:text-4xl">
-                                    Siap Berangkat Lebih Nyaman Hari Ini?
-                                </h2>
-                                <p className="text-sm leading-relaxed text-neutral-300 sm:text-base">
-                                    Daftar akun gratis dalam hitungan detik, lihat ketersediaan mobil di cabang terdekat, dan pesan perjalanan Anda tanpa ribet.
-                                </p>
-                                <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-                                    {auth.user ? (
-                                        <Button asChild size="lg" className="bg-white text-neutral-950 hover:bg-neutral-200">
-                                            <Link href="/catalog">
-                                                Pilih Mobil Sekarang
+                                    <div className="space-y-2 pt-1">
+                                        <Button asChild size="lg" className="h-11 w-full rounded-xl">
+                                            <Link href={auth.user ? `/catalog?days=${days}` : '/register'}>
+                                                {auth.user ? 'Lanjut Pilih Unit di Katalog' : 'Daftar & Pesan Sekarang'}
                                                 <ArrowRight className="size-4" />
                                             </Link>
                                         </Button>
-                                    ) : (
-                                        <>
-                                            <Button asChild size="lg" className="bg-white text-neutral-950 hover:bg-neutral-200">
-                                                <Link href="/register">
-                                                    Daftar Akun Gratis
-                                                    <ArrowRight className="size-4" />
-                                                </Link>
-                                            </Button>
-                                            <Button
-                                                asChild
-                                                variant="outline"
-                                                size="lg"
-                                                className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                                        <Button asChild size="sm" variant="outline" className="h-10 w-full rounded-xl">
+                                            <a
+                                                href={buildWhatsAppUrl(
+                                                    `Halo MOVARA, saya ingin menanyakan ketersediaan ${selectedTier.label} untuk sewa ${days} hari.`,
+                                                )}
+                                                target="_blank"
+                                                rel="noreferrer"
                                             >
-                                                <Link href="/login">Sudah Punya Akun? Masuk</Link>
-                                            </Button>
-                                        </>
-                                    )}
+                                                <MessageCircle className="size-4 text-emerald-600" />
+                                                Konsultasi via WhatsApp
+                                            </a>
+                                        </Button>
+                                    </div>
+                                </div>
+                            </div>
+                        </FadeInUp>
+                    </section>
+
+                    {/* SECTION 3: ALUR SEWA & STANDAR LAYANAN (ASYMMETRIC SPLIT) */}
+                    <section id="cara-sewa" className="scroll-mt-24 grid gap-10 lg:grid-cols-12">
+                        <FadeInUp className="space-y-6 lg:col-span-6">
+                            <div className="space-y-2">
+                                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Cara Sewa di MOVARA</h2>
+                                <p className="text-muted-foreground text-sm leading-relaxed">
+                                    Empat langkah ringkas dari pendaftaran hingga mengambil kunci di cabang.
+                                </p>
+                            </div>
+
+                            <div className="divide-y rounded-2xl border bg-card">
+                                {STEPS.map((step) => (
+                                    <div key={step.num} className="flex items-start gap-4 p-5">
+                                        <span className="text-primary font-mono text-sm font-bold">{step.num}</span>
+                                        <div className="space-y-1">
+                                            <h3 className="text-sm font-semibold">{step.title}</h3>
+                                            <p className="text-muted-foreground text-xs leading-relaxed">{step.desc}</p>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </FadeInUp>
+
+                        <FadeInUp delay={0.08} className="space-y-6 lg:col-span-6">
+                            <div className="space-y-2">
+                                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Standar Operasional Kami</h2>
+                                <p className="text-muted-foreground text-sm leading-relaxed">
+                                    Setiap perjalanan didukung sistem operasional terpadu antara pelanggan, meja cabang, keuangan, dan bengkel.
+                                </p>
+                            </div>
+
+                            <div className="grid gap-3.5 sm:grid-cols-2">
+                                {GUARANTEES.map((g) => (
+                                    <div key={g.title} className="metric-card-surface space-y-2.5 rounded-2xl border p-5">
+                                        <div className="bg-primary/10 text-primary flex size-9 items-center justify-center rounded-xl">
+                                            <g.icon className="size-4" />
+                                        </div>
+                                        <h3 className="text-sm font-semibold">{g.title}</h3>
+                                        <p className="text-muted-foreground text-xs leading-relaxed">{g.desc}</p>
+                                    </div>
+                                ))}
+                            </div>
+                        </FadeInUp>
+                    </section>
+
+                    {/* SECTION 4: FAQ */}
+                    <section id="faq" className="mx-auto w-full max-w-3xl scroll-mt-24 space-y-6">
+                        <FadeInUp>
+                            <div className="space-y-1.5 text-center">
+                                <h2 className="text-2xl font-semibold tracking-tight sm:text-3xl">Pertanyaan yang Sering Diajukan</h2>
+                                <p className="text-muted-foreground text-sm">Informasi penting seputar syarat sewa, pembayaran, dan perubahan jadwal.</p>
+                            </div>
+                        </FadeInUp>
+
+                        <div className="divide-y overflow-hidden rounded-2xl border bg-card">
+                            {FAQS.map((item, idx) => {
+                                const isOpen = openFaq === idx;
+                                return (
+                                    <div key={item.q}>
+                                        <button
+                                            type="button"
+                                            onClick={() => setOpenFaq(isOpen ? null : idx)}
+                                            className="hover:bg-muted/40 flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium transition-colors"
+                                        >
+                                            <span>{item.q}</span>
+                                            <ChevronDown
+                                                className={`text-muted-foreground size-4 shrink-0 transition-transform duration-200 ${
+                                                    isOpen ? 'rotate-180' : ''
+                                                }`}
+                                            />
+                                        </button>
+                                        <AnimatePresence initial={false}>
+                                            {isOpen && (
+                                                <motion.div
+                                                    initial={{ height: 0, opacity: 0 }}
+                                                    animate={{ height: 'auto', opacity: 1 }}
+                                                    exit={{ height: 0, opacity: 0 }}
+                                                    transition={{ duration: 0.22, ease: MOVARA_EASE }}
+                                                    className="overflow-hidden"
+                                                >
+                                                    <p className="text-muted-foreground px-5 pb-4 text-xs leading-relaxed">{item.a}</p>
+                                                </motion.div>
+                                            )}
+                                        </AnimatePresence>
+                                    </div>
+                                );
+                            })}
+                        </div>
+                    </section>
+
+                    {/* SECTION 5: CLOSING EDITORIAL CTA */}
+                    <FadeInUp>
+                        <section className="relative overflow-hidden rounded-3xl bg-neutral-950 px-6 py-12 text-neutral-50 sm:px-12 sm:py-14">
+                            <div className="relative z-10 flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+                                <div className="max-w-xl space-y-2">
+                                    <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                                        Siap Memulai Perjalanan Anda Hari Ini?
+                                    </h2>
+                                    <p className="text-sm leading-relaxed text-neutral-300">
+                                        Buat akun pelanggan secara gratis, verifikasi dokumen sekali saja, dan nikmati kemudahan pesan mobil di cabang Makassar &amp; Gowa.
+                                    </p>
+                                </div>
+                                <div className="flex flex-wrap items-center gap-3">
+                                    <Button asChild size="lg" className="h-11 rounded-xl px-6 font-semibold">
+                                        <Link href={primaryHref}>
+                                            {auth.user ? 'Buka Katalog Armada' : 'Daftar Sekarang'}
+                                            <ArrowRight className="size-4" />
+                                        </Link>
+                                    </Button>
+                                    <Button
+                                        asChild
+                                        size="lg"
+                                        variant="outline"
+                                        className="h-11 rounded-xl border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                                    >
+                                        <a
+                                            href={buildWhatsAppUrl('Halo MOVARA, saya ingin menanyakan informasi penyewaan mobil.')}
+                                            target="_blank"
+                                            rel="noreferrer"
+                                        >
+                                            <MessageCircle className="size-4" />
+                                            WhatsApp CS
+                                        </a>
+                                    </Button>
                                 </div>
                             </div>
                         </section>
                     </FadeInUp>
                 </main>
 
-                <footer className="border-border mt-12 border-t py-8">
-                    <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 text-xs sm:flex-row sm:px-6">
-                        <div className="flex items-center gap-2 text-foreground font-semibold">
+                {/* FOOTER */}
+                <footer className="border-border border-t">
+                    <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs sm:flex-row sm:px-6">
+                        <div className="flex items-center gap-2 font-medium text-foreground">
                             <span>MOVARA</span>
-                            <span className="text-muted-foreground font-normal">• Layanan Sewa Kendaraan Multi-Cabang</span>
+                            <span className="text-muted-foreground font-normal">• Cabang Makassar &amp; Gowa</span>
                         </div>
-                        <div className="flex flex-wrap items-center gap-5">
-                            <a href="#armada" className="hover:text-foreground">
-                                Pilihan Armada
-                            </a>
-                            <a href="#keunggulan" className="hover:text-foreground">
-                                Keunggulan
-                            </a>
-                            <a href="#cara-sewa" className="hover:text-foreground">
-                                Cara Sewa
-                            </a>
-                            <Link href="/login" className="hover:text-foreground">
-                                Masuk
-                            </Link>
-                            <Link href="/register" className="hover:text-foreground">
-                                Daftar
-                            </Link>
-                        </div>
+                        <div>© {new Date().getFullYear()} MOVARA — Vehicle Rental Management System.</div>
                     </div>
                 </footer>
             </div>
