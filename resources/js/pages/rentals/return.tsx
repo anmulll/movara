@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, usePage } from '@inertiajs/react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2, Upload } from 'lucide-react';
 import { useState } from 'react';
 
 interface DamageDraft {
@@ -161,14 +161,14 @@ export default function RentalsReturn({
                     </Alert>
                 )}
 
-                <Card className="max-w-3xl">
-                    <CardHeader>
-                        <CardTitle className="text-base">Inspeksi Pengembalian</CardTitle>
+                <Card className="metric-card-surface max-w-3xl rounded-2xl">
+                    <CardHeader className="border-b pb-4">
+                        <CardTitle className="text-base">Pemeriksaan Pengembalian Kendaraan</CardTitle>
                         <CardDescription>
-                            Odometer awal: {rental.start_odometer_km.toLocaleString('id-ID')} km. Wajib unggah minimal 1 foto kondisi saat kembali.
+                            Odometer awal: <strong className="tabular-nums">{rental.start_odometer_km.toLocaleString('id-ID')} km</strong>. Wajib unggah minimal 1 foto kondisi saat kembali.
                         </CardDescription>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="pt-5">
                         <form onSubmit={submit} className="space-y-6">
                             {pageErrors.rental && (
                                 <Alert variant="destructive">
@@ -177,22 +177,28 @@ export default function RentalsReturn({
                             )}
 
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <div>
+                                <div className="space-y-1.5">
                                     <Label htmlFor="odometer_km">Odometer Akhir (km)</Label>
                                     <Input
                                         id="odometer_km"
                                         type="number"
+                                        className="h-10 tabular-nums"
                                         min={rental.start_odometer_km}
                                         value={odometerKm}
                                         onChange={(e) => setOdometerKm(e.target.value)}
                                         required
                                     />
+                                    {Number(odometerKm) >= rental.start_odometer_km && (
+                                        <div className="text-muted-foreground text-[11px] tabular-nums">
+                                            Jarak tempuh perjalanan: +{(Number(odometerKm) - rental.start_odometer_km).toLocaleString('id-ID')} km
+                                        </div>
+                                    )}
                                     <InputError message={pageErrors.odometer_km} />
                                 </div>
-                                <div>
+                                <div className="space-y-1.5">
                                     <Label>Cabang Pengembalian</Label>
                                     <Select value={returnBranchId} onValueChange={setReturnBranchId}>
-                                        <SelectTrigger>
+                                        <SelectTrigger className="h-10">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -208,10 +214,10 @@ export default function RentalsReturn({
                             </div>
 
                             <div className="grid gap-4 sm:grid-cols-2">
-                                <div>
+                                <div className="space-y-1.5">
                                     <Label>Kondisi Kendaraan</Label>
                                     <Select value={condition} onValueChange={setCondition}>
-                                        <SelectTrigger>
+                                        <SelectTrigger className="h-10">
                                             <SelectValue />
                                         </SelectTrigger>
                                         <SelectContent>
@@ -224,30 +230,67 @@ export default function RentalsReturn({
                                     </Select>
                                     <InputError message={pageErrors.condition} />
                                 </div>
-                                <div>
-                                    <Label htmlFor="fuel">BBM (%)</Label>
-                                    <Input
-                                        id="fuel"
-                                        type="number"
-                                        min={0}
-                                        max={100}
-                                        value={fuelLevel}
-                                        onChange={(e) => setFuelLevel(e.target.value)}
-                                    />
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="fuel">Level Bahan Bakar (%)</Label>
+                                    <div className="flex items-center gap-1.5">
+                                        {['25', '50', '75', '100'].map((pct) => (
+                                            <button
+                                                key={pct}
+                                                type="button"
+                                                onClick={() => setFuelLevel(pct)}
+                                                className={`rounded-lg border px-2.5 py-2 text-xs font-medium transition-colors ${
+                                                    fuelLevel === pct
+                                                        ? 'border-primary bg-primary text-primary-foreground'
+                                                        : 'border-border text-muted-foreground hover:bg-muted'
+                                                }`}
+                                            >
+                                                {pct}%
+                                            </button>
+                                        ))}
+                                        <Input
+                                            id="fuel"
+                                            type="number"
+                                            min={0}
+                                            max={100}
+                                            value={fuelLevel}
+                                            onChange={(e) => setFuelLevel(e.target.value)}
+                                            className="h-10 w-20 text-xs tabular-nums"
+                                        />
+                                    </div>
                                     <InputError message={pageErrors.fuel_level_percent} />
                                 </div>
                             </div>
 
-                            <div>
+                            <div className="space-y-2">
                                 <Label htmlFor="photos">Foto Kondisi Pengembalian (min. 1 foto)</Label>
-                                <Input
-                                    id="photos"
-                                    type="file"
-                                    multiple
-                                    accept=".jpg,.jpeg,.png,.webp"
-                                    onChange={(e) => setPhotos(Array.from(e.target.files ?? []))}
-                                    required
-                                />
+                                <label
+                                    htmlFor="photos"
+                                    className="hover:bg-muted/50 border-border flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed p-5 text-center transition-colors"
+                                >
+                                    <Upload className="text-muted-foreground size-5" />
+                                    {photos.length > 0 ? (
+                                        <>
+                                            <span className="text-sm font-medium">{photos.length} foto siap diunggah</span>
+                                            <span className="text-muted-foreground max-w-md truncate text-xs">
+                                                {photos.map((f) => f.name).join(', ')}
+                                            </span>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <span className="text-sm font-medium">Klik untuk memilih foto pengembalian</span>
+                                            <span className="text-muted-foreground text-xs">JPG, PNG, atau WebP (bisa pilih beberapa foto)</span>
+                                        </>
+                                    )}
+                                    <input
+                                        id="photos"
+                                        type="file"
+                                        multiple
+                                        accept=".jpg,.jpeg,.png,.webp"
+                                        className="sr-only"
+                                        onChange={(e) => setPhotos(Array.from(e.target.files ?? []))}
+                                        required
+                                    />
+                                </label>
                                 <InputError message={pageErrors.photos} />
                             </div>
 

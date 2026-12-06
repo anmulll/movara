@@ -143,7 +143,8 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
                     <Input
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Cari kode booking, rental, plat..."
+                        placeholder="Cari kode pesanan, sewa, atau plat..."
+                        aria-label="Cari kode pesanan, sewa, atau plat"
                         className="h-9 pl-8 text-xs"
                     />
                 </div>
@@ -151,28 +152,28 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
 
             <div className={`grid gap-4 ${tab === 'all' ? 'lg:grid-cols-2' : 'grid-cols-1'}`}>
                 {(tab === 'all' || tab === 'pickup') && (
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
+                    <Card className="rounded-2xl">
+                        <CardHeader className="flex flex-row items-center justify-between border-b pb-3.5">
                             <div>
-                                <CardTitle className="text-base">Antrean Serah Terima (Pickup)</CardTitle>
-                                <CardDescription>Reservasi terkonfirmasi yang siap diserahkan.</CardDescription>
+                                <CardTitle className="text-base">Antrean Serah Terima</CardTitle>
+                                <CardDescription>Pesanan terkonfirmasi yang siap diserahkan kepada pelanggan.</CardDescription>
                             </div>
-                            <Link href="/reservations" className="text-muted-foreground hover:text-foreground text-xs">
-                                Semua →
+                            <Link href="/reservations" className="text-primary text-xs font-medium hover:underline">
+                                Lihat semua →
                             </Link>
                         </CardHeader>
-                        <CardContent className="space-y-2.5">
+                        <CardContent className="space-y-2.5 pt-4">
                             {filteredPickup.length === 0 ? (
-                                <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada antrean pickup cocok.</p>
+                                <p className="text-muted-foreground py-6 text-center text-sm">Tidak ada antrean serah terima yang cocok.</p>
                             ) : (
                                 filteredPickup.map((item) => (
-                                    <div key={item.id} className="hover:bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 transition-colors">
+                                    <div key={item.id} className="hover:bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3.5 transition-colors">
                                         <div>
-                                            <div className="text-sm font-medium">{item.booking_code} — {item.vehicle_label}</div>
+                                            <div className="text-sm font-semibold">{item.booking_code} — {item.vehicle_label}</div>
                                             <div className="text-muted-foreground text-xs">{item.branch_name} • Mulai {item.start_at}</div>
                                         </div>
-                                        <Button asChild size="sm">
-                                            <Link href={`/reservations/${item.id}/pickup`}>Mulai Pickup</Link>
+                                        <Button asChild size="sm" className="rounded-xl">
+                                            <Link href={`/reservations/${item.id}/pickup`}>Mulai Serah Terima</Link>
                                         </Button>
                                     </div>
                                 ))
@@ -182,31 +183,31 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
                 )}
 
                 {(tab === 'all' || tab === 'active') && (
-                    <Card>
-                        <CardHeader className="flex flex-row items-center justify-between">
+                    <Card className="rounded-2xl">
+                        <CardHeader className="flex flex-row items-center justify-between border-b pb-3.5">
                             <div>
-                                <CardTitle className="text-base">Rental Sedang Berjalan</CardTitle>
-                                <CardDescription>Catat pengembalian &amp; inspeksi saat unit kembali.</CardDescription>
+                                <CardTitle className="text-base">Sewa Sedang Berjalan</CardTitle>
+                                <CardDescription>Catat pengembalian &amp; pengecekan kondisi saat unit kembali.</CardDescription>
                             </div>
-                            <Link href="/rentals" className="text-muted-foreground hover:text-foreground text-xs">
-                                Semua →
+                            <Link href="/rentals" className="text-primary text-xs font-medium hover:underline">
+                                Lihat semua →
                             </Link>
                         </CardHeader>
-                        <CardContent className="space-y-2.5">
+                        <CardContent className="space-y-2.5 pt-4">
                             {filteredActive.length === 0 ? (
-                                <p className="text-muted-foreground py-4 text-center text-sm">Tidak ada rental aktif cocok.</p>
+                                <p className="text-muted-foreground py-6 text-center text-sm">Tidak ada transaksi sewa aktif yang cocok.</p>
                             ) : (
                                 filteredActive.map((rt) => (
-                                    <div key={rt.id} className="hover:bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 transition-colors">
+                                    <div key={rt.id} className="hover:bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3.5 transition-colors">
                                         <div>
                                             <div className="flex items-center gap-2">
-                                                <span className="text-sm font-medium">{rt.rental_code}</span>
+                                                <span className="text-sm font-semibold">{rt.rental_code}</span>
                                                 {rt.is_late && <StatusBadge status="overdue" label="Terlambat" />}
                                             </div>
                                             <div className="text-muted-foreground text-xs">{rt.vehicle_label} • Kembali {rt.scheduled_end_at}</div>
                                         </div>
-                                        <Button asChild size="sm" variant="outline">
-                                            <Link href={`/rentals/${rt.id}/return`}>Catat Return</Link>
+                                        <Button asChild size="sm" variant="outline" className="rounded-xl">
+                                            <Link href={`/rentals/${rt.id}/return`}>Catat Pengembalian</Link>
                                         </Button>
                                     </div>
                                 ))
