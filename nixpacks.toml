@@ -1,5 +1,5 @@
 [phases.setup]
-nixPkgs = ["php83", "php83Extensions.bcmath", "php83Extensions.pdo_mysql", "php83Extensions.redis", "nodejs_22"]
+nixPkgs = ["php83", "php83Packages.composer", "php83Extensions.bcmath", "php83Extensions.pdo_mysql", "php83Extensions.redis", "nodejs_22"]
 
 [phases.install]
 cmds = [
