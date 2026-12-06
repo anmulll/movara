@@ -31,6 +31,7 @@ Route::post('webhooks/doku/notification', [DokuWebhookController::class, 'handle
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('catalog', CatalogController::class)->name('catalog.index');
+    Route::get('catalog/{vehicle}', [CatalogController::class, 'show'])->name('catalog.show');
 
     Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
     Route::get('reservations/create', [ReservationController::class, 'create'])->name('reservations.create');

@@ -3,7 +3,6 @@ import { MOVARA_EASE } from '@/components/motion-primitives';
 import { EmptyState, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
@@ -88,7 +87,6 @@ export default function CatalogIndex({
     const [onlyAvailable, setOnlyAvailable] = useState(false);
     const [sortBy, setSortBy] = useState<'cheapest' | 'expensive' | 'newest'>('cheapest');
     const [days, setDays] = useState(Math.min(14, Math.max(1, Number(urlParams?.get('days') ?? 3) || 3)));
-    const [detailVehicle, setDetailVehicle] = useState<CatalogVehicle | null>(null);
 
     const discountPct = customerContext.membership_discount || 0;
 
@@ -409,30 +407,32 @@ export default function CatalogIndex({
                                         >
                                             <Card className="interactive-card group flex w-full flex-col justify-between overflow-hidden rounded-2xl border">
                                                 <div>
-                                                    <div className="relative">
-                                                        <VehicleVisual
-                                                            categoryCode={v.category_code}
-                                                            alt={`${v.brand} ${v.model}`}
-                                                            className="h-48 w-full border-b"
-                                                        />
-                                                        <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md">
-                                                            {v.category_name}
-                                                        </span>
-                                                        <div className="absolute top-3 right-3">
-                                                            <StatusBadge
-                                                                status={v.status}
-                                                                label={isAvailable ? 'Tersedia' : 'Sedang Disewa'}
+                                                    <Link href={`/catalog/${v.id}?days=${days}`} className="block">
+                                                        <div className="relative">
+                                                            <VehicleVisual
+                                                                categoryCode={v.category_code}
+                                                                alt={`${v.brand} ${v.model}`}
+                                                                className="h-48 w-full border-b"
                                                             />
+                                                            <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md">
+                                                                {v.category_name}
+                                                            </span>
+                                                            <div className="absolute top-3 right-3">
+                                                                <StatusBadge
+                                                                    status={v.status}
+                                                                    label={isAvailable ? 'Tersedia' : 'Sedang Disewa'}
+                                                                />
+                                                            </div>
                                                         </div>
-                                                    </div>
+                                                    </Link>
 
                                                     <CardHeader className="pb-3">
-                                                        <div className="mb-2">
+                                                        <Link href={`/catalog/${v.id}?days=${days}`} className="mb-2 block hover:opacity-80">
                                                             <div className="text-muted-foreground text-xs">
                                                                 {v.brand} • Tahun {v.year}
                                                             </div>
                                                             <CardTitle className="text-lg font-semibold tracking-tight">{v.model}</CardTitle>
-                                                        </div>
+                                                        </Link>
                                                         <div className="text-muted-foreground grid grid-cols-2 gap-1.5 text-xs">
                                                             <span className="bg-muted/50 inline-flex items-center gap-1.5 rounded-lg px-2 py-1">
                                                                 <MapPin className="size-3.5 shrink-0" />
@@ -468,12 +468,12 @@ export default function CatalogIndex({
                                                     </div>
 
                                                     <div className="grid grid-cols-2 gap-2">
-                                                        <Button type="button" size="sm" variant="outline" onClick={() => setDetailVehicle(v)}>
-                                                            Lihat Detail
+                                                        <Button asChild size="sm" variant="outline">
+                                                            <Link href={`/catalog/${v.id}?days=${days}`}>Lihat Detail</Link>
                                                         </Button>
                                                         {isAvailable ? (
                                                             <Button asChild size="sm">
-                                                                <Link href={`/reservations/create?vehicle_id=${v.id}&branch_id=${v.branch_id}`}>
+                                                                <Link href={`/catalog/${v.id}?days=${days}`}>
                                                                     Pesan Mobil
                                                                     <ArrowRight className="size-3.5" />
                                                                 </Link>
@@ -493,101 +493,6 @@ export default function CatalogIndex({
                         )}
                     </div>
                 </div>
-
-                {/* DETAIL VEHICLE MODAL */}
-                <Dialog open={detailVehicle !== null} onOpenChange={(o) => !o && setDetailVehicle(null)}>
-                    <DialogContent className="overflow-hidden p-0 sm:max-w-lg">
-                        {detailVehicle &&
-                            (() => {
-                                const est = calcEstimate(detailVehicle.daily_rate);
-                                return (
-                                    <>
-                                        <VehicleVisual
-                                            categoryCode={detailVehicle.category_code}
-                                            alt={`${detailVehicle.brand} ${detailVehicle.model}`}
-                                            className="h-48 w-full border-b"
-                                        />
-                                        <div className="space-y-4 p-6">
-                                            <DialogHeader>
-                                                <div className="flex items-center gap-2">
-                                                    <DialogTitle>
-                                                        {detailVehicle.brand} {detailVehicle.model} ({detailVehicle.year})
-                                                    </DialogTitle>
-                                                    <StatusBadge
-                                                        status={detailVehicle.status}
-                                                        label={detailVehicle.status === 'available' ? 'Tersedia' : 'Sedang Disewa'}
-                                                    />
-                                                </div>
-                                                <DialogDescription>
-                                                    {detailVehicle.category_name} • {detailVehicle.branch_name} • Kode {detailVehicle.vehicle_code}
-                                                </DialogDescription>
-                                            </DialogHeader>
-
-                                            <div className="space-y-4 text-sm">
-                                                <div className="grid grid-cols-2 gap-3 rounded-xl border p-3.5 text-xs">
-                                                    <div>
-                                                        <span className="text-muted-foreground block">Transmisi</span>
-                                                        <span className="font-medium capitalize">{detailVehicle.transmission}</span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-muted-foreground block">Kapasitas</span>
-                                                        <span className="font-medium">{detailVehicle.seat_capacity} Penumpang</span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-muted-foreground block">Odometer</span>
-                                                        <span className="font-medium tabular-nums">
-                                                            {detailVehicle.odometer_km.toLocaleString('id-ID')} km
-                                                        </span>
-                                                    </div>
-                                                    <div>
-                                                        <span className="text-muted-foreground block">Kondisi Unit</span>
-                                                        <span className="font-medium capitalize">{detailVehicle.condition.replace('_', ' ')}</span>
-                                                    </div>
-                                                </div>
-
-                                                <div className="bg-muted/60 space-y-1.5 rounded-xl border p-4 text-xs">
-                                                    <div className="flex justify-between">
-                                                        <span className="text-muted-foreground">
-                                                            Tarif {days} hari × Rp {detailVehicle.daily_rate.toLocaleString('id-ID')}
-                                                        </span>
-                                                        <span className="tabular-nums">Rp {est.subtotal.toLocaleString('id-ID')}</span>
-                                                    </div>
-                                                    {est.discount > 0 && (
-                                                        <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
-                                                            <span>
-                                                                Diskon {customerContext.membership_name} ({discountPct}%)
-                                                            </span>
-                                                            <span className="tabular-nums">- Rp {est.discount.toLocaleString('id-ID')}</span>
-                                                        </div>
-                                                    )}
-                                                    <div className="flex justify-between border-t pt-2 text-sm font-semibold">
-                                                        <span>Estimasi Total</span>
-                                                        <span className="tabular-nums">Rp {est.total.toLocaleString('id-ID')}</span>
-                                                    </div>
-                                                </div>
-                                            </div>
-
-                                            <DialogFooter>
-                                                <Button type="button" variant="outline" onClick={() => setDetailVehicle(null)}>
-                                                    Tutup
-                                                </Button>
-                                                {detailVehicle.status === 'available' && (
-                                                    <Button asChild>
-                                                        <Link
-                                                            href={`/reservations/create?vehicle_id=${detailVehicle.id}&branch_id=${detailVehicle.branch_id}`}
-                                                        >
-                                                            Pesan Mobil Ini
-                                                            <ArrowRight className="size-4" />
-                                                        </Link>
-                                                    </Button>
-                                                )}
-                                            </DialogFooter>
-                                        </div>
-                                    </>
-                                );
-                            })()}
-                    </DialogContent>
-                </Dialog>
             </div>
         </AppLayout>
     );

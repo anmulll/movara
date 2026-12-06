@@ -44,8 +44,9 @@ export default function ReservationsCreate({
     const roles = auth?.roles ?? [];
     const isCustomerOnly = roles.includes('Customer') && !roles.some((r) => STAFF_ROLES.has(r));
 
-    const defaultStart = new Date(Date.now() + 86400000).toISOString().slice(0, 16);
-    const defaultEnd = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16);
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const defaultStart = urlParams?.get('start_at') || new Date(Date.now() + 86400000).toISOString().slice(0, 16);
+    const defaultEnd = urlParams?.get('end_at') || new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 16);
 
     const initialVehicle =
         preselected?.vehicle_id && vehicles.some((v) => String(v.id) === preselected.vehicle_id)
@@ -59,12 +60,15 @@ export default function ReservationsCreate({
             : branches[0]
               ? String(branches[0].id)
               : '';
+    const queryReturnBranch = urlParams?.get('return_branch_id');
+    const initialReturnBranch =
+        queryReturnBranch && branches.some((b) => String(b.id) === queryReturnBranch) ? queryReturnBranch : initialBranch;
 
     const { data, setData, post, processing, errors } = useForm({
         customer_id: customers[0] ? String(customers[0].id) : '',
         vehicle_id: initialVehicle,
         branch_id: initialBranch,
-        return_branch_id: initialBranch,
+        return_branch_id: initialReturnBranch,
         start_at: defaultStart,
         end_at: defaultEnd,
     });
@@ -96,24 +100,39 @@ export default function ReservationsCreate({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={isCustomerOnly ? 'Pesan Armada — MOVARA' : 'Buat Booking'} />
-            <PageShell className={isCustomerOnly ? 'max-w-5xl' : undefined}>
+            <PageShell className={isCustomerOnly ? 'max-w-6xl' : undefined}>
+                {isCustomerOnly && (
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <Button asChild variant="ghost" size="sm" className="-ml-2">
+                            <Link href={data.vehicle_id ? `/catalog/${data.vehicle_id}` : '/catalog'}>
+                                <ArrowLeft className="size-4" />
+                                Kembali ke Detail Mobil
+                            </Link>
+                        </Button>
+                        <ol className="flex items-center gap-2 text-xs">
+                            <li className="bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 inline-flex items-center gap-1 rounded-full px-3 py-1 font-medium">
+                                <CheckCircle2 className="size-3.5" />
+                                <span>1. Detail &amp; Jadwal</span>
+                            </li>
+                            <span className="text-muted-foreground">→</span>
+                            <li className="bg-primary text-primary-foreground inline-flex items-center gap-1 rounded-full px-3 py-1 font-medium">
+                                <span>2. Konfirmasi Pesanan</span>
+                            </li>
+                            <span className="text-muted-foreground">→</span>
+                            <li className="bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-full px-3 py-1">
+                                <span>3. Pembayaran</span>
+                            </li>
+                        </ol>
+                    </div>
+                )}
                 <PageHeader
-                    title={isCustomerOnly ? 'Selesaikan Pemesanan Anda' : 'Buat Reservasi Baru'}
+                    title={isCustomerOnly ? 'Konfirmasi Pemesanan Anda' : 'Buat Reservasi Baru'}
                     description={
                         isCustomerOnly
-                            ? 'Konfirmasi pilihan mobil, cabang pickup/return, serta jadwal perjalanan Anda.'
-                            : 'Validasi kelayakan customer & kendaraan, cegah double booking, hitung harga otomatis, dan nilai risiko transaksi.'
+                            ? 'Periksa kembali mobil pilihan, cabang pengambilan & pengembalian, serta jadwal perjalanan Anda.'
+                            : 'Validasi kelayakan pelanggan & kendaraan, cegah bentrok jadwal, hitung tarif otomatis, dan periksa risiko transaksi.'
                     }
-                    actions={
-                        isCustomerOnly ? (
-                            <Button asChild size="sm" variant="outline" className="rounded-full">
-                                <Link href="/catalog">
-                                    <ArrowLeft className="size-4" />
-                                    Kembali ke Katalog
-                                </Link>
-                            </Button>
-                        ) : undefined
-                    }
+                    actions={undefined}
                 />
 
                 {(vehicles.length === 0 || customers.length === 0) && (

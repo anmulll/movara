@@ -322,25 +322,27 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                 >
                                     <Card className="interactive-card group flex w-full flex-col justify-between overflow-hidden rounded-2xl border">
                                         <div>
-                                            <div className="relative">
-                                                <VehicleVisual
-                                                    categoryCode={guessCategoryCode(v.category_name)}
-                                                    alt={`${v.brand} ${v.model}`}
-                                                    className="h-52 w-full border-b"
-                                                />
-                                                <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md">
-                                                    {v.category_name}
-                                                </span>
-                                                <span className="bg-background/90 border-border absolute top-3 right-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums backdrop-blur-md">
-                                                    {v.year}
-                                                </span>
-                                            </div>
+                                            <Link href={`/catalog/${v.id}`} className="block">
+                                                <div className="relative">
+                                                    <VehicleVisual
+                                                        categoryCode={guessCategoryCode(v.category_name)}
+                                                        alt={`${v.brand} ${v.model}`}
+                                                        className="h-52 w-full border-b"
+                                                    />
+                                                    <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-md">
+                                                        {v.category_name}
+                                                    </span>
+                                                    <span className="bg-background/90 border-border absolute top-3 right-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tabular-nums backdrop-blur-md">
+                                                        {v.year}
+                                                    </span>
+                                                </div>
+                                            </Link>
 
                                             <div className="space-y-3 p-5">
-                                                <div>
+                                                <Link href={`/catalog/${v.id}`} className="block hover:opacity-80">
                                                     <div className="text-muted-foreground text-xs">{v.brand}</div>
                                                     <h3 className="text-lg font-semibold tracking-tight">{v.model}</h3>
-                                                </div>
+                                                </Link>
                                                 <div className="text-muted-foreground flex flex-wrap gap-2 text-xs">
                                                     <span className="bg-muted/60 inline-flex items-center gap-1 rounded-lg px-2.5 py-1">
                                                         <MapPin className="size-3.5" /> {v.branch_name}
@@ -360,10 +362,8 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                                 </div>
                                             </div>
                                             <Button asChild size="sm" className="rounded-full px-4">
-                                                <Link
-                                                    href={`/reservations/create?vehicle_id=${v.id}${v.branch_id ? `&branch_id=${v.branch_id}` : ''}`}
-                                                >
-                                                    Pesan
+                                                <Link href={`/catalog/${v.id}`}>
+                                                    Lihat &amp; Pesan
                                                     <ArrowRight className="size-3.5" />
                                                 </Link>
                                             </Button>
