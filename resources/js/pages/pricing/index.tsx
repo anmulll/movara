@@ -39,7 +39,7 @@ interface SimulationResult {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Dynamic Pricing', href: '/pricing' },
+    { title: 'Tarif Otomatis', href: '/pricing' },
 ];
 
 export default function PricingIndex({
@@ -94,7 +94,7 @@ export default function PricingIndex({
                     <StatCard label="Metode Hitung" value="Otomatis Bertingkat" />
                 </div>
                 {!hasActiveRule && (
-                    <Alert>
+                    <Alert className="rounded-2xl">
                         <AlertTriangle className="h-4 w-4" />
                         <AlertDescription>
                             Seluruh <strong>Aturan Tarif</strong> saat ini masih berstatus <strong>Draf</strong> dan menunggu persetujuan tim.
@@ -104,66 +104,74 @@ export default function PricingIndex({
                 )}
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                    <Card>
+                    <Card className="rounded-2xl">
                         <CardHeader>
                             <div className="flex items-center gap-2">
                                 <Calculator className="h-5 w-5" />
                                 <CardTitle className="text-base">Simulasi Kalkulator Harga</CardTitle>
                             </div>
-                            <CardDescription>Formula PR-007 (`multiplicative_v1`): Base × Durasi × Demand × Season − Diskon + Tambahan.</CardDescription>
+                            <CardDescription>
+                                Rumus perhitungan: Harga Dasar × Durasi × Faktor Permintaan × Faktor Musim − Diskon + Biaya Tambahan.
+                            </CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <form onSubmit={submitSimulation} className="space-y-3">
                                 <div className="grid gap-3 sm:grid-cols-2">
-                                    <div>
-                                        <Label htmlFor="base_price">Harga Dasar / Hari (IDR)</Label>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="base_price">Harga Dasar / Hari (Rp)</Label>
                                         <Input
                                             id="base_price"
                                             type="number"
+                                            className="h-10 rounded-xl tabular-nums"
                                             value={form.base_price}
                                             onChange={(e) => setForm({ ...form, base_price: e.target.value })}
                                             required
                                         />
                                     </div>
-                                    <div>
+                                    <div className="space-y-1.5">
                                         <Label htmlFor="days">Durasi (Hari)</Label>
                                         <Input
                                             id="days"
                                             type="number"
                                             min={1}
+                                            className="h-10 rounded-xl tabular-nums"
                                             value={form.days}
                                             onChange={(e) => setForm({ ...form, days: e.target.value })}
                                             required
                                         />
                                     </div>
-                                    <div>
-                                        <Label htmlFor="discount_rate">Diskon Member (0 - 1)</Label>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="discount_rate">Diskon Member (0 – 1)</Label>
                                         <Input
                                             id="discount_rate"
                                             type="number"
                                             step="0.01"
                                             min={0}
                                             max={1}
+                                            className="h-10 rounded-xl tabular-nums"
                                             value={form.discount_rate}
                                             onChange={(e) => setForm({ ...form, discount_rate: e.target.value })}
                                         />
                                     </div>
-                                    <div>
-                                        <Label htmlFor="extra_amount">Biaya Tambahan (IDR)</Label>
+                                    <div className="space-y-1.5">
+                                        <Label htmlFor="extra_amount">Biaya Tambahan (Rp)</Label>
                                         <Input
                                             id="extra_amount"
                                             type="number"
                                             min={0}
+                                            className="h-10 rounded-xl tabular-nums"
                                             value={form.extra_amount}
                                             onChange={(e) => setForm({ ...form, extra_amount: e.target.value })}
                                         />
                                     </div>
                                 </div>
-                                <Button type="submit">Hitung Simulasi</Button>
+                                <Button type="submit" className="rounded-xl">
+                                    Hitung Simulasi
+                                </Button>
                             </form>
 
                             {simulationError && (
-                                <Alert variant="destructive">
+                                <Alert variant="destructive" className="rounded-xl">
                                     <AlertDescription>{simulationError}</AlertDescription>
                                 </Alert>
                             )}
@@ -174,11 +182,13 @@ export default function PricingIndex({
                                         <div>
                                             <span className="text-muted-foreground block text-xs">Estimasi Total Akhir</span>
                                             <span className="text-muted-foreground text-xs tabular-nums">
-                                                Subtotal: {simulation.currency} {Number(simulation.subtotal).toLocaleString('id-ID')}
+                                                Subtotal: {simulation.currency === 'IDR' ? 'Rp' : simulation.currency}{' '}
+                                                {Number(simulation.subtotal).toLocaleString('id-ID')}
                                             </span>
                                         </div>
                                         <span className="text-2xl font-semibold tracking-tight tabular-nums">
-                                            {simulation.currency} {Number(simulation.total).toLocaleString('id-ID')}
+                                            {simulation.currency === 'IDR' ? 'Rp' : simulation.currency}{' '}
+                                            {Number(simulation.total).toLocaleString('id-ID')}
                                         </span>
                                     </div>
                                     <div className="space-y-2">
@@ -188,11 +198,12 @@ export default function PricingIndex({
                                                 <div>
                                                     <span className="font-mono font-semibold">{c.code}</span>
                                                     <span className="text-muted-foreground ml-2">
-                                                        (×{c.multiplier}, qty {c.quantity})
+                                                        (×{c.multiplier}, jml {c.quantity})
                                                     </span>
                                                 </div>
                                                 <span className="font-semibold tabular-nums">
-                                                    {simulation.currency} {Number(c.amount).toLocaleString('id-ID')}
+                                                    {simulation.currency === 'IDR' ? 'Rp' : simulation.currency}{' '}
+                                                    {Number(c.amount).toLocaleString('id-ID')}
                                                 </span>
                                             </div>
                                         ))}
@@ -202,27 +213,28 @@ export default function PricingIndex({
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="rounded-2xl">
                         <CardHeader>
-                            <CardTitle className="text-base">Daftar Pricing Rule Set</CardTitle>
-                            <CardDescription>Snapshot harga transaksi lama tidak berubah ketika versi rule baru diaktifkan.</CardDescription>
+                            <CardTitle className="text-base">Daftar Aturan Tarif</CardTitle>
+                            <CardDescription>Harga transaksi yang sudah tercatat tidak berubah ketika versi aturan baru diaktifkan.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-3">
                             {ruleSets.length === 0 ? (
-                                <p className="text-muted-foreground text-sm">Belum ada rule set tersimpan.</p>
+                                <p className="text-muted-foreground text-sm">Belum ada aturan tarif tersimpan.</p>
                             ) : (
                                 ruleSets.map((r) => (
-                                    <div key={r.id} className="space-y-1 rounded-xl border p-3 text-sm">
+                                    <div key={r.id} className="space-y-2 rounded-xl border p-3.5 text-sm">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="font-medium">
-                                                {r.code} v{r.version} ({r.formula_key})
+                                                {r.code} v{r.version}
                                             </span>
                                             <div className="flex items-center gap-2">
-                                                <StatusBadge status={r.is_active ? 'active' : 'draft'} label={r.is_active ? 'Aktif' : 'Draft'} />
+                                                <StatusBadge status={r.is_active ? 'active' : 'draft'} label={r.is_active ? 'Aktif' : 'Draf'} />
                                                 {!r.is_active && canManageRules && (
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
+                                                        className="rounded-xl"
                                                         onClick={() => router.post(`/pricing/rules/${r.id}/approve`)}
                                                     >
                                                         Aktifkan
@@ -230,7 +242,7 @@ export default function PricingIndex({
                                                 )}
                                             </div>
                                         </div>
-                                        <pre className="bg-muted overflow-x-auto rounded p-2 text-xs">
+                                        <pre className="bg-muted overflow-x-auto rounded-lg p-2.5 text-xs">
                                             {JSON.stringify(r.config_json, null, 2)}
                                         </pre>
                                     </div>
@@ -241,69 +253,74 @@ export default function PricingIndex({
                 </div>
 
                 {canManageRules && (
-                    <Card>
+                    <Card className="rounded-2xl">
                         <CardHeader>
-                            <CardTitle className="text-base">Buat Versi Rule Set Baru (Draft)</CardTitle>
+                            <CardTitle className="text-base">Buat Draf Aturan Tarif Baru</CardTitle>
                             <CardDescription>
-                                Khusus Owner / Manager Cabang. Rule baru disimpan sebagai Draft sampai Anda klik Aktifkan.
+                                Khusus Pemilik / Manajer Cabang. Aturan baru disimpan sebagai draf hingga Anda klik Aktifkan.
                             </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <form onSubmit={submitNewRule} className="grid gap-3 sm:grid-cols-5 sm:items-end">
-                                <div>
-                                    <Label htmlFor="rule_code">Kode</Label>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="rule_code">Kode Aturan</Label>
                                     <Input
                                         id="rule_code"
+                                        className="h-10 rounded-xl"
                                         value={ruleForm.data.code}
                                         onChange={(e) => ruleForm.setData('code', e.target.value)}
                                         required
                                     />
                                 </div>
-                                <div>
-                                    <Label htmlFor="demand_multiplier">Demand Multiplier</Label>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="demand_multiplier">Pengali Permintaan</Label>
                                     <Input
                                         id="demand_multiplier"
                                         type="number"
                                         step="0.01"
                                         min="0.01"
+                                        className="h-10 rounded-xl tabular-nums"
                                         value={ruleForm.data.demand_multiplier}
                                         onChange={(e) => ruleForm.setData('demand_multiplier', e.target.value)}
                                         required
                                     />
                                 </div>
-                                <div>
-                                    <Label htmlFor="season_from">Season Dari (MM-DD)</Label>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="season_from">Musim Mulai (BB-TT)</Label>
                                     <Input
                                         id="season_from"
                                         placeholder="12-20"
+                                        className="h-10 rounded-xl"
                                         value={ruleForm.data.season_from}
                                         onChange={(e) => ruleForm.setData('season_from', e.target.value)}
                                     />
                                 </div>
-                                <div>
-                                    <Label htmlFor="season_to">Season Sampai (MM-DD)</Label>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="season_to">Musim Selesai (BB-TT)</Label>
                                     <Input
                                         id="season_to"
                                         placeholder="01-05"
+                                        className="h-10 rounded-xl"
                                         value={ruleForm.data.season_to}
                                         onChange={(e) => ruleForm.setData('season_to', e.target.value)}
                                     />
                                 </div>
                                 <div className="flex gap-2">
-                                    <div className="flex-1">
-                                        <Label htmlFor="season_multiplier">Season ×</Label>
+                                    <div className="flex-1 space-y-1.5">
+                                        <Label htmlFor="season_multiplier">Pengali Musim</Label>
                                         <Input
                                             id="season_multiplier"
                                             type="number"
                                             step="0.01"
                                             min="0.01"
                                             placeholder="1.25"
+                                            className="h-10 rounded-xl tabular-nums"
                                             value={ruleForm.data.season_multiplier}
                                             onChange={(e) => ruleForm.setData('season_multiplier', e.target.value)}
                                         />
                                     </div>
-                                    <Button type="submit" className="self-end" disabled={ruleForm.processing}>
-                                        Simpan Draft
+                                    <Button type="submit" className="h-10 self-end rounded-xl" disabled={ruleForm.processing}>
+                                        Simpan Draf
                                     </Button>
                                 </div>
                             </form>
