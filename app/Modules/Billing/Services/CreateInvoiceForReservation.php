@@ -80,6 +80,19 @@ class CreateInvoiceForReservation
                 if ($reservation->quoted_total !== null && bccomp((string) $reservation->quoted_total, '0.00', 2) > 0) {
                     $totalAmount = number_format((float) $reservation->quoted_total, 2, '.', '');
                 }
+
+                if ($reservation->promo_code && (float) ($reservation->promo_discount ?? 0) > 0) {
+                    $promoAmt = number_format((float) $reservation->promo_discount, 2, '.', '');
+                    $discountTotal = bcadd($discountTotal, $promoAmt, 2);
+                    $itemsPayload[] = [
+                        'source_type' => 'promo_voucher',
+                        'source_id' => $reservation->id,
+                        'description' => "Voucher Promo ({$reservation->promo_code})",
+                        'quantity' => 1,
+                        'unit_amount' => '-'.$promoAmt,
+                        'line_total' => '-'.$promoAmt,
+                    ];
+                }
             } else {
                 $rawAmount = $reservation->quoted_total ?? $overrideAmount;
                 if ($rawAmount === null || bccomp((string) $rawAmount, '0.00', 2) <= 0) {
