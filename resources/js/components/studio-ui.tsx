@@ -1,13 +1,20 @@
+import { MOVARA_EASE } from '@/components/motion-primitives';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { motion } from 'framer-motion';
 import { type LucideIcon } from 'lucide-react';
 import { type ReactNode, useState } from 'react';
 
 export function PageShell({ children, className }: { children: ReactNode; className?: string }) {
     return (
-        <div className={cn('animate-fade-up mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 md:p-6', className)}>
+        <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.36, ease: MOVARA_EASE }}
+            className={cn('mx-auto flex h-full w-full max-w-[1600px] flex-1 flex-col gap-6 p-4 md:p-6', className)}
+        >
             {children}
-        </div>
+        </motion.div>
     );
 }
 

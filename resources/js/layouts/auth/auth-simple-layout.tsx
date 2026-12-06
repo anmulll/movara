@@ -1,4 +1,6 @@
+import { MOVARA_EASE } from '@/components/motion-primitives';
 import { Link } from '@inertiajs/react';
+import { motion } from 'framer-motion';
 import { CheckCircle2, MapPin, ShieldCheck } from 'lucide-react';
 import { type PropsWithChildren } from 'react';
 
@@ -62,7 +64,12 @@ export default function AuthSimpleLayout({ children, title, description }: Props
             </div>
 
             <div className="flex flex-col items-center justify-center p-6 md:p-10">
-                <div className="animate-fade-up w-full max-w-sm space-y-6">
+                <motion.div
+                    initial={{ opacity: 0, y: 14 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.45, ease: MOVARA_EASE }}
+                    className="w-full max-w-sm space-y-6"
+                >
                     <div className="flex flex-col items-center gap-3 text-center lg:items-start lg:text-left">
                         <Link href="/" className="flex items-center gap-2 font-semibold lg:hidden">
                             <div className="relative flex size-7 shrink-0 items-center justify-center">
@@ -78,7 +85,7 @@ export default function AuthSimpleLayout({ children, title, description }: Props
                     </div>
 
                     <div className="bg-card border-border rounded-2xl border p-6 shadow-xs">{children}</div>
-                </div>
+                </motion.div>
             </div>
         </div>
     );
