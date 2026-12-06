@@ -24,11 +24,11 @@ import { useMemo, useState } from 'react';
 export interface CustomerDashboardData {
     verification_status: string;
     membership_name: string;
-    membership_discount: number;
-    kpis: {
-        active_reservations: number;
-        unpaid_invoices: number;
-        available_vehicles: number;
+    membership_discount: number | string;
+    kpis?: {
+        active_reservations?: number;
+        unpaid_invoices?: number;
+        available_vehicles?: number;
     };
     available_vehicles: {
         id: number;
@@ -74,20 +74,28 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
     const [tripDays, setTripDays] = useState(3);
     const [activeCategory, setActiveCategory] = useState<'ALL' | 'CITY' | 'MPV' | 'SUV'>('ALL');
 
+    const availableVehicles = data.available_vehicles ?? [];
+    const recentReservations = data.recent_reservations ?? [];
+    const unpaidInvoices = data.unpaid_invoices ?? [];
+    const availableCount = data.kpis?.available_vehicles ?? availableVehicles.length;
+    const activeReservationsCount =
+        data.kpis?.active_reservations ??
+        recentReservations.filter((r) => !['cancelled', 'completed', 'expired'].includes(String(r.status).toLowerCase())).length;
+
     const branchOptions = useMemo(() => {
         const map = new Map<string, string>();
-        data.available_vehicles.forEach((v) => {
+        availableVehicles.forEach((v) => {
             if (v.branch_id && v.branch_name) {
                 map.set(String(v.branch_id), v.branch_name);
             }
         });
         return Array.from(map.entries());
-    }, [data.available_vehicles]);
+    }, [availableVehicles]);
 
     const filteredVehicles = useMemo(() => {
-        if (activeCategory === 'ALL') return data.available_vehicles;
-        return data.available_vehicles.filter((v) => guessCategoryCode(v.category_name) === activeCategory);
-    }, [data.available_vehicles, activeCategory]);
+        if (activeCategory === 'ALL') return availableVehicles;
+        return availableVehicles.filter((v) => guessCategoryCode(v.category_name) === activeCategory);
+    }, [availableVehicles, activeCategory]);
 
     const handleExploreSearch = (e: React.FormEvent) => {
         e.preventDefault();
@@ -137,7 +145,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
 
                         <StaggerItem y={14}>
                             <p className="max-w-xl text-sm leading-relaxed text-neutral-300 sm:text-base">
-                                {data.kpis.available_vehicles} unit armada terawat siap jalan hari ini. Pilih mobil favorit Anda dengan harga transparan dan potongan member otomatis.
+                                {availableCount} unit armada terawat siap jalan hari ini. Pilih mobil favorit Anda dengan harga transparan dan potongan member otomatis.
                             </p>
                         </StaggerItem>
                     </StaggerContainer>
@@ -205,9 +213,9 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                 </motion.form>
 
                 {/* ACTIONABLE ALERTS (UNPAID INVOICES / KYC) */}
-                {(data.unpaid_invoices.length > 0 || data.verification_status !== 'verified') && (
+                {(unpaidInvoices.length > 0 || data.verification_status !== 'verified') && (
                     <section className="grid gap-3 md:grid-cols-2">
-                        {data.unpaid_invoices.map((inv) => (
+                        {unpaidInvoices.map((inv) => (
                             <Card key={inv.id} className="interactive-card border-amber-500/40 bg-amber-500/[0.04]">
                                 <CardContent className="flex flex-wrap items-center justify-between gap-3 py-4">
                                     <div className="flex items-center gap-3">
@@ -397,7 +405,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                             </div>
                             <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5 backdrop-blur-md">
                                 <div className="text-[11px] text-neutral-300">Pesanan Aktif</div>
-                                <div className="mt-1 text-xl font-semibold tabular-nums">{data.kpis.active_reservations}</div>
+                                <div className="mt-1 text-xl font-semibold tabular-nums">{activeReservationsCount}</div>
                             </div>
                         </div>
 
@@ -435,7 +443,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                 </Button>
                             </div>
 
-                            {data.recent_reservations.length === 0 ? (
+                            {recentReservations.length === 0 ? (
                                 <div className="bg-muted/30 flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed p-8 text-center">
                                     <CalendarRange className="text-muted-foreground mb-2 size-7" />
                                     <div className="text-sm font-medium">Belum ada perjalanan tercatat</div>
@@ -451,7 +459,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                 </div>
                             ) : (
                                 <div className="space-y-2.5">
-                                    {data.recent_reservations.slice(0, 3).map((r) => (
+                                    {recentReservations.slice(0, 3).map((r) => (
                                         <Link
                                             key={r.id}
                                             href="/reservations"
