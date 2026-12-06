@@ -1,6 +1,7 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { FadeInUp, MOVARA_EASE, StaggerContainer, StaggerItem } from '@/components/motion-primitives';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { useAppearance } from '@/hooks/use-appearance';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { type SharedData } from '@/types';
@@ -13,6 +14,7 @@ import {
     CreditCard,
     Luggage,
     MapPin,
+    Menu,
     MessageCircle,
     Moon,
     ShieldCheck,
@@ -139,6 +141,7 @@ export default function Welcome() {
     const [days, setDays] = useState(3);
     const [memberTierId, setMemberTierId] = useState('reguler');
     const [openFaq, setOpenFaq] = useState<number | null>(0);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
     const heroRef = useRef<HTMLElement>(null);
     const { scrollYProgress } = useScroll({
@@ -165,11 +168,11 @@ export default function Welcome() {
         <>
             <Head title="MOVARA — Rental Mobil Modern Makassar & Gowa" />
 
-            <div className="bg-background text-foreground flex min-h-screen flex-col">
+            <div className="bg-background text-foreground flex min-h-screen flex-col overflow-x-clip">
                 {/* HEADER */}
                 <header className="border-border/70 bg-background/85 sticky top-0 z-50 border-b backdrop-blur-xl">
-                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-                        <Link href="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
+                    <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
+                        <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
                             <div className="text-primary relative flex size-7 shrink-0 items-center justify-center">
                                 <span className="absolute top-[3px] left-[4px] h-5 w-3.5 rotate-45 rounded-xl border-2 border-current" />
                                 <span className="absolute top-[3px] right-[4px] h-5 w-3.5 -rotate-45 rounded-xl border-2 border-current" />
@@ -192,35 +195,46 @@ export default function Welcome() {
                             </a>
                         </nav>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-1.5 sm:gap-2">
                             <Button
                                 type="button"
                                 variant="ghost"
                                 size="icon"
                                 onClick={() => updateAppearance(isDarkActive ? 'light' : 'dark')}
                                 aria-label="Ganti mode terang atau gelap"
-                                className="size-9 rounded-full"
+                                className="size-10 rounded-full"
                             >
                                 {isDarkActive ? <Sun className="size-4" /> : <Moon className="size-4" />}
                             </Button>
 
                             {auth.user ? (
-                                <Button asChild size="sm" className="rounded-xl px-4">
+                                <Button asChild size="sm" className="h-10 rounded-xl px-3.5 sm:px-4">
                                     <Link href="/dashboard">
-                                        Buka Dashboard
+                                        Dashboard
                                         <ArrowRight className="size-3.5" />
                                     </Link>
                                 </Button>
                             ) : (
                                 <>
-                                    <Button asChild size="sm" variant="ghost" className="rounded-xl">
+                                    <Button asChild size="sm" variant="ghost" className="hidden h-10 rounded-xl sm:inline-flex">
                                         <Link href="/login">Masuk</Link>
                                     </Button>
-                                    <Button asChild size="sm" className="rounded-xl px-4">
-                                        <Link href="/register">Daftar Gratis</Link>
+                                    <Button asChild size="sm" className="h-10 rounded-xl px-3.5 sm:px-4">
+                                        <Link href="/register">Daftar</Link>
                                     </Button>
                                 </>
                             )}
+
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => setMobileMenuOpen(true)}
+                                aria-label="Buka menu navigasi"
+                                className="size-10 rounded-full md:hidden"
+                            >
+                                <Menu className="size-5" />
+                            </Button>
                         </div>
                     </div>
                 </header>
@@ -257,8 +271,8 @@ export default function Welcome() {
                             </StaggerItem>
 
                             <StaggerItem y={14}>
-                                <div className="flex flex-wrap items-center gap-3 pt-2">
-                                    <Button asChild size="lg" className="h-12 rounded-xl px-6 text-sm font-semibold shadow-lg">
+                                <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
+                                    <Button asChild size="lg" className="h-12 w-full rounded-xl px-6 text-sm font-semibold shadow-lg sm:w-auto">
                                         <Link href={primaryHref}>
                                             {auth.user ? 'Jelajahi Katalog Armada' : 'Daftar & Mulai Sewa'}
                                             <ArrowRight className="size-4" />
@@ -268,7 +282,7 @@ export default function Welcome() {
                                         asChild
                                         variant="outline"
                                         size="lg"
-                                        className="h-12 rounded-xl border-white/30 bg-white/10 px-6 text-sm text-white backdrop-blur-md hover:bg-white/20 hover:text-white"
+                                        className="h-12 w-full rounded-xl border-white/30 bg-white/10 px-6 text-sm text-white backdrop-blur-md hover:bg-white/20 hover:text-white sm:w-auto"
                                     >
                                         <a href="#simulasi">Hitung Perkiraan Biaya</a>
                                     </Button>
@@ -430,7 +444,7 @@ export default function Welcome() {
                                                             key={d}
                                                             type="button"
                                                             onClick={() => setDays(d)}
-                                                            className={`rounded-xl border px-3.5 py-2 text-xs font-medium tabular-nums transition-colors ${
+                                                            className={`min-h-11 rounded-xl border px-3.5 py-2 text-xs font-medium tabular-nums transition-colors ${
                                                                 days === d
                                                                     ? 'border-primary bg-primary text-primary-foreground'
                                                                     : 'border-border text-muted-foreground hover:bg-muted'
@@ -450,7 +464,7 @@ export default function Welcome() {
                                                             key={m.id}
                                                             type="button"
                                                             onClick={() => setMemberTierId(m.id)}
-                                                            className={`rounded-xl border px-3 py-2 text-xs font-medium transition-colors ${
+                                                            className={`min-h-11 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
                                                                 memberTierId === m.id
                                                                     ? 'border-primary bg-primary text-primary-foreground'
                                                                     : 'border-border text-muted-foreground hover:bg-muted'
@@ -649,8 +663,8 @@ export default function Welcome() {
                 </main>
 
                 {/* FOOTER */}
-                <footer className="border-border border-t">
-                    <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs sm:flex-row sm:px-6">
+                <footer className="border-border border-t pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+                    <div className="text-muted-foreground mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-4 py-6 text-center text-xs sm:flex-row sm:px-6 sm:text-left">
                         <div className="flex items-center gap-2 font-medium text-foreground">
                             <span>MOVARA</span>
                             <span className="text-muted-foreground font-normal">• Cabang Makassar &amp; Gowa</span>
@@ -658,6 +672,54 @@ export default function Welcome() {
                         <div>© {new Date().getFullYear()} MOVARA — Vehicle Rental Management System.</div>
                     </div>
                 </footer>
+
+                {/* MOBILE NAVIGATION SHEET */}
+                <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                    <SheetContent side="right" className="w-72">
+                        <SheetHeader>
+                            <SheetTitle className="text-primary">MOVARA</SheetTitle>
+                            <SheetDescription>Rental Mobil Makassar &amp; Gowa</SheetDescription>
+                        </SheetHeader>
+                        <div className="mt-5 flex flex-col gap-1 px-2">
+                            {[
+                                { href: '#armada', label: 'Pilihan Armada' },
+                                { href: '#simulasi', label: 'Simulasi Harga' },
+                                { href: '#cara-sewa', label: 'Cara Sewa' },
+                                { href: '#faq', label: 'Pertanyaan Umum (FAQ)' },
+                            ].map((nav) => (
+                                <a
+                                    key={nav.href}
+                                    href={nav.href}
+                                    onClick={() => setMobileMenuOpen(false)}
+                                    className="hover:bg-muted flex min-h-11 items-center rounded-xl px-3 text-sm font-medium"
+                                >
+                                    {nav.label}
+                                </a>
+                            ))}
+                            <div className="bg-border my-3 h-px" />
+                            {auth.user ? (
+                                <Button asChild className="h-11 w-full rounded-xl">
+                                    <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                                        Buka Dashboard
+                                    </Link>
+                                </Button>
+                            ) : (
+                                <div className="flex flex-col gap-2">
+                                    <Button asChild className="h-11 w-full rounded-xl">
+                                        <Link href="/register" onClick={() => setMobileMenuOpen(false)}>
+                                            Daftar Gratis
+                                        </Link>
+                                    </Button>
+                                    <Button asChild variant="outline" className="h-11 w-full rounded-xl">
+                                        <Link href="/login" onClick={() => setMobileMenuOpen(false)}>
+                                            Masuk Akun
+                                        </Link>
+                                    </Button>
+                                </div>
+                            )}
+                        </div>
+                    </SheetContent>
+                </Sheet>
             </div>
         </>
     );

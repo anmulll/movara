@@ -671,13 +671,13 @@ export default function CatalogShow({
                                                     value={promoInput}
                                                     onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
                                                     placeholder="Contoh: MOVARA10 atau HEMAT50K"
-                                                    className="h-9 rounded-xl font-mono text-xs uppercase"
+                                                    className="h-11 rounded-xl font-mono text-base uppercase sm:h-9 sm:text-xs"
                                                 />
                                                 <Button
                                                     type="button"
                                                     size="sm"
                                                     variant="outline"
-                                                    className="h-9 shrink-0 rounded-xl"
+                                                    className="h-11 shrink-0 rounded-xl px-4 sm:h-9"
                                                     disabled={checkingPromo || !promoInput.trim()}
                                                     onClick={handleCheckPromo}
                                                 >
@@ -835,7 +835,7 @@ export default function CatalogShow({
             </div>
 
             {/* MOBILE STICKY BOTTOM BOOKING BAR */}
-            <div className="border-border bg-card/95 fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t px-4 py-3 shadow-lg backdrop-blur-xl lg:hidden">
+            <div className="border-border bg-card/95 fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-lg backdrop-blur-xl lg:hidden">
                 <div>
                     <div className="text-muted-foreground text-[11px]">Perkiraan {durationDays} hari</div>
                     <div className="text-lg font-semibold tracking-tight tabular-nums">

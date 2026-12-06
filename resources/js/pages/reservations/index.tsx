@@ -341,7 +341,7 @@ export default function ReservationsIndex({
 
                         {/* FILTER TABS + SEARCH BAR */}
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="border-border bg-muted/50 inline-flex flex-wrap rounded-full border p-1 text-xs">
+                            <div className="border-border bg-muted/50 flex w-full gap-1 overflow-x-auto rounded-2xl border p-1 text-xs sm:inline-flex sm:w-auto sm:rounded-full">
                                 {[
                                     { id: 'all', label: `Semua (${reservations.length})` },
                                     { id: 'unpaid', label: `Perlu Dibayar (${pendingCount})` },
@@ -352,7 +352,7 @@ export default function ReservationsIndex({
                                         key={opt.id}
                                         type="button"
                                         onClick={() => setTripTab(opt.id as 'all' | 'unpaid' | 'confirmed' | 'closed')}
-                                        className={`rounded-full px-3.5 py-1.5 font-medium transition-all ${
+                                        className={`min-h-9 shrink-0 rounded-xl px-3.5 py-1.5 font-medium whitespace-nowrap transition-all sm:rounded-full ${
                                             tripTab === opt.id
                                                 ? 'bg-card text-foreground shadow-xs'
                                                 : 'text-muted-foreground hover:text-foreground'
@@ -364,12 +364,13 @@ export default function ReservationsIndex({
                             </div>
 
                             <div className="relative w-full sm:w-64">
-                                <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-3 size-4" />
+                                <Search className="text-muted-foreground pointer-events-none absolute top-3.5 left-3 size-4 sm:top-2.5" />
                                 <Input
+                                    aria-label="Cari kode pesanan atau nama mobil"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="Cari kode pesanan atau mobil..."
-                                    className="h-9 rounded-full pl-9 text-xs"
+                                    className="h-11 rounded-2xl pl-9 text-base sm:h-9 sm:rounded-full sm:text-xs"
                                 />
                             </div>
                         </div>

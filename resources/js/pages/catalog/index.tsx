@@ -578,7 +578,7 @@ export default function CatalogIndex({
             </div>
 
             {comparedVehicles.length > 0 && (
-                <div className="border-border bg-background/95 fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 shadow-xl backdrop-blur-md">
+                <div className="border-border bg-background/95 fixed inset-x-3 bottom-20 z-40 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-2.5 rounded-2xl border p-3 shadow-xl backdrop-blur-md md:inset-x-4 md:bottom-4">
                     <div className="flex flex-wrap items-center gap-2 text-xs">
                         <span className="font-semibold">Bandingkan ({comparedVehicles.length}/3):</span>
                         {comparedVehicles.map((cv) => (

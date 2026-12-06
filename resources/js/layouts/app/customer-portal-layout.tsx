@@ -67,6 +67,13 @@ export default function CustomerPortalLayout({
     };
 
     const showBreadcrumbs = breadcrumbs.length > 1 && page.url !== '/dashboard';
+    const isVehicleDetailPage = /^\/catalog\/\d+/.test(page.url);
+    const mobileBottomNavItems = [
+        { title: 'Beranda', url: '/dashboard', icon: Compass },
+        { title: 'Katalog', url: '/catalog', icon: Car },
+        { title: 'Perjalanan', url: '/reservations', icon: CalendarRange },
+        { title: 'Profil', url: '/customer/profile', icon: UserCheck },
+    ];
 
     return (
         <div className="bg-background text-foreground flex min-h-screen flex-col">
@@ -201,7 +208,7 @@ export default function CustomerPortalLayout({
 
             <main className="w-full flex-1">{children}</main>
 
-            <footer className="border-border bg-card/60 mt-16 border-t py-10">
+            <footer className={`border-border bg-card/60 mt-16 border-t py-10 ${isVehicleDetailPage ? 'pb-28 lg:pb-10' : 'pb-24 md:pb-10'}`}>
                 <div className="mx-auto grid max-w-7xl gap-8 px-4 sm:px-6 md:grid-cols-4 lg:px-8">
                     <div className="space-y-2.5 md:col-span-2">
                         <div className="flex items-center gap-2 font-semibold tracking-tight">
@@ -280,6 +287,32 @@ export default function CustomerPortalLayout({
                     </div>
                 </SheetContent>
             </Sheet>
+
+            {!isVehicleDetailPage && (
+                <nav
+                    aria-label="Navigasi cepat mobile"
+                    className="border-border/80 bg-background/95 fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t px-1 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl md:hidden"
+                >
+                    {mobileBottomNavItems.map((item) => {
+                        const active =
+                            item.url === '/customer/profile'
+                                ? page.url.startsWith('/customer/profile')
+                                : isActiveLink(item.url);
+                        return (
+                            <Link
+                                key={item.url}
+                                href={item.url}
+                                className={`flex min-h-11 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-medium transition-colors ${
+                                    active ? 'text-primary' : 'text-muted-foreground hover:text-foreground'
+                                }`}
+                            >
+                                <item.icon className={`size-5 ${active ? 'stroke-[2.25]' : ''}`} />
+                                <span className="truncate">{item.title}</span>
+                            </Link>
+                        );
+                    })}
+                </nav>
+            )}
         </div>
     );
 }
