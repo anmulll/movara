@@ -195,7 +195,7 @@ export default function CustomerProfilePage({
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Profil & Akun Pelanggan" />
-            <div className="animate-fade-up flex flex-col gap-6 px-4 py-6 sm:px-6 md:py-8">
+            <div className="animate-fade-up mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-8 lg:px-8">
                 <FlashBanner />
 
                 <section className="hero-mesh border-border rounded-3xl border p-6 sm:p-8">
