@@ -1,9 +1,11 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
+import { FadeInUp, MOVARA_EASE, StaggerContainer, StaggerItem } from '@/components/motion-primitives';
 import { StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Link, router } from '@inertiajs/react';
+import { motion } from 'framer-motion';
 import { ArrowRight, Award, Calendar, Car, CreditCard, KeyRound, MapPin, Search, ShieldCheck, Sparkles, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -73,8 +75,13 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
     };
 
     return (
-        <div className="animate-fade-up flex flex-col gap-10 px-4 py-6 sm:px-6 md:py-10">
-            <section className="border-border relative overflow-hidden rounded-3xl border bg-neutral-950 p-6 text-neutral-50 shadow-xl sm:p-10 lg:p-12">
+        <div className="flex flex-col gap-10 px-4 py-6 sm:px-6 md:py-10">
+            <motion.section
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, ease: MOVARA_EASE }}
+                className="border-border relative overflow-hidden rounded-3xl border bg-neutral-950 p-6 text-neutral-50 shadow-xl sm:p-10 lg:p-12"
+            >
                 <img
                     src="/images/movara/hero-showroom.jpg"
                     alt="Armada MOVARA"
@@ -150,7 +157,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                         </Button>
                     </form>
                 </div>
-            </section>
+            </motion.section>
 
             {(data.unpaid_invoices.length > 0 || data.verification_status !== 'verified') && (
                 <section className="grid gap-3 md:grid-cols-2">
@@ -201,7 +208,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
             )}
 
             <section className="space-y-5">
-                <div className="flex flex-wrap items-end justify-between gap-3">
+                <FadeInUp className="flex flex-wrap items-end justify-between gap-3">
                     <div>
                         <h2 className="text-xl font-semibold tracking-tight">Armada Pilihan Siap Jalan</h2>
                         <p className="text-muted-foreground text-xs">Unit tersedia hari ini — klik untuk langsung memesan atau jelajahi katalog lengkap.</p>
@@ -212,7 +219,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                             <ArrowRight className="size-3.5" />
                         </Link>
                     </Button>
-                </div>
+                </FadeInUp>
 
                 {data.available_vehicles.length === 0 ? (
                     <Card>
@@ -221,57 +228,61 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                         </CardContent>
                     </Card>
                 ) : (
-                    <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                    <StaggerContainer className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {data.available_vehicles.map((v) => (
-                            <Card key={v.id} className="interactive-card flex flex-col justify-between overflow-hidden rounded-2xl">
-                                <div>
-                                    <div className="relative">
-                                        <VehicleVisual categoryCode={guessCategoryCode(v.category_name)} className="h-40 border-b px-4" />
-                                        <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm">
-                                            {v.category_name}
-                                        </span>
-                                        <span className="bg-background/90 border-border absolute top-3 right-3 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums backdrop-blur-sm">
-                                            {v.year}
-                                        </span>
-                                    </div>
-                                    <div className="space-y-2 p-5">
-                                        <div>
-                                            <div className="text-muted-foreground text-xs">{v.brand}</div>
-                                            <h3 className="text-lg font-semibold tracking-tight">{v.model}</h3>
-                                        </div>
-                                        <div className="text-muted-foreground flex flex-wrap gap-3 text-xs">
-                                            <span className="inline-flex items-center gap-1">
-                                                <MapPin className="size-3.5" /> {v.branch_name}
-                                            </span>
-                                            <span className="inline-flex items-center gap-1 capitalize">
-                                                <Users className="size-3.5" /> {v.seat_capacity} kursi • {v.transmission}
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div className="flex items-center justify-between border-t px-5 py-4">
+                            <StaggerItem key={v.id} className="flex">
+                                <Card className="interactive-card group flex w-full flex-col justify-between overflow-hidden rounded-2xl">
                                     <div>
-                                        <div className="text-base font-semibold tabular-nums">
-                                            IDR {Number(v.daily_rate).toLocaleString('id-ID')}
+                                        <div className="relative">
+                                            <VehicleVisual categoryCode={guessCategoryCode(v.category_name)} alt={`${v.brand} ${v.model}`} className="h-48 w-full border-b" />
+                                            <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm">
+                                                {v.category_name}
+                                            </span>
+                                            <span className="bg-background/90 border-border absolute top-3 right-3 rounded-full border px-2 py-0.5 text-[11px] font-medium tabular-nums backdrop-blur-sm">
+                                                {v.year}
+                                            </span>
                                         </div>
-                                        <div className="text-muted-foreground text-[11px]">per hari</div>
+                                        <div className="space-y-2 p-5">
+                                            <div>
+                                                <div className="text-muted-foreground text-xs">{v.brand}</div>
+                                                <h3 className="text-lg font-semibold tracking-tight">{v.model}</h3>
+                                            </div>
+                                            <div className="text-muted-foreground flex flex-wrap gap-3 text-xs">
+                                                <span className="inline-flex items-center gap-1">
+                                                    <MapPin className="size-3.5" /> {v.branch_name}
+                                                </span>
+                                                <span className="inline-flex items-center gap-1 capitalize">
+                                                    <Users className="size-3.5" /> {v.seat_capacity} kursi • {v.transmission}
+                                                </span>
+                                            </div>
+                                        </div>
                                     </div>
-                                    <Button asChild size="sm" className="rounded-full">
-                                        <Link href={`/reservations/create?vehicle_id=${v.id}${v.branch_id ? `&branch_id=${v.branch_id}` : ''}`}>
-                                            Pesan
-                                            <ArrowRight className="size-3.5" />
-                                        </Link>
-                                    </Button>
-                                </div>
-                            </Card>
+                                    <div className="flex items-center justify-between border-t px-5 py-4">
+                                        <div>
+                                            <div className="text-base font-semibold tabular-nums">
+                                                Rp {Number(v.daily_rate).toLocaleString('id-ID')}
+                                            </div>
+                                            <div className="text-muted-foreground text-[11px]">per hari</div>
+                                        </div>
+                                        <Button asChild size="sm" className="rounded-full">
+                                            <Link href={`/reservations/create?vehicle_id=${v.id}${v.branch_id ? `&branch_id=${v.branch_id}` : ''}`}>
+                                                Pesan
+                                                <ArrowRight className="size-3.5" />
+                                            </Link>
+                                        </Button>
+                                    </div>
+                                </Card>
+                            </StaggerItem>
                         ))}
-                    </div>
+                    </StaggerContainer>
                 )}
             </section>
 
             <section className="space-y-4">
-                <h2 className="text-xl font-semibold tracking-tight">Cara Sewa di MOVARA</h2>
-                <div className="grid gap-4 md:grid-cols-3">
+                <FadeInUp>
+                    <h2 className="text-xl font-semibold tracking-tight">Cara Sewa di MOVARA</h2>
+                </FadeInUp>
+                <StaggerContainer className="grid gap-4 md:grid-cols-3">
                     {[
                         {
                             step: '01',
@@ -282,30 +293,32 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                         {
                             step: '02',
                             icon: CreditCard,
-                            title: 'Bayar Aman via DOKU',
-                            desc: 'Selesaikan pembayaran melalui DOKU Checkout dengan verifikasi otomatis dan invoice transparan.',
+                            title: 'Bayar Online Aman',
+                            desc: 'Selesaikan pembayaran digital dengan verifikasi otomatis dan rincian tagihan yang transparan.',
                         },
                         {
                             step: '03',
                             icon: KeyRound,
                             title: 'Ambil Unit & Jalan',
-                            desc: 'Tunjukkan kode booking di cabang pilihan, lakukan inspeksi singkat bersama petugas, dan nikmati perjalanan.',
+                            desc: 'Tunjukkan kode pesanan di cabang pilihan, lakukan pengecekan singkat bersama petugas, dan nikmati perjalanan.',
                         },
                     ].map((item) => (
-                        <Card key={item.step} className="metric-card-surface rounded-2xl">
-                            <CardContent className="space-y-3 p-6">
-                                <div className="flex items-center justify-between">
-                                    <div className="bg-muted flex size-10 items-center justify-center rounded-xl border">
-                                        <item.icon className="size-4" />
+                        <StaggerItem key={item.step} className="flex">
+                            <Card className="metric-card-surface interactive-card w-full rounded-2xl">
+                                <CardContent className="space-y-3 p-6">
+                                    <div className="flex items-center justify-between">
+                                        <div className="bg-muted flex size-10 items-center justify-center rounded-xl border">
+                                            <item.icon className="size-4" />
+                                        </div>
+                                        <span className="text-muted-foreground/50 font-mono text-2xl font-bold">{item.step}</span>
                                     </div>
-                                    <span className="text-muted-foreground/50 font-mono text-2xl font-bold">{item.step}</span>
-                                </div>
-                                <h3 className="text-base font-semibold">{item.title}</h3>
-                                <p className="text-muted-foreground text-xs leading-relaxed">{item.desc}</p>
-                            </CardContent>
-                        </Card>
+                                    <h3 className="text-base font-semibold">{item.title}</h3>
+                                    <p className="text-muted-foreground text-xs leading-relaxed">{item.desc}</p>
+                                </CardContent>
+                            </Card>
+                        </StaggerItem>
                     ))}
-                </div>
+                </StaggerContainer>
             </section>
 
             {data.recent_reservations.length > 0 && (

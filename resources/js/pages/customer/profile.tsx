@@ -209,8 +209,8 @@ export default function CustomerProfilePage({
                             <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
                                     <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{customer.name}</h1>
-                                    <StatusBadge status={customer.verification_status} label={`KYC: ${customer.verification_status}`} />
-                                    <StatusBadge status={customer.account_status} label={`Akun: ${customer.account_status}`} />
+                                    <StatusBadge status={customer.verification_status} />
+                                    <StatusBadge status={customer.account_status} />
                                 </div>
                                 <p className="text-muted-foreground text-sm">
                                     {customer.email} {customer.phone ? `• ${customer.phone}` : ''}

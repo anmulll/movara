@@ -1,6 +1,8 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import InputError from '@/components/input-error';
+import { MOVARA_EASE } from '@/components/motion-primitives';
 import { PageHeader, PageShell } from '@/components/studio-ui';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -255,7 +257,19 @@ export default function ReservationsCreate({
 
                     {isCustomerOnly && (
                         <Card className="metric-card-surface sticky top-20 overflow-hidden rounded-2xl lg:col-span-5">
-                            <VehicleVisual categoryCode={visualCategory} className="h-36 border-b px-4" />
+                            <div className="overflow-hidden border-b">
+                                <AnimatePresence mode="wait">
+                                    <motion.div
+                                        key={visualCategory}
+                                        initial={{ opacity: 0, scale: 1.04 }}
+                                        animate={{ opacity: 1, scale: 1 }}
+                                        exit={{ opacity: 0, scale: 0.98 }}
+                                        transition={{ duration: 0.35, ease: MOVARA_EASE }}
+                                    >
+                                        <VehicleVisual categoryCode={visualCategory} className="h-48 w-full" />
+                                    </motion.div>
+                                </AnimatePresence>
+                            </div>
                             <CardHeader className="pb-3">
                                 <CardTitle className="text-base">Ringkasan Pesanan</CardTitle>
                                 <CardDescription className="text-xs">
@@ -266,13 +280,13 @@ export default function ReservationsCreate({
                                 <div className="space-y-2 rounded-xl border p-3">
                                     <div className="flex items-center justify-between">
                                         <span className="text-muted-foreground flex items-center gap-1.5">
-                                            <MapPin className="size-3.5" /> Pickup
+                                            <MapPin className="size-3.5" /> Cabang Pengambilan
                                         </span>
                                         <span className="font-medium">{selectedPickupBranch?.name ?? '-'}</span>
                                     </div>
                                     <div className="flex items-center justify-between">
                                         <span className="text-muted-foreground flex items-center gap-1.5">
-                                            <MapPin className="size-3.5" /> Return
+                                            <MapPin className="size-3.5" /> Cabang Pengembalian
                                         </span>
                                         <span className="font-medium">{selectedReturnBranch?.name ?? '-'}</span>
                                     </div>

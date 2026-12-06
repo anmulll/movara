@@ -1,4 +1,5 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
+import { MOVARA_EASE } from '@/components/motion-primitives';
 import { EmptyState, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link } from '@inertiajs/react';
+import { motion } from 'framer-motion';
 import { ArrowRight, Award, Calendar, Car, CheckCircle2, Gauge, MapPin, Search, SlidersHorizontal, Sparkles, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -335,82 +337,91 @@ export default function CatalogIndex({
                     </Card>
                 ) : (
                     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                        {filtered.map((v) => {
+                        {filtered.map((v, idx) => {
                             const est = calcEstimate(v.daily_rate);
                             const isAvailable = v.status === 'available';
                             return (
-                                <Card key={v.id} className="interactive-card flex flex-col justify-between overflow-hidden rounded-2xl">
-                                    <div>
-                                        <div className="relative">
-                                            <VehicleVisual categoryCode={v.category_code} className="h-44 border-b px-4" />
-                                            <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm">
-                                                {v.category_name}
-                                            </span>
-                                            <div className="absolute top-3 right-3">
-                                                <StatusBadge
-                                                    status={v.status}
-                                                    label={isAvailable ? 'Tersedia' : 'Sedang Disewa'}
-                                                />
-                                            </div>
-                                        </div>
-
-                                        <CardHeader className="pb-3">
-                                            <div className="mb-2">
-                                                <div className="text-muted-foreground text-xs">{v.brand} • Tahun {v.year}</div>
-                                                <CardTitle className="text-lg font-semibold tracking-tight">{v.model}</CardTitle>
-                                            </div>
-                                            <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <MapPin className="size-3.5" /> {v.branch_name}
+                                <motion.div
+                                    key={v.id}
+                                    layout
+                                    initial={{ opacity: 0, y: 14 }}
+                                    animate={{ opacity: 1, y: 0 }}
+                                    transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.24), ease: MOVARA_EASE }}
+                                    className="flex"
+                                >
+                                    <Card className="interactive-card group flex w-full flex-col justify-between overflow-hidden rounded-2xl">
+                                        <div>
+                                            <div className="relative">
+                                                <VehicleVisual categoryCode={v.category_code} alt={`${v.brand} ${v.model}`} className="h-48 w-full border-b" />
+                                                <span className="bg-background/90 border-border absolute top-3 left-3 rounded-full border px-2.5 py-0.5 text-[11px] font-medium backdrop-blur-sm">
+                                                    {v.category_name}
                                                 </span>
-                                                <span className="inline-flex items-center gap-1.5">
-                                                    <Users className="size-3.5" /> {v.seat_capacity} Kursi
-                                                </span>
-                                                <span className="inline-flex items-center gap-1.5 capitalize">
-                                                    <SlidersHorizontal className="size-3.5" /> {v.transmission}
-                                                </span>
-                                                <span className="inline-flex items-center gap-1.5 tabular-nums">
-                                                    <Gauge className="size-3.5" /> {v.odometer_km.toLocaleString('id-ID')} km
-                                                </span>
-                                            </div>
-                                        </CardHeader>
-                                    </div>
-
-                                    <CardContent className="space-y-3 border-t pt-4">
-                                        <div className="flex items-end justify-between">
-                                            <div>
-                                                <div className="text-muted-foreground text-[11px]">Tarif harian</div>
-                                                <div className="text-lg font-semibold tracking-tight tabular-nums">
-                                                    IDR {v.daily_rate.toLocaleString('id-ID')}
+                                                <div className="absolute top-3 right-3">
+                                                    <StatusBadge
+                                                        status={v.status}
+                                                        label={isAvailable ? 'Tersedia' : 'Sedang Disewa'}
+                                                    />
                                                 </div>
                                             </div>
-                                            <div className="text-right">
-                                                <div className="text-muted-foreground text-[11px]">Estimasi {days} hari</div>
-                                                <div className="text-sm font-semibold tabular-nums">
-                                                    IDR {est.total.toLocaleString('id-ID')}
+
+                                            <CardHeader className="pb-3">
+                                                <div className="mb-2">
+                                                    <div className="text-muted-foreground text-xs">{v.brand} • Tahun {v.year}</div>
+                                                    <CardTitle className="text-lg font-semibold tracking-tight">{v.model}</CardTitle>
                                                 </div>
-                                            </div>
+                                                <div className="text-muted-foreground grid grid-cols-2 gap-2 text-xs">
+                                                    <span className="inline-flex items-center gap-1.5">
+                                                        <MapPin className="size-3.5" /> {v.branch_name}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1.5">
+                                                        <Users className="size-3.5" /> {v.seat_capacity} Kursi
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1.5 capitalize">
+                                                        <SlidersHorizontal className="size-3.5" /> {v.transmission}
+                                                    </span>
+                                                    <span className="inline-flex items-center gap-1.5 tabular-nums">
+                                                        <Gauge className="size-3.5" /> {v.odometer_km.toLocaleString('id-ID')} km
+                                                    </span>
+                                                </div>
+                                            </CardHeader>
                                         </div>
 
-                                        <div className="grid grid-cols-2 gap-2">
-                                            <Button type="button" size="sm" variant="outline" onClick={() => setDetailVehicle(v)}>
-                                                Lihat Detail
-                                            </Button>
-                                            {isAvailable ? (
-                                                <Button asChild size="sm">
-                                                    <Link href={`/reservations/create?vehicle_id=${v.id}&branch_id=${v.branch_id}`}>
-                                                        Pesan Mobil
-                                                        <ArrowRight className="size-3.5" />
-                                                    </Link>
+                                        <CardContent className="space-y-3 border-t pt-4">
+                                            <div className="flex items-end justify-between">
+                                                <div>
+                                                    <div className="text-muted-foreground text-[11px]">Tarif harian</div>
+                                                    <div className="text-lg font-semibold tracking-tight tabular-nums">
+                                                        Rp {v.daily_rate.toLocaleString('id-ID')}
+                                                    </div>
+                                                </div>
+                                                <div className="text-right">
+                                                    <div className="text-muted-foreground text-[11px]">Estimasi {days} hari</div>
+                                                    <div className="text-sm font-semibold tabular-nums">
+                                                        Rp {est.total.toLocaleString('id-ID')}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div className="grid grid-cols-2 gap-2">
+                                                <Button type="button" size="sm" variant="outline" onClick={() => setDetailVehicle(v)}>
+                                                    Lihat Detail
                                                 </Button>
-                                            ) : (
-                                                <Button size="sm" variant="secondary" disabled>
-                                                    Tidak Tersedia
-                                                </Button>
-                                            )}
-                                        </div>
-                                    </CardContent>
-                                </Card>
+                                                {isAvailable ? (
+                                                    <Button asChild size="sm">
+                                                        <Link href={`/reservations/create?vehicle_id=${v.id}&branch_id=${v.branch_id}`}>
+                                                            Pesan Mobil
+                                                            <ArrowRight className="size-3.5" />
+                                                        </Link>
+                                                    </Button>
+                                                ) : (
+                                                    <Button size="sm" variant="secondary" disabled>
+                                                        Tidak Tersedia
+                                                    </Button>
+                                                )}
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                </motion.div>
                             );
                         })}
                     </div>
