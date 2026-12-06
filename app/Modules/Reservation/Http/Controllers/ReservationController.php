@@ -4,7 +4,9 @@ namespace App\Modules\Reservation\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Modules\Billing\Enums\InvoiceStatus;
+use App\Modules\Billing\Exceptions\BillingException;
 use App\Modules\Billing\Models\Invoice;
+use App\Modules\Billing\Services\CreateInvoiceForReservation;
 use App\Modules\Branches\Models\Branch;
 use App\Modules\Fleet\Models\Vehicle;
 use App\Modules\Identity\Models\Customer;
@@ -161,8 +163,11 @@ class ReservationController extends Controller
         ]);
     }
 
-    public function store(Request $request, CreateReservation $creator): RedirectResponse
-    {
+    public function store(
+        Request $request,
+        CreateReservation $creator,
+        CreateInvoiceForReservation $invoiceCreator,
+    ): RedirectResponse {
         Gate::authorize('create', Reservation::class);
 
         $data = $request->validate([
@@ -191,6 +196,18 @@ class ReservationController extends Controller
             );
         } catch (ReservationException $e) {
             return back()->withErrors(['booking' => $e->getMessage()])->withInput();
+        }
+
+        if ($request->boolean('redirect_to_invoice')) {
+            try {
+                $invoice = $invoiceCreator->handle($reservation->id, $user->id);
+
+                return redirect()
+                    ->route('billing.invoices.show', $invoice)
+                    ->with('success', "Pesanan {$reservation->booking_code} berhasil dibuat. Silakan selesaikan pembayaran tagihan Anda.");
+            } catch (BillingException) {
+                // Fallback ke daftar reservasi jika tagihan belum bisa diterbitkan.
+            }
         }
 
         return redirect()

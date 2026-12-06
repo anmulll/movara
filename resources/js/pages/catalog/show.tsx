@@ -118,6 +118,7 @@ export default function CatalogShow({
         return_branch_id: String(vehicle.branch_id),
         start_at: toDatetimeLocal(defaultStart),
         end_at: toDatetimeLocal(defaultEnd),
+        redirect_to_invoice: true,
     });
 
     const formErrors = errors as Record<string, string | undefined>;
