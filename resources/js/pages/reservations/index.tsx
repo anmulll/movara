@@ -1,7 +1,9 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { FlashBanner } from '@/components/flash-banner';
+import InputError from '@/components/input-error';
 import { MOVARA_EASE } from '@/components/motion-primitives';
 import { EmptyState, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -12,6 +14,7 @@ import { type BreadcrumbItem, type SharedData } from '@/types';
 import { Head, Link, router, useForm, usePage } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import {
+    AlertTriangle,
     ArrowRight,
     CalendarCheck,
     CalendarClock,
@@ -22,6 +25,7 @@ import {
     CreditCard,
     KeyRound,
     MapPin,
+    RotateCcw,
     Search,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -94,23 +98,33 @@ export default function ReservationsIndex({
     const { auth } = usePage<SharedData>().props;
     const roles = auth?.roles ?? [];
     const isCustomerOnly = roles.includes('Customer') && !roles.some((r) => STAFF_ROLES.has(r));
-    const [tripTab, setTripTab] = useState<'all' | 'unpaid' | 'active' | 'closed'>('all');
+    const [tripTab, setTripTab] = useState<'all' | 'unpaid' | 'confirmed' | 'closed'>('all');
     const [search, setSearch] = useState('');
     const [rescheduleTarget, setRescheduleTarget] = useState<ReservationItem | null>(null);
+    const [cancelTarget, setCancelTarget] = useState<ReservationItem | null>(null);
     const rescheduleForm = useForm({
         new_start_at: '',
         new_end_at: '',
         reason: '',
     });
+    const cancelForm = useForm({
+        reason: '',
+    });
+
+    const isUnpaidTrip = (r: ReservationItem) =>
+        !['cancelled', 'expired', 'completed'].includes(r.status) &&
+        (r.status === 'pending_payment' || r.status === 'on_hold' || r.invoice_status === 'UNPAID');
+    const isClosedTrip = (r: ReservationItem) => ['cancelled', 'expired', 'completed'].includes(r.status);
+    const isConfirmedTrip = (r: ReservationItem) => !isClosedTrip(r) && !isUnpaidTrip(r);
 
     const visibleReservations = useMemo(() => {
         const q = search.trim().toLowerCase();
         return reservations
             .filter((r) => {
                 if (!isCustomerOnly || tripTab === 'all') return true;
-                if (tripTab === 'unpaid') return r.status === 'pending_payment' || r.invoice_status === 'UNPAID';
-                if (tripTab === 'active') return !['cancelled', 'expired'].includes(r.status);
-                return ['cancelled', 'expired'].includes(r.status);
+                if (tripTab === 'unpaid') return isUnpaidTrip(r);
+                if (tripTab === 'confirmed') return isConfirmedTrip(r);
+                return isClosedTrip(r);
             })
             .filter(
                 (r) =>
@@ -121,13 +135,35 @@ export default function ReservationsIndex({
             );
     }, [reservations, isCustomerOnly, tripTab, search]);
 
-    const handleCancel = (r: ReservationItem) => {
-        router.post(`/reservations/${r.id}/cancel`, { reason: 'Dibatalkan pengguna' });
+    const openCancelModal = (r: ReservationItem) => {
+        setCancelTarget(r);
+        cancelForm.setData('reason', '');
+        cancelForm.clearErrors();
     };
+
+    const submitCancel = (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!cancelTarget) return;
+        cancelForm.post(`/reservations/${cancelTarget.id}/cancel`, {
+            onSuccess: () => {
+                setCancelTarget(null);
+                cancelForm.reset();
+            },
+        });
+    };
+
+    const rescheduleDateError = useMemo(() => {
+        if (!rescheduleForm.data.new_start_at || !rescheduleForm.data.new_end_at) return null;
+        const s = new Date(rescheduleForm.data.new_start_at).getTime();
+        const e = new Date(rescheduleForm.data.new_end_at).getTime();
+        if (Number.isNaN(s) || Number.isNaN(e)) return 'Format tanggal tidak valid.';
+        if (e <= s) return 'Waktu selesai baru harus lebih akhir dari waktu mulai baru.';
+        return null;
+    }, [rescheduleForm.data.new_start_at, rescheduleForm.data.new_end_at]);
 
     const submitReschedule = (e: React.FormEvent) => {
         e.preventDefault();
-        if (!rescheduleTarget) return;
+        if (!rescheduleTarget || rescheduleDateError) return;
         rescheduleForm.post(`/reservations/${rescheduleTarget.id}/reschedule`, {
             onSuccess: () => {
                 setRescheduleTarget(null);
@@ -140,72 +176,127 @@ export default function ReservationsIndex({
         router.post(`/reservations/changes/${changeId}/decide`, { approve });
     };
 
-    const confirmedCount = reservations.filter((r) => r.status === 'confirmed').length;
-    const pendingCount = reservations.filter((r) => r.status === 'pending_payment' || r.status === 'on_hold').length;
-    const activeCount = reservations.filter((r) => !['cancelled', 'expired'].includes(r.status)).length;
-    const closedCount = reservations.filter((r) => ['cancelled', 'expired'].includes(r.status)).length;
+    const confirmedCount = reservations.filter(isConfirmedTrip).length;
+    const pendingCount = reservations.filter(isUnpaidTrip).length;
+    const closedCount = reservations.filter(isClosedTrip).length;
+
+    const rescheduleErrors = rescheduleForm.errors as Record<string, string | undefined>;
+    const rescheduleGeneralError = rescheduleErrors.reschedule ?? rescheduleErrors.booking;
 
     const rescheduleDialog = (
-        <Dialog open={rescheduleTarget !== null} onOpenChange={(o) => !o && setRescheduleTarget(null)}>
-            <DialogContent className="sm:max-w-md">
-                <DialogHeader>
-                    <DialogTitle>Ajukan Perubahan Jadwal</DialogTitle>
-                    <DialogDescription>
-                        Pesanan {rescheduleTarget?.booking_code}. Ketersediaan mobil akan dicek kembali untuk tanggal baru Anda.
-                    </DialogDescription>
-                </DialogHeader>
-                <form onSubmit={submitReschedule} className="space-y-4">
-                    <div className="grid gap-3 sm:grid-cols-2">
-                        <div className="space-y-1.5">
-                            <Label htmlFor="new_start_at" className="text-xs">
-                                Waktu Mulai Baru
-                            </Label>
-                            <Input
-                                id="new_start_at"
-                                type="datetime-local"
-                                className="h-10 text-xs"
-                                value={rescheduleForm.data.new_start_at}
-                                onChange={(e) => rescheduleForm.setData('new_start_at', e.target.value)}
-                                required
-                            />
+        <>
+            <Dialog open={rescheduleTarget !== null} onOpenChange={(o) => !o && setRescheduleTarget(null)}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Ajukan Perubahan Jadwal</DialogTitle>
+                        <DialogDescription>
+                            Pesanan {rescheduleTarget?.booking_code}. Ketersediaan mobil akan dicek kembali untuk tanggal baru Anda.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={submitReschedule} className="space-y-4">
+                        {(rescheduleGeneralError || rescheduleDateError) && (
+                            <Alert variant="destructive">
+                                <AlertTriangle className="size-4" />
+                                <AlertDescription className="text-xs">
+                                    {rescheduleDateError ?? rescheduleGeneralError}
+                                </AlertDescription>
+                            </Alert>
+                        )}
+                        <div className="grid gap-3 sm:grid-cols-2">
+                            <div className="space-y-1.5">
+                                <Label htmlFor="new_start_at" className="text-xs">
+                                    Waktu Mulai Baru
+                                </Label>
+                                <Input
+                                    id="new_start_at"
+                                    type="datetime-local"
+                                    className="h-10 text-xs"
+                                    value={rescheduleForm.data.new_start_at}
+                                    onChange={(e) => rescheduleForm.setData('new_start_at', e.target.value)}
+                                    required
+                                />
+                                <InputError message={rescheduleForm.errors.new_start_at} />
+                            </div>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="new_end_at" className="text-xs">
+                                    Waktu Selesai Baru
+                                </Label>
+                                <Input
+                                    id="new_end_at"
+                                    type="datetime-local"
+                                    min={rescheduleForm.data.new_start_at || undefined}
+                                    className="h-10 text-xs"
+                                    value={rescheduleForm.data.new_end_at}
+                                    onChange={(e) => rescheduleForm.setData('new_end_at', e.target.value)}
+                                    required
+                                />
+                                <InputError message={rescheduleForm.errors.new_end_at} />
+                            </div>
                         </div>
                         <div className="space-y-1.5">
-                            <Label htmlFor="new_end_at" className="text-xs">
-                                Waktu Selesai Baru
+                            <Label htmlFor="reason" className="text-xs">
+                                Alasan Perubahan (Opsional)
                             </Label>
                             <Input
-                                id="new_end_at"
-                                type="datetime-local"
-                                className="h-10 text-xs"
-                                value={rescheduleForm.data.new_end_at}
-                                onChange={(e) => rescheduleForm.setData('new_end_at', e.target.value)}
-                                required
+                                id="reason"
+                                className="h-10"
+                                value={rescheduleForm.data.reason}
+                                onChange={(e) => rescheduleForm.setData('reason', e.target.value)}
+                                placeholder="Contoh: Perubahan jadwal penerbangan"
+                            />
+                            <InputError message={rescheduleForm.errors.reason} />
+                        </div>
+                        <DialogFooter className="gap-2 pt-2">
+                            <Button type="button" variant="outline" className="rounded-xl" onClick={() => setRescheduleTarget(null)}>
+                                Batal
+                            </Button>
+                            <Button
+                                type="submit"
+                                className="rounded-xl"
+                                disabled={rescheduleForm.processing || rescheduleDateError !== null}
+                            >
+                                {rescheduleForm.processing ? 'Mengirim...' : 'Kirim Permintaan'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+
+            <Dialog open={cancelTarget !== null} onOpenChange={(o) => !o && setCancelTarget(null)}>
+                <DialogContent className="sm:max-w-md">
+                    <DialogHeader>
+                        <DialogTitle>Batalkan Pesanan {cancelTarget?.booking_code}?</DialogTitle>
+                        <DialogDescription>
+                            Anda akan membatalkan pesanan untuk{' '}
+                            <strong className="text-foreground">{cancelTarget?.vehicle_label ?? `Unit #${cancelTarget?.vehicle_id}`}</strong>.
+                            Tindakan ini tidak dapat dibatalkan, dan unit akan dilepas kembali ke katalog.
+                        </DialogDescription>
+                    </DialogHeader>
+                    <form onSubmit={submitCancel} className="space-y-4">
+                        <div className="space-y-1.5">
+                            <Label htmlFor="cancel_reason" className="text-xs">
+                                Alasan Pembatalan (Opsional)
+                            </Label>
+                            <Input
+                                id="cancel_reason"
+                                className="h-10"
+                                value={cancelForm.data.reason}
+                                onChange={(e) => cancelForm.setData('reason', e.target.value)}
+                                placeholder="Contoh: Rencana perjalanan berubah"
                             />
                         </div>
-                    </div>
-                    <div className="space-y-1.5">
-                        <Label htmlFor="reason" className="text-xs">
-                            Alasan Perubahan (Opsional)
-                        </Label>
-                        <Input
-                            id="reason"
-                            className="h-10"
-                            value={rescheduleForm.data.reason}
-                            onChange={(e) => rescheduleForm.setData('reason', e.target.value)}
-                            placeholder="Contoh: Perubahan jadwal penerbangan"
-                        />
-                    </div>
-                    <DialogFooter className="gap-2 pt-2">
-                        <Button type="button" variant="outline" className="rounded-xl" onClick={() => setRescheduleTarget(null)}>
-                            Batal
-                        </Button>
-                        <Button type="submit" className="rounded-xl" disabled={rescheduleForm.processing}>
-                            {rescheduleForm.processing ? 'Mengirim...' : 'Kirim Permintaan'}
-                        </Button>
-                    </DialogFooter>
-                </form>
-            </DialogContent>
-        </Dialog>
+                        <DialogFooter className="gap-2 pt-2">
+                            <Button type="button" variant="outline" className="rounded-xl" onClick={() => setCancelTarget(null)}>
+                                Kembali
+                            </Button>
+                            <Button type="submit" variant="destructive" className="rounded-xl" disabled={cancelForm.processing}>
+                                {cancelForm.processing ? 'Membatalkan...' : 'Ya, Batalkan Pesanan'}
+                            </Button>
+                        </DialogFooter>
+                    </form>
+                </DialogContent>
+            </Dialog>
+        </>
     );
 
     if (isCustomerOnly) {
@@ -213,71 +304,57 @@ export default function ReservationsIndex({
             <AppLayout breadcrumbs={breadcrumbs}>
                 <Head title="Perjalanan Saya — MOVARA" />
 
-                <div className="flex flex-col">
-                    {/* FULL-BLEED EDITORIAL HEADER */}
-                    <section className="relative overflow-hidden bg-neutral-950 text-neutral-50">
-                        <img
-                            src="/images/movara/hero-showroom.jpg"
-                            alt="Perjalanan Saya MOVARA"
-                            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
-                        />
-                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/92 via-neutral-950/75 to-neutral-950/70" />
-
-                        <div className="relative z-10 mx-auto flex max-w-7xl flex-col gap-6 px-4 py-10 sm:px-6 lg:flex-row lg:items-end lg:justify-between lg:px-8 lg:py-12">
-                            <div className="space-y-2">
-                                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-xs font-medium text-white backdrop-blur-md">
-                                    <CalendarRange className="size-3.5 text-amber-400" />
-                                    <span>{activeCount} Perjalanan Aktif • {pendingCount} Menunggu Pembayaran</span>
-                                </div>
-                                <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Perjalanan Saya</h1>
-                                <p className="max-w-xl text-sm text-neutral-300">
-                                    Pantau status pesanan mobil, selesaikan pembayaran, atau atur ulang jadwal perjalanan Anda di satu tempat.
-                                </p>
+                <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+                    {/* CLEAN EDITORIAL HEADER (distinct from Dashboard hero) */}
+                    <div className="border-border flex flex-col gap-5 border-b pb-6 lg:flex-row lg:items-end lg:justify-between">
+                        <div className="space-y-2">
+                            <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3 py-0.5 text-xs font-medium text-primary">
+                                <CalendarRange className="size-3.5" />
+                                <span>{confirmedCount} Terkonfirmasi • {pendingCount} Perlu Dibayar</span>
                             </div>
+                            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Perjalanan Saya</h1>
+                            <p className="text-muted-foreground max-w-xl text-sm">
+                                Pantau status pesanan mobil, selesaikan pembayaran, atau atur ulang jadwal perjalanan Anda di satu tempat.
+                            </p>
+                        </div>
 
-                            <div className="flex flex-wrap items-center gap-2.5">
-                                <Button
-                                    asChild
-                                    variant="outline"
-                                    size="sm"
-                                    className="rounded-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-                                >
-                                    <Link href="/billing/invoices">
-                                        <CreditCard className="size-4" />
-                                        Semua Tagihan
+                        <div className="flex flex-wrap items-center gap-2.5">
+                            <Button asChild variant="outline" size="sm" className="rounded-xl">
+                                <Link href="/billing/invoices">
+                                    <CreditCard className="size-4" />
+                                    Semua Tagihan
+                                </Link>
+                            </Button>
+                            {canCreate && (
+                                <Button asChild size="sm" className="rounded-xl">
+                                    <Link href="/catalog">
+                                        <Car className="size-4" />
+                                        Pesan Mobil Baru
                                     </Link>
                                 </Button>
-                                {canCreate && (
-                                    <Button asChild size="sm" className="rounded-full bg-white text-neutral-950 hover:bg-neutral-200">
-                                        <Link href="/catalog">
-                                            <Car className="size-4" />
-                                            Pesan Mobil Baru
-                                        </Link>
-                                    </Button>
-                                )}
-                            </div>
+                            )}
                         </div>
-                    </section>
+                    </div>
 
-                    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:px-8">
+                    <div className="flex flex-col gap-6">
                         <FlashBanner />
 
                         {/* FILTER TABS + SEARCH BAR */}
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                            <div className="border-border bg-muted/40 inline-flex flex-wrap rounded-full border p-1 text-xs">
+                            <div className="border-border bg-muted/50 inline-flex flex-wrap rounded-full border p-1 text-xs">
                                 {[
                                     { id: 'all', label: `Semua (${reservations.length})` },
                                     { id: 'unpaid', label: `Perlu Dibayar (${pendingCount})` },
-                                    { id: 'active', label: `Aktif (${activeCount})` },
-                                    { id: 'closed', label: `Dibatalkan (${closedCount})` },
+                                    { id: 'confirmed', label: `Terkonfirmasi (${confirmedCount})` },
+                                    { id: 'closed', label: `Selesai & Batal (${closedCount})` },
                                 ].map((opt) => (
                                     <button
                                         key={opt.id}
                                         type="button"
-                                        onClick={() => setTripTab(opt.id as 'all' | 'unpaid' | 'active' | 'closed')}
+                                        onClick={() => setTripTab(opt.id as 'all' | 'unpaid' | 'confirmed' | 'closed')}
                                         className={`rounded-full px-3.5 py-1.5 font-medium transition-all ${
                                             tripTab === opt.id
-                                                ? 'bg-background text-foreground shadow-xs'
+                                                ? 'bg-card text-foreground shadow-xs'
                                                 : 'text-muted-foreground hover:text-foreground'
                                         }`}
                                     >
@@ -517,6 +594,14 @@ export default function ReservationsIndex({
                                                                         Ubah Jadwal
                                                                     </Button>
                                                                 )}
+                                                                {isClosedTrip(r) && (
+                                                                    <Button size="sm" variant="outline" className="rounded-xl" asChild>
+                                                                        <Link href={`/catalog/${r.vehicle_id}`}>
+                                                                            <RotateCcw className="mr-1.5 size-3.5" />
+                                                                            Pesan Lagi
+                                                                        </Link>
+                                                                    </Button>
+                                                                )}
                                                             </div>
 
                                                             {r.can_cancel && (
@@ -524,7 +609,7 @@ export default function ReservationsIndex({
                                                                     size="sm"
                                                                     variant="ghost"
                                                                     className="text-destructive hover:bg-destructive/10 hover:text-destructive rounded-xl"
-                                                                    onClick={() => handleCancel(r)}
+                                                                    onClick={() => openCancelModal(r)}
                                                                 >
                                                                     Batalkan Pesanan
                                                                 </Button>
@@ -691,7 +776,7 @@ export default function ReservationsIndex({
                                             </Button>
                                         )}
                                         {r.can_cancel && (
-                                            <Button size="sm" variant="destructive" className="rounded-xl" onClick={() => handleCancel(r)}>
+                                            <Button size="sm" variant="destructive" className="rounded-xl" onClick={() => openCancelModal(r)}>
                                                 Batalkan Pesanan
                                             </Button>
                                         )}

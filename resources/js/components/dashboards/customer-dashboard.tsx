@@ -68,6 +68,13 @@ function guessCategoryCode(name: string): string {
     return 'MPV';
 }
 
+function formatTransmission(value?: string): string {
+    const v = (value ?? '').toLowerCase();
+    if (v === 'automatic') return 'Otomatis';
+    if (v === 'manual') return 'Manual';
+    return value || 'Otomatis';
+}
+
 export function CustomerDashboard({ userName, data }: { userName: string; data: CustomerDashboardData }) {
     const [searchText, setSearchText] = useState('');
     const [selectedBranch, setSelectedBranch] = useState('all');
@@ -133,7 +140,16 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                     <Award className="size-3.5 text-amber-400" />
                                     Member {data.membership_name} ({data.membership_discount}% diskon)
                                 </span>
-                                <StatusBadge status={data.verification_status} />
+                                <span
+                                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-md ${
+                                        data.verification_status === 'verified'
+                                            ? 'border-emerald-400/35 bg-emerald-500/20 text-emerald-200'
+                                            : 'border-amber-400/35 bg-amber-500/20 text-amber-200'
+                                    }`}
+                                >
+                                    <span className="size-1.5 rounded-full bg-current" />
+                                    {data.verification_status === 'verified' ? 'Identitas Terverifikasi' : 'Belum Terverifikasi'}
+                                </span>
                             </div>
                         </StaggerItem>
 
@@ -173,11 +189,14 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                     </div>
 
                     <div className="border-border border-t pt-2 sm:col-span-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
-                        <div className="text-muted-foreground mb-0.5 text-[10px] font-medium uppercase">Cabang</div>
+                        <label htmlFor="home-branch-filter" className="text-muted-foreground mb-0.5 block text-[10px] font-medium uppercase">
+                            Cabang
+                        </label>
                         <select
+                            id="home-branch-filter"
                             value={selectedBranch}
                             onChange={(e) => setSelectedBranch(e.target.value)}
-                            className="text-foreground h-7 w-full bg-transparent text-xs font-medium outline-none"
+                            className="text-foreground focus-visible:ring-ring h-7 w-full rounded-md bg-transparent text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
                         >
                             <option value="all" className="bg-background text-foreground">
                                 Semua Cabang
@@ -191,13 +210,17 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                     </div>
 
                     <div className="border-border border-t pt-2 sm:col-span-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-3">
-                        <div className="text-muted-foreground mb-0.5 flex items-center gap-1 text-[10px] font-medium uppercase">
+                        <label
+                            htmlFor="home-days-filter"
+                            className="text-muted-foreground mb-0.5 flex items-center gap-1 text-[10px] font-medium uppercase"
+                        >
                             <Calendar className="size-3" /> Durasi
-                        </div>
+                        </label>
                         <select
+                            id="home-days-filter"
                             value={tripDays}
                             onChange={(e) => setTripDays(Number(e.target.value))}
-                            className="text-foreground h-7 w-full bg-transparent text-xs font-medium outline-none"
+                            className="text-foreground focus-visible:ring-ring h-7 w-full rounded-md bg-transparent text-xs font-medium focus-visible:ring-2 focus-visible:outline-none"
                         >
                             {[1, 2, 3, 5, 7, 14].map((d) => (
                                 <option key={d} value={d} className="bg-background text-foreground">
@@ -255,7 +278,7 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                         </div>
                                     </div>
                                     <Button asChild size="sm" variant="outline">
-                                        <Link href="/customer/profile">Verifikasi Sekarang</Link>
+                                        <Link href="/customer/profile?tab=documents">Verifikasi Sekarang</Link>
                                     </Button>
                                 </CardContent>
                             </Card>
@@ -267,8 +290,10 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                 <section className="space-y-6">
                     <FadeInUp className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                         <div>
-                            <span className="text-primary text-xs font-semibold tracking-wider uppercase">Armada Siap Jalan</span>
-                            <h2 className="mt-1 text-2xl font-semibold tracking-tight">Pilihan Mobil Terbaik Hari Ini</h2>
+                            <h2 className="text-2xl font-semibold tracking-tight">Pilihan Mobil Siap Jalan Hari Ini</h2>
+                            <p className="text-muted-foreground mt-1 text-sm">
+                                Saring cepat berdasarkan kategori atau buka katalog lengkap untuk melihat seluruh cabang.
+                            </p>
                         </div>
 
                         <div className="flex flex-wrap items-center gap-2">
@@ -347,8 +372,8 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                                     <span className="bg-muted/60 inline-flex items-center gap-1 rounded-lg px-2.5 py-1">
                                                         <MapPin className="size-3.5" /> {v.branch_name}
                                                     </span>
-                                                    <span className="bg-muted/60 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 capitalize">
-                                                        <Users className="size-3.5" /> {v.seat_capacity} kursi • {v.transmission}
+                                                    <span className="bg-muted/60 inline-flex items-center gap-1 rounded-lg px-2.5 py-1">
+                                                        <Users className="size-3.5" /> {v.seat_capacity} kursi • {formatTransmission(v.transmission)}
                                                     </span>
                                                 </div>
                                             </div>
@@ -417,8 +442,8 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
                                 variant="outline"
                                 className="rounded-full border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
                             >
-                                <Link href="/customer/profile">
-                                    Kelola Profil &amp; KYC
+                                <Link href="/customer/profile?tab=documents">
+                                    Kelola Profil &amp; Verifikasi
                                     <ArrowRight className="size-3.5" />
                                 </Link>
                             </Button>

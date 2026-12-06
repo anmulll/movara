@@ -131,7 +131,16 @@ export default function CustomerProfilePage({
     documentTypes: string[];
 }) {
     const getInitials = useInitials();
-    const [activeTab, setActiveTab] = useState<'profile' | 'documents' | 'history' | 'reviews'>('profile');
+    const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+    const initialTabParam = urlParams?.get('tab');
+    const returnTo = urlParams?.get('return_to');
+    const [activeTab, setActiveTab] = useState<'profile' | 'documents' | 'history' | 'reviews'>(
+        initialTabParam === 'documents' || initialTabParam === 'history' || initialTabParam === 'reviews'
+            ? initialTabParam
+            : 'profile',
+    );
+    const [filePreviewUrl, setFilePreviewUrl] = useState<string | null>(null);
+    const [fileSizeError, setFileSizeError] = useState<string | null>(null);
 
     const profileForm = useForm({
         name: customer.name ?? '',
@@ -168,12 +177,36 @@ export default function CustomerProfilePage({
         });
     };
 
+    const handleDocumentFileChange = (file: File | null) => {
+        if (filePreviewUrl) {
+            URL.revokeObjectURL(filePreviewUrl);
+            setFilePreviewUrl(null);
+        }
+        if (file && file.size > 5 * 1024 * 1024) {
+            setFileSizeError('Ukuran file melebihi batas maksimal 5 MB. Pilih foto atau PDF yang lebih kecil.');
+            documentForm.setData('file', null);
+            return;
+        }
+        setFileSizeError(null);
+        documentForm.setData('file', file);
+        if (file && file.type.startsWith('image/')) {
+            setFilePreviewUrl(URL.createObjectURL(file));
+        }
+    };
+
     const submitDocument = (e: React.FormEvent) => {
         e.preventDefault();
+        if (fileSizeError) return;
         documentForm.post('/customer/documents', {
             forceFormData: true,
             preserveScroll: true,
-            onSuccess: () => documentForm.reset('expires_at', 'file'),
+            onSuccess: () => {
+                documentForm.reset('expires_at', 'file');
+                if (filePreviewUrl) {
+                    URL.revokeObjectURL(filePreviewUrl);
+                    setFilePreviewUrl(null);
+                }
+            },
         });
     };
 
@@ -185,9 +218,12 @@ export default function CustomerProfilePage({
         });
     };
 
+    const hasKtp = documents.some((d) => d.document_type === 'identity_card' && d.status !== 'rejected');
+    const hasSim = documents.some((d) => d.document_type === 'driver_license' && d.status !== 'rejected');
+
     const tabs = [
         { id: 'profile' as const, label: 'Data Pribadi', icon: UserCheck },
-        { id: 'documents' as const, label: `Dokumen KYC (${documents.length})`, icon: FileCheck2 },
+        { id: 'documents' as const, label: `Verifikasi KTP & SIM (${documents.length})`, icon: FileCheck2 },
         { id: 'history' as const, label: `Riwayat & Tagihan (${reservations.length + invoices.length})`, icon: CalendarRange },
         { id: 'reviews' as const, label: `Ulasan Saya (${reviews.length})`, icon: Star },
     ];
@@ -198,7 +234,16 @@ export default function CustomerProfilePage({
             <div className="animate-fade-up mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 md:py-8 lg:px-8">
                 <FlashBanner />
 
-                <section className="hero-mesh border-border rounded-3xl border p-6 sm:p-8">
+                {returnTo && returnTo.startsWith('/') && (
+                    <div className="border-primary/30 bg-primary/5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border px-4 py-3 text-xs">
+                        <span>Selesai mengunggah dokumen? Anda dapat langsung kembali melanjutkan pemesanan mobil.</span>
+                        <Button asChild size="sm" className="rounded-xl">
+                            <Link href={returnTo}>Kembali Lanjutkan Pesanan</Link>
+                        </Button>
+                    </div>
+                )}
+
+                <section className="bg-card border-border rounded-3xl border p-6 shadow-xs sm:p-8">
                     <div className="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
                         <div className="flex items-center gap-4">
                             <Avatar className="border-border size-16 border shadow-xs">
@@ -210,7 +255,7 @@ export default function CustomerProfilePage({
                                 <div className="flex flex-wrap items-center gap-2">
                                     <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">{customer.name}</h1>
                                     <StatusBadge status={customer.verification_status} />
-                                    <StatusBadge status={customer.account_status} />
+                                    {customer.account_status !== 'active' && <StatusBadge status={customer.account_status} />}
                                 </div>
                                 <p className="text-muted-foreground text-sm">
                                     {customer.email} {customer.phone ? `• ${customer.phone}` : ''}
@@ -218,13 +263,13 @@ export default function CustomerProfilePage({
                             </div>
                         </div>
 
-                        <div className="bg-card/90 border-border flex items-center gap-3 rounded-2xl border px-4 py-3 shadow-xs backdrop-blur-sm">
-                            <div className="bg-muted flex size-10 items-center justify-center rounded-xl border">
-                                <Award className="size-5 text-primary" />
+                        <div className="bg-muted/40 border-border flex items-center gap-3 rounded-2xl border px-4 py-3">
+                            <div className="bg-card flex size-10 items-center justify-center rounded-xl border">
+                                <Award className="text-primary size-5" />
                             </div>
                             <div>
-                                <div className="text-xs text-muted-foreground">Membership Aktif</div>
-                                <div className="font-semibold text-sm">
+                                <div className="text-muted-foreground text-xs">Keanggotaan Aktif</div>
+                                <div className="text-sm font-semibold">
                                     {customer.active_membership?.level_name ?? 'Reguler'}{' '}
                                     <span className="text-muted-foreground font-normal">
                                         ({customer.active_membership?.discount_rate ?? '0.00'}% diskon)
@@ -368,6 +413,23 @@ export default function CustomerProfilePage({
                                 </CardDescription>
                             </CardHeader>
                             <CardContent className="pt-5">
+                                <div className="bg-muted/35 mb-5 space-y-2 rounded-xl border p-3.5 text-xs">
+                                    <div className="font-semibold">Kelengkapan Dokumen Wajib</div>
+                                    <div className="grid gap-2 sm:grid-cols-2">
+                                        <div className="flex items-center justify-between rounded-lg border bg-card px-3 py-2">
+                                            <span>1. KTP / Identitas</span>
+                                            <StatusBadge status={hasKtp ? 'verified' : 'pending'} label={hasKtp ? 'Sudah Diunggah' : 'Belum'} />
+                                        </div>
+                                        <div className="flex items-center justify-between rounded-lg border bg-card px-3 py-2">
+                                            <span>2. SIM A Aktif</span>
+                                            <StatusBadge status={hasSim ? 'verified' : 'pending'} label={hasSim ? 'Sudah Diunggah' : 'Belum'} />
+                                        </div>
+                                    </div>
+                                    <p className="text-muted-foreground text-[11px]">
+                                        Dokumen terenkripsi aman dan ditinjau tim cabang dalam 15–60 menit pada jam operasional (07:00–21:00 WITA).
+                                    </p>
+                                </div>
+
                                 <form onSubmit={submitDocument} className="space-y-4">
                                     <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-2">
@@ -424,14 +486,28 @@ export default function CustomerProfilePage({
                                                 type="file"
                                                 accept=".jpg,.jpeg,.png,.pdf"
                                                 className="sr-only"
-                                                onChange={(e) => documentForm.setData('file', e.target.files?.[0] ?? null)}
+                                                onChange={(e) => handleDocumentFileChange(e.target.files?.[0] ?? null)}
                                                 required
                                             />
                                         </label>
-                                        <InputError message={documentForm.errors.file} />
+                                        {filePreviewUrl && (
+                                            <div className="overflow-hidden rounded-xl border bg-muted/30 p-2">
+                                                <img
+                                                    src={filePreviewUrl}
+                                                    alt="Pratinjau dokumen"
+                                                    className="mx-auto max-h-40 rounded-lg object-contain"
+                                                />
+                                            </div>
+                                        )}
+                                        <InputError message={fileSizeError ?? documentForm.errors.file} />
                                     </div>
 
-                                    <Button type="submit" size="lg" className="h-10 w-full rounded-xl" disabled={documentForm.processing}>
+                                    <Button
+                                        type="submit"
+                                        size="lg"
+                                        className="h-10 w-full rounded-xl"
+                                        disabled={documentForm.processing || fileSizeError !== null}
+                                    >
                                         {documentForm.processing ? 'Mengunggah Dokumen...' : 'Unggah Dokumen Verifikasi'}
                                     </Button>
                                 </form>
@@ -481,18 +557,22 @@ export default function CustomerProfilePage({
                     <div className="grid gap-6 lg:grid-cols-2">
                         <Card className="rounded-2xl">
                             <CardHeader>
-                                <CardTitle className="text-base">Histori Reservasi &amp; Rental</CardTitle>
+                                <CardTitle className="text-base">Riwayat Pesanan &amp; Sewa</CardTitle>
                                 <CardDescription>Catatan pemesanan dan penggunaan armada Anda.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4 text-sm">
                                 <div>
-                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Reservasi</h4>
+                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Pesanan</h4>
                                     {reservations.length === 0 ? (
-                                        <p className="text-muted-foreground text-xs">Belum ada reservasi tercatat.</p>
+                                        <p className="text-muted-foreground text-xs">Belum ada pesanan tercatat.</p>
                                     ) : (
                                         <div className="space-y-2">
                                             {reservations.map((r) => (
-                                                <div key={r.id} className="flex items-center justify-between rounded-xl border p-3">
+                                                <Link
+                                                    key={r.id}
+                                                    href="/reservations"
+                                                    className="hover:bg-muted/40 flex items-center justify-between rounded-xl border p-3 transition-colors"
+                                                >
                                                     <div>
                                                         <div className="font-medium">{r.booking_code}</div>
                                                         <div className="text-muted-foreground text-xs">
@@ -500,16 +580,16 @@ export default function CustomerProfilePage({
                                                         </div>
                                                     </div>
                                                     <StatusBadge status={r.status} />
-                                                </div>
+                                                </Link>
                                             ))}
                                         </div>
                                     )}
                                 </div>
 
                                 <div className="border-t pt-3">
-                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Rental</h4>
+                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Riwayat Sewa</h4>
                                     {rentals.length === 0 ? (
-                                        <p className="text-muted-foreground text-xs">Belum ada transaksi rental tercatat.</p>
+                                        <p className="text-muted-foreground text-xs">Belum ada transaksi sewa tercatat.</p>
                                     ) : (
                                         <div className="space-y-2">
                                             {rentals.map((rt) => (
@@ -531,14 +611,14 @@ export default function CustomerProfilePage({
 
                         <Card className="rounded-2xl">
                             <CardHeader>
-                                <CardTitle className="text-base">Tagihan &amp; Membership</CardTitle>
-                                <CardDescription>Riwayat invoice pembayaran dan level membership Anda.</CardDescription>
+                                <CardTitle className="text-base">Tagihan &amp; Keanggotaan</CardTitle>
+                                <CardDescription>Riwayat tagihan pembayaran dan tingkat keanggotaan Anda.</CardDescription>
                             </CardHeader>
                             <CardContent className="space-y-4 text-sm">
                                 <div>
-                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Invoice &amp; Pembayaran</h4>
+                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Tagihan &amp; Pembayaran</h4>
                                     {invoices.length === 0 ? (
-                                        <p className="text-muted-foreground text-xs">Belum ada invoice tercatat.</p>
+                                        <p className="text-muted-foreground text-xs">Belum ada tagihan tercatat.</p>
                                     ) : (
                                         <div className="space-y-2">
                                             {invoices.map((inv) => (
@@ -546,14 +626,14 @@ export default function CustomerProfilePage({
                                                     <div>
                                                         <div className="font-medium">{inv.invoice_number}</div>
                                                         <div className="text-muted-foreground text-xs tabular-nums">
-                                                            {inv.currency} {Number(inv.total_amount).toLocaleString('id-ID')}
+                                                            Rp {Number(inv.total_amount).toLocaleString('id-ID')}
                                                             {inv.issued_at ? ` • ${inv.issued_at}` : ''}
                                                         </div>
                                                     </div>
                                                     <div className="flex items-center gap-2">
                                                         <StatusBadge status={inv.status} />
                                                         <Link href={`/billing/invoices/${inv.id}`} className="text-primary text-xs font-medium underline">
-                                                            Lihat Invoice
+                                                            Lihat Tagihan
                                                         </Link>
                                                     </div>
                                                 </div>
@@ -563,9 +643,9 @@ export default function CustomerProfilePage({
                                 </div>
 
                                 <div className="border-t pt-3">
-                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Histori Membership</h4>
+                                    <h4 className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Riwayat Keanggotaan</h4>
                                     {membershipHistory.length === 0 ? (
-                                        <p className="text-muted-foreground text-xs">Belum ada histori membership.</p>
+                                        <p className="text-muted-foreground text-xs">Belum ada riwayat keanggotaan.</p>
                                     ) : (
                                         <div className="space-y-2">
                                             {membershipHistory.map((m) => (

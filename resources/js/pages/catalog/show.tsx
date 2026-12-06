@@ -79,6 +79,21 @@ function toDatetimeLocal(date: Date): string {
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+function formatTransmission(value?: string): string {
+    const v = (value ?? '').toLowerCase();
+    if (v === 'automatic') return 'Otomatis';
+    if (v === 'manual') return 'Manual';
+    return value || 'Otomatis';
+}
+
+function formatCondition(value?: string): string {
+    const v = (value ?? '').toLowerCase();
+    if (v === 'good') return 'Prima';
+    if (v === 'minor_damage') return 'Perawatan Ringan';
+    if (v === 'major_damage') return 'Perlu Perbaikan';
+    return value ? value.replace(/_/g, ' ') : 'Prima';
+}
+
 export default function CatalogShow({
     vehicle,
     relatedVehicles,
@@ -130,6 +145,20 @@ export default function CatalogShow({
         formErrors.branch_id ??
         formErrors.return_branch_id;
 
+    const minStartDateTime = useMemo(() => {
+        const now = new Date();
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+        return now.toISOString().slice(0, 16);
+    }, []);
+
+    const dateRangeError = useMemo(() => {
+        const s = new Date(data.start_at).getTime();
+        const e = new Date(data.end_at).getTime();
+        if (Number.isNaN(s) || Number.isNaN(e)) return 'Format tanggal tidak valid.';
+        if (e <= s) return 'Tanggal & jam pengembalian harus lebih akhir dari pengambilan.';
+        return null;
+    }, [data.start_at, data.end_at]);
+
     const durationDays = useMemo(() => {
         const s = new Date(data.start_at).getTime();
         const e = new Date(data.end_at).getTime();
@@ -164,14 +193,17 @@ export default function CatalogShow({
 
     const handleDirectBooking = (e: React.FormEvent) => {
         e.preventDefault();
+        if (dateRangeError) return;
         post('/reservations');
     };
+
+    const isCrossBranch = String(data.return_branch_id) !== String(vehicle.branch_id);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title={`${vehicle.brand} ${vehicle.model} — MOVARA`} />
 
-            <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 sm:px-6 md:py-8 lg:px-8">
+            <div className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-6 pb-28 sm:px-6 md:py-8 lg:px-8 lg:pb-12">
                 <FlashBanner />
                 {/* TOP BACK + 3-STEP BOOKING STEPPER */}
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -184,11 +216,15 @@ export default function CatalogShow({
 
                     <ol className="flex items-center gap-2 text-xs">
                         <li className="bg-primary text-primary-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1 font-medium">
-                            <span>1. Detail &amp; Pesan Mobil</span>
+                            <span>1. Pilih &amp; Pesan</span>
                         </li>
                         <span className="text-muted-foreground">→</span>
                         <li className="bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1">
-                            <span>2. Pembayaran &amp; Perjalanan</span>
+                            <span>2. Bayar Tagihan</span>
+                        </li>
+                        <span className="text-muted-foreground">→</span>
+                        <li className="bg-muted text-muted-foreground inline-flex items-center gap-1.5 rounded-full px-3 py-1">
+                            <span>3. Ambil Mobil</span>
                         </li>
                     </ol>
                 </div>
@@ -217,17 +253,12 @@ export default function CatalogShow({
                                 </span>
                             </div>
                             <div className="absolute top-4 right-4">
-                                <StatusBadge
-                                    status={vehicle.status}
-                                    label={isAvailable ? 'Tersedia Hari Ini' : 'Sedang Disewa'}
-                                />
+                                <StatusBadge status={vehicle.status} />
                             </div>
                         </motion.div>
 
                         <FadeInUp className="space-y-2">
                             <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
-                                <span className="font-mono font-semibold">{vehicle.vehicle_code}</span>
-                                <span>•</span>
                                 <span className="inline-flex items-center gap-1">
                                     <MapPin className="size-3.5" />
                                     {vehicle.branch_name}
@@ -254,12 +285,12 @@ export default function CatalogShow({
                                 </CardHeader>
                                 <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                                     {[
-                                        { icon: SlidersHorizontal, label: 'Transmisi', value: vehicle.transmission },
+                                        { icon: SlidersHorizontal, label: 'Transmisi', value: formatTransmission(vehicle.transmission) },
                                         { icon: Users, label: 'Kapasitas', value: `${vehicle.seat_capacity} Penumpang` },
                                         { icon: Calendar, label: 'Tahun', value: String(vehicle.year) },
                                         { icon: Gauge, label: 'Odometer', value: `${vehicle.odometer_km.toLocaleString('id-ID')} km` },
                                         { icon: Palette, label: 'Warna', value: vehicle.color || '-' },
-                                        { icon: ShieldCheck, label: 'Kondisi', value: vehicle.condition === 'good' ? 'Prima' : vehicle.condition.replace('_', ' ') },
+                                        { icon: ShieldCheck, label: 'Kondisi', value: formatCondition(vehicle.condition) },
                                     ].map((spec) => (
                                         <div key={spec.label} className="bg-muted/35 rounded-xl border p-3.5">
                                             <div className="text-muted-foreground flex items-center gap-1.5 text-[11px]">
@@ -315,10 +346,33 @@ export default function CatalogShow({
                                 </CardContent>
                             </Card>
                         </FadeInUp>
+
+                        {/* RENTAL TERMS SUMMARY */}
+                        <FadeInUp>
+                            <Card className="rounded-2xl">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="text-base">Ketentuan Penting Sewa</CardTitle>
+                                    <CardDescription className="text-xs">
+                                        Hal-hal utama yang perlu diketahui sebelum serah terima kendaraan.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-2.5 text-xs">
+                                    <div className="bg-muted/35 rounded-xl border p-3">
+                                        <span className="font-semibold">Syarat Dokumen:</span> Wajib memiliki KTP &amp; SIM A aktif yang telah terverifikasi pada halaman Profil sebelum pengambilan unit.
+                                    </div>
+                                    <div className="bg-muted/35 rounded-xl border p-3">
+                                        <span className="font-semibold">Serah Terima &amp; Keterlambatan:</span> Pengambilan dan pengembalian dilakukan pada jam operasional cabang (07:00 – 21:00 WITA). Keterlambatan di luar jadwal dapat dikenakan biaya tambahan sesuai ketentuan.
+                                    </div>
+                                    <div className="bg-muted/35 rounded-xl border p-3">
+                                        <span className="font-semibold">Perubahan Jadwal &amp; Pembatalan:</span> Anda dapat mengajukan perubahan jadwal atau pembatalan langsung dari halaman Perjalanan Saya selama belum memasuki masa sewa.
+                                    </div>
+                                </CardContent>
+                            </Card>
+                        </FadeInUp>
                     </div>
 
                     {/* RIGHT COLUMN: STICKY BOOKING PANEL */}
-                    <div className="lg:sticky lg:top-20 lg:col-span-5">
+                    <div id="panel-pesan" className="scroll-mt-24 lg:sticky lg:top-24 lg:col-span-5">
                         <motion.div
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -403,10 +457,11 @@ export default function CatalogShow({
                                                 <Input
                                                     id="start_at"
                                                     type="datetime-local"
+                                                    min={minStartDateTime}
                                                     value={data.start_at}
                                                     onChange={(e) => setData('start_at', e.target.value)}
                                                     required
-                                                    className="text-xs"
+                                                    className="h-10 text-xs"
                                                 />
                                                 <InputError message={errors.start_at} />
                                             </div>
@@ -417,14 +472,22 @@ export default function CatalogShow({
                                                 <Input
                                                     id="end_at"
                                                     type="datetime-local"
+                                                    min={data.start_at || minStartDateTime}
                                                     value={data.end_at}
                                                     onChange={(e) => setData('end_at', e.target.value)}
                                                     required
-                                                    className="text-xs"
+                                                    className="h-10 text-xs"
                                                 />
                                                 <InputError message={errors.end_at} />
                                             </div>
                                         </div>
+
+                                        {dateRangeError && (
+                                            <Alert variant="destructive">
+                                                <AlertTriangle className="size-4" />
+                                                <AlertDescription className="text-xs">{dateRangeError}</AlertDescription>
+                                            </Alert>
+                                        )}
 
                                         <div className="grid gap-3 sm:grid-cols-2">
                                             <div className="space-y-1.5">
@@ -441,7 +504,7 @@ export default function CatalogShow({
                                                     id="return_branch"
                                                     value={data.return_branch_id}
                                                     onChange={(e) => setData('return_branch_id', e.target.value)}
-                                                    className="border-input bg-background h-9 w-full rounded-lg border px-3 text-xs font-medium"
+                                                    className="border-input bg-background h-10 w-full rounded-lg border px-3 text-xs font-medium"
                                                 >
                                                     {branches.map((b) => (
                                                         <option key={b.id} value={String(b.id)}>
@@ -451,6 +514,12 @@ export default function CatalogShow({
                                                 </select>
                                             </div>
                                         </div>
+
+                                        {isCrossBranch && (
+                                            <div className="bg-muted/40 text-muted-foreground rounded-xl border px-3 py-2 text-[11px]">
+                                                Pengembalian lintas cabang dipilih. Penyesuaian biaya antar-cabang (bila berlaku) akan ditampilkan jelas pada halaman tagihan sebelum Anda membayar.
+                                            </div>
+                                        )}
 
                                         {/* PRICE BREAKDOWN */}
                                         <div className="bg-muted/45 space-y-2 rounded-2xl border p-4 text-xs">
@@ -476,6 +545,9 @@ export default function CatalogShow({
                                                     Rp {estimatedTotal.toLocaleString('id-ID')}
                                                 </span>
                                             </div>
+                                            <div className="text-muted-foreground text-[11px]">
+                                                Total final (termasuk penyesuaian musim/akhir pekan bila ada) langsung tampil di halaman tagihan sebelum pembayaran.
+                                            </div>
                                         </div>
 
                                         {/* VERIFICATION STATUS CHECK */}
@@ -487,7 +559,10 @@ export default function CatalogShow({
                                         ) : (
                                             <div className="flex items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-300">
                                                 <span>Lengkapi verifikasi KTP &amp; SIM agar pesanan langsung disetujui.</span>
-                                                <Link href="/customer/profile" className="shrink-0 font-semibold underline">
+                                                <Link
+                                                    href={`/customer/profile?tab=documents&return_to=${encodeURIComponent(`/catalog/${vehicle.id}`)}`}
+                                                    className="shrink-0 font-semibold underline"
+                                                >
                                                     Verifikasi
                                                 </Link>
                                             </div>
@@ -497,7 +572,7 @@ export default function CatalogShow({
                                             <Button
                                                 type="submit"
                                                 size="lg"
-                                                disabled={processing || !data.customer_id}
+                                                disabled={processing || !data.customer_id || dateRangeError !== null}
                                                 className="h-11 w-full rounded-xl"
                                             >
                                                 {processing ? 'Membuat Pesanan...' : 'Pesan Mobil Sekarang'}
@@ -562,6 +637,28 @@ export default function CatalogShow({
                             ))}
                         </div>
                     </section>
+                )}
+            </div>
+
+            {/* MOBILE STICKY BOTTOM BOOKING BAR */}
+            <div className="border-border bg-card/95 fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t px-4 py-3 shadow-lg backdrop-blur-xl lg:hidden">
+                <div>
+                    <div className="text-muted-foreground text-[11px]">Perkiraan {durationDays} hari</div>
+                    <div className="text-lg font-semibold tracking-tight tabular-nums">
+                        Rp {estimatedTotal.toLocaleString('id-ID')}
+                    </div>
+                </div>
+                {isAvailable ? (
+                    <Button asChild size="lg" className="rounded-xl px-5">
+                        <a href="#panel-pesan">
+                            Pesan Sekarang
+                            <ArrowRight className="size-4" />
+                        </a>
+                    </Button>
+                ) : (
+                    <Button size="lg" variant="secondary" disabled className="rounded-xl">
+                        Tidak Tersedia
+                    </Button>
                 )}
             </div>
         </AppLayout>
