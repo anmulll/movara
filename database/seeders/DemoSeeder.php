@@ -67,6 +67,9 @@ class DemoSeeder extends Seeder
             );
         }
 
-        $this->call(FleetDemoSeeder::class);
+        $this->call([
+            FleetDemoSeeder::class,
+            OperationalDemoSeeder::class,
+        ]);
     }
 }

@@ -45,8 +45,9 @@ export default function CustomerPortalLayout({
     children: ReactNode;
     breadcrumbs?: BreadcrumbItem[];
 }) {
-    const page = usePage<SharedData>();
+    const page = usePage<SharedData & { unreadNotificationsCount?: number }>();
     const { auth } = page.props;
+    const unreadCount = Number(page.props.unreadNotificationsCount ?? 0);
     const getInitials = useInitials();
     const { appearance, updateAppearance } = useAppearance();
     const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -109,12 +110,17 @@ export default function CustomerPortalLayout({
                             asChild
                             variant="ghost"
                             size="icon"
-                            className="size-9 rounded-full"
-                            aria-label="Notifikasi"
+                            className="relative size-9 rounded-full"
+                            aria-label={unreadCount > 0 ? `Notifikasi (${unreadCount} belum dibaca)` : 'Notifikasi'}
                             title="Notifikasi"
                         >
                             <Link href="/notifications">
                                 <Bell className="size-4" />
+                                {unreadCount > 0 && (
+                                    <span className="bg-primary text-primary-foreground absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums">
+                                        {unreadCount > 99 ? '99+' : unreadCount}
+                                    </span>
+                                )}
                             </Link>
                         </Button>
 

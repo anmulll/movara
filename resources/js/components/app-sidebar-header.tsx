@@ -7,8 +7,8 @@ import { SidebarTrigger } from '@/components/ui/sidebar';
 import { type Appearance, type ColorPreset, useAppearance } from '@/hooks/use-appearance';
 import { buildNavGroups } from '@/lib/navigation';
 import { type BreadcrumbItem as BreadcrumbItemType, type SharedData } from '@/types';
-import { router, usePage } from '@inertiajs/react';
-import { Monitor, Moon, Search, SlidersHorizontal, Sun } from 'lucide-react';
+import { Link, router, usePage } from '@inertiajs/react';
+import { Bell, Monitor, Moon, Search, SlidersHorizontal, Sun } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
 const PRESETS: { id: ColorPreset; label: string; swatch: string }[] = [
@@ -24,7 +24,9 @@ const APPEARANCES: { id: Appearance; label: string; icon: typeof Sun }[] = [
 ];
 
 export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: BreadcrumbItemType[] }) {
-    const { auth } = usePage<SharedData>().props;
+    const page = usePage<SharedData & { unreadNotificationsCount?: number }>();
+    const { auth } = page.props;
+    const unreadCount = Number(page.props.unreadNotificationsCount ?? 0);
     const { appearance, updateAppearance, preset, updatePreset } = useAppearance();
     const [searchOpen, setSearchOpen] = useState(false);
     const [customizeOpen, setCustomizeOpen] = useState(false);
@@ -89,6 +91,24 @@ export function AppSidebarHeader({ breadcrumbs = [] }: { breadcrumbs?: Breadcrum
                     </Button>
 
                     <div className="bg-border mx-1 h-4 w-px" />
+
+                    <Button
+                        asChild
+                        variant="ghost"
+                        size="icon"
+                        aria-label={unreadCount > 0 ? `Notifikasi (${unreadCount} belum dibaca)` : 'Notifikasi'}
+                        title="Notifikasi"
+                        className="relative size-8"
+                    >
+                        <Link href="/notifications">
+                            <Bell className="size-4" />
+                            {unreadCount > 0 && (
+                                <span className="bg-primary text-primary-foreground absolute top-0.5 right-0.5 flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-semibold leading-none tabular-nums">
+                                    {unreadCount > 99 ? '99+' : unreadCount}
+                                </span>
+                            )}
+                        </Link>
+                    </Button>
 
                     <Button
                         type="button"

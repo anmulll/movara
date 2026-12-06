@@ -240,3 +240,39 @@
         color: var(--foreground);
     }
 }
+
+.print-only {
+    display: none;
+}
+
+@media print {
+    @page {
+        margin: 14mm;
+    }
+
+    body {
+        background: #ffffff !important;
+        color: #111827 !important;
+    }
+
+    aside,
+    header,
+    nav,
+    footer,
+    [data-slot="sidebar"],
+    [data-slot="sidebar-gap"],
+    .no-print {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block !important;
+    }
+
+    main {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+    }
+}

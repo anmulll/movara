@@ -26,4 +26,18 @@ export default defineConfig({
     esbuild: {
         jsx: 'automatic',
     },
+    build: {
+        chunkSizeWarningLimit: 700,
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (!id.includes('node_modules')) return;
+                    if (id.includes('maplibre-gl')) return 'vendor-maplibre';
+                    if (id.includes('framer-motion')) return 'vendor-motion';
+                    if (id.includes('@radix-ui')) return 'vendor-radix';
+                    if (id.includes('lucide-react')) return 'vendor-icons';
+                },
+            },
+        },
+    },
 });

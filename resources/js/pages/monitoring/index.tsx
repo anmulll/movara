@@ -1,5 +1,4 @@
 import { FlashBanner } from '@/components/flash-banner';
-import { MonitoringMap } from '@/components/monitoring-map';
 import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -13,7 +12,9 @@ import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { MapPin, Plus, Radio, Route, ShieldAlert } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
+
+const MonitoringMap = lazy(() => import('@/components/monitoring-map').then((m) => ({ default: m.MonitoringMap })));
 
 interface BranchOption {
     id: number;
@@ -237,12 +238,20 @@ export default function MonitoringIndex({
                     <StatCard label="Event Geofence Terbaru" value={events.length} icon={ShieldAlert} />
                 </div>
 
-                <MonitoringMap
-                    snapshots={snapshots}
-                    geofences={geofences}
-                    tripHistory={tripHistory}
-                    mapStyleUrl={config.mapStyleUrl}
-                />
+                <Suspense
+                    fallback={
+                        <div className="bg-muted/50 text-muted-foreground flex h-[420px] items-center justify-center rounded-2xl border text-sm">
+                            Memuat peta pemantauan armada...
+                        </div>
+                    }
+                >
+                    <MonitoringMap
+                        snapshots={snapshots}
+                        geofences={geofences}
+                        tripHistory={tripHistory}
+                        mapStyleUrl={config.mapStyleUrl}
+                    />
+                </Suspense>
 
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <div className="flex flex-wrap gap-2">

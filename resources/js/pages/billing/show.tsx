@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, CreditCard, ExternalLink, Info, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CreditCard, ExternalLink, Info, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
 interface InvoiceItemRow {
@@ -175,27 +175,48 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
             <PageShell>
                 <FlashBanner />
 
-                <PageHeader
-                    title={invoice.invoice_number}
-                    description={`${invoice.branch_name}${invoice.booking_code ? ` • Pesanan ${invoice.booking_code}` : ''}`}
-                    badge={<StatusBadge status={invoice.status} />}
-                    actions={
-                        <>
-                            <Button size="sm" variant="outline" className="rounded-xl" asChild>
-                                <Link href="/billing/invoices">
-                                    <ArrowLeft className="size-4" />
-                                    Kembali
-                                </Link>
-                            </Button>
-                            {invoice.can_pay && (
-                                <Button size="sm" className="rounded-xl" onClick={handlePay} disabled={payForm.processing}>
-                                    <CreditCard className="size-4" />
-                                    {payForm.processing ? 'Menyiapkan Pembayaran...' : 'Bayar via DOKU Checkout'}
+                <div className="print-only mb-6 border-b pb-4">
+                    <div className="flex items-start justify-between">
+                        <div>
+                            <div className="text-xl font-bold tracking-tight">MOVARA</div>
+                            <div className="text-xs text-neutral-600">Layanan Rental Mobil Profesional • {invoice.branch_name}</div>
+                        </div>
+                        <div className="text-right">
+                            <div className="font-mono text-base font-bold">{invoice.invoice_number}</div>
+                            <div className="text-xs text-neutral-600">
+                                Status: <strong>{invoice.status === 'PAID' ? 'LUNAS' : 'BELUM DIBAYAR'}</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="no-print">
+                    <PageHeader
+                        title={invoice.invoice_number}
+                        description={`${invoice.branch_name}${invoice.booking_code ? ` • Pesanan ${invoice.booking_code}` : ''}`}
+                        badge={<StatusBadge status={invoice.status} />}
+                        actions={
+                            <>
+                                <Button size="sm" variant="outline" className="rounded-xl" asChild>
+                                    <Link href="/billing/invoices">
+                                        <ArrowLeft className="size-4" />
+                                        Kembali
+                                    </Link>
                                 </Button>
-                            )}
-                        </>
-                    }
-                />
+                                <Button size="sm" variant="outline" className="rounded-xl" onClick={() => window.print()}>
+                                    <Printer className="size-4" />
+                                    Cetak / PDF
+                                </Button>
+                                {invoice.can_pay && (
+                                    <Button size="sm" className="rounded-xl" onClick={handlePay} disabled={payForm.processing}>
+                                        <CreditCard className="size-4" />
+                                        {payForm.processing ? 'Menyiapkan Pembayaran...' : 'Bayar via DOKU Checkout'}
+                                    </Button>
+                                )}
+                            </>
+                        }
+                    />
+                </div>
 
                 {activePendingPayment && invoice.status === 'UNPAID' && (
                     <Alert className="rounded-2xl">
@@ -285,7 +306,11 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                                 </span>
                             </div>
                             {invoice.can_pay && (
-                                <Button className="mt-2 h-11 w-full rounded-xl font-medium" onClick={handlePay} disabled={payForm.processing}>
+                                <Button
+                                    className="no-print mt-2 h-11 w-full rounded-xl font-medium"
+                                    onClick={handlePay}
+                                    disabled={payForm.processing}
+                                >
                                     <CreditCard className="mr-2 size-4" />
                                     {payForm.processing ? 'Menyiapkan Pembayaran...' : 'Bayar Sekarang via DOKU'}
                                 </Button>
