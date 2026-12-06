@@ -254,86 +254,103 @@ export default function CustomerProfilePage({
                 </div>
 
                 {activeTab === 'profile' && (
-                    <Card className="max-w-2xl rounded-2xl">
-                        <CardHeader>
+                    <Card className="metric-card-surface max-w-2xl rounded-2xl">
+                        <CardHeader className="border-b pb-4">
                             <CardTitle className="flex items-center gap-2 text-base">
                                 <UserCheck className="h-4 w-4" /> Data Profil &amp; Identitas
                             </CardTitle>
                             <CardDescription>
-                                Nomor KTP dan SIM disimpan terenkripsi. Kosongkan jika tidak ingin mengganti nilai tersimpan.
+                                Nomor KTP dan SIM disimpan secara terenkripsi. Kosongkan jika tidak ingin mengubah data yang sudah tersimpan.
                             </CardDescription>
                         </CardHeader>
-                        <CardContent>
-                            <form onSubmit={submitProfile} className="space-y-4">
-                                <div className="grid gap-2">
-                                    <Label htmlFor="name">Nama Lengkap</Label>
-                                    <Input
-                                        id="name"
-                                        value={profileForm.data.name}
-                                        onChange={(e) => profileForm.setData('name', e.target.value)}
-                                        required
-                                    />
-                                    <InputError message={profileForm.errors.name} />
-                                </div>
-
-                                <div className="grid gap-4 sm:grid-cols-2">
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="email">Email</Label>
-                                        <Input id="email" value={customer.email} disabled />
+                        <CardContent className="pt-6">
+                            <form onSubmit={submitProfile} className="space-y-6">
+                                <div className="space-y-4">
+                                    <div className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                                        Informasi Dasar
                                     </div>
                                     <div className="grid gap-2">
-                                        <Label htmlFor="phone">Nomor Telepon</Label>
+                                        <Label htmlFor="name">Nama Lengkap</Label>
                                         <Input
-                                            id="phone"
-                                            value={profileForm.data.phone}
-                                            onChange={(e) => profileForm.setData('phone', e.target.value)}
-                                            placeholder="08xxxxxxxxxx"
+                                            id="name"
+                                            className="h-10"
+                                            value={profileForm.data.name}
+                                            onChange={(e) => profileForm.setData('name', e.target.value)}
+                                            required
                                         />
-                                        <InputError message={profileForm.errors.phone} />
+                                        <InputError message={profileForm.errors.name} />
                                     </div>
-                                </div>
 
-                                <div className="grid gap-2">
-                                    <Label htmlFor="address">Alamat Lengkap</Label>
-                                    <Input
-                                        id="address"
-                                        value={profileForm.data.address}
-                                        onChange={(e) => profileForm.setData('address', e.target.value)}
-                                        placeholder="Alamat domisili saat ini"
-                                    />
-                                    <InputError message={profileForm.errors.address} />
-                                </div>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="email">Alamat Email</Label>
+                                            <Input id="email" className="bg-muted/50 h-10" value={customer.email} disabled />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="phone">Nomor Telepon / WhatsApp</Label>
+                                            <Input
+                                                id="phone"
+                                                className="h-10"
+                                                value={profileForm.data.phone}
+                                                onChange={(e) => profileForm.setData('phone', e.target.value)}
+                                                placeholder="08xxxxxxxxxx"
+                                            />
+                                            <InputError message={profileForm.errors.phone} />
+                                        </div>
+                                    </div>
 
-                                <div className="grid gap-4 sm:grid-cols-2">
                                     <div className="grid gap-2">
-                                        <Label htmlFor="identity_number">
-                                            Nomor KTP / Identitas {customer.masked_identity_number ? `(${customer.masked_identity_number})` : ''}
-                                        </Label>
+                                        <Label htmlFor="address">Alamat Domisili</Label>
                                         <Input
-                                            id="identity_number"
-                                            value={profileForm.data.identity_number}
-                                            onChange={(e) => profileForm.setData('identity_number', e.target.value)}
-                                            placeholder="Masukkan untuk simpan/ubah"
+                                            id="address"
+                                            className="h-10"
+                                            value={profileForm.data.address}
+                                            onChange={(e) => profileForm.setData('address', e.target.value)}
+                                            placeholder="Masukkan alamat tempat tinggal saat ini"
                                         />
-                                        <InputError message={profileForm.errors.identity_number} />
-                                    </div>
-                                    <div className="grid gap-2">
-                                        <Label htmlFor="sim_number">
-                                            Nomor SIM {customer.masked_sim_number ? `(${customer.masked_sim_number})` : ''}
-                                        </Label>
-                                        <Input
-                                            id="sim_number"
-                                            value={profileForm.data.sim_number}
-                                            onChange={(e) => profileForm.setData('sim_number', e.target.value)}
-                                            placeholder="Masukkan untuk simpan/ubah"
-                                        />
-                                        <InputError message={profileForm.errors.sim_number} />
+                                        <InputError message={profileForm.errors.address} />
                                     </div>
                                 </div>
 
-                                <Button type="submit" disabled={profileForm.processing}>
-                                    {profileForm.processing ? 'Menyimpan...' : 'Simpan Perubahan Profil'}
-                                </Button>
+                                <div className="space-y-4 border-t pt-5">
+                                    <div className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
+                                        Data Identitas (KTP &amp; SIM)
+                                    </div>
+                                    <div className="grid gap-4 sm:grid-cols-2">
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="identity_number">
+                                                Nomor KTP {customer.masked_identity_number ? `(${customer.masked_identity_number})` : ''}
+                                            </Label>
+                                            <Input
+                                                id="identity_number"
+                                                className="h-10"
+                                                value={profileForm.data.identity_number}
+                                                onChange={(e) => profileForm.setData('identity_number', e.target.value)}
+                                                placeholder="16 digit NIK (opsional jika sudah diisi)"
+                                            />
+                                            <InputError message={profileForm.errors.identity_number} />
+                                        </div>
+                                        <div className="grid gap-2">
+                                            <Label htmlFor="sim_number">
+                                                Nomor SIM A {customer.masked_sim_number ? `(${customer.masked_sim_number})` : ''}
+                                            </Label>
+                                            <Input
+                                                id="sim_number"
+                                                className="h-10"
+                                                value={profileForm.data.sim_number}
+                                                onChange={(e) => profileForm.setData('sim_number', e.target.value)}
+                                                placeholder="Nomor SIM aktif (opsional jika sudah diisi)"
+                                            />
+                                            <InputError message={profileForm.errors.sim_number} />
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div className="flex justify-end border-t pt-4">
+                                    <Button type="submit" size="lg" className="h-10 w-full rounded-xl sm:w-auto sm:px-6" disabled={profileForm.processing}>
+                                        {profileForm.processing ? 'Menyimpan Perubahan...' : 'Simpan Perubahan Profil'}
+                                    </Button>
+                                </div>
                             </form>
                         </CardContent>
                     </Card>
@@ -341,23 +358,23 @@ export default function CustomerProfilePage({
 
                 {activeTab === 'documents' && (
                     <div className="grid gap-6 lg:grid-cols-2">
-                        <Card className="rounded-2xl">
-                            <CardHeader>
+                        <Card className="metric-card-surface rounded-2xl">
+                            <CardHeader className="border-b pb-4">
                                 <CardTitle className="flex items-center gap-2 text-base">
                                     <Upload className="h-4 w-4" /> Unggah Dokumen Verifikasi
                                 </CardTitle>
                                 <CardDescription>
-                                    Format JPG, PNG, atau PDF (maks. 5 MB). Disimpan pada storage privat.
+                                    Format JPG, PNG, atau PDF (maks. 5 MB). Dokumen Anda disimpan aman dan hanya digunakan untuk verifikasi sewa.
                                 </CardDescription>
                             </CardHeader>
-                            <CardContent>
+                            <CardContent className="pt-5">
                                 <form onSubmit={submitDocument} className="space-y-4">
-                                    <div className="grid gap-3 sm:grid-cols-2">
+                                    <div className="grid gap-4 sm:grid-cols-2">
                                         <div className="grid gap-2">
                                             <Label htmlFor="document_type">Jenis Dokumen</Label>
                                             <select
                                                 id="document_type"
-                                                className="border-input bg-background h-9 rounded-lg border px-3 text-sm"
+                                                className="border-input bg-background h-10 rounded-lg border px-3 text-sm"
                                                 value={documentForm.data.document_type}
                                                 onChange={(e) => documentForm.setData('document_type', e.target.value)}
                                             >
@@ -373,6 +390,7 @@ export default function CustomerProfilePage({
                                             <Label htmlFor="expires_at">Masa Berlaku (Opsional)</Label>
                                             <Input
                                                 id="expires_at"
+                                                className="h-10"
                                                 type="date"
                                                 value={documentForm.data.expires_at}
                                                 onChange={(e) => documentForm.setData('expires_at', e.target.value)}
@@ -382,19 +400,39 @@ export default function CustomerProfilePage({
                                     </div>
 
                                     <div className="grid gap-2">
-                                        <Label htmlFor="file">File Dokumen</Label>
-                                        <Input
-                                            id="file"
-                                            type="file"
-                                            accept=".jpg,.jpeg,.png,.pdf"
-                                            onChange={(e) => documentForm.setData('file', e.target.files?.[0] ?? null)}
-                                            required
-                                        />
+                                        <Label htmlFor="file">Foto / File Dokumen</Label>
+                                        <label
+                                            htmlFor="file"
+                                            className="hover:bg-muted/50 border-border flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed p-5 text-center transition-colors"
+                                        >
+                                            <Upload className="text-muted-foreground size-5" />
+                                            {documentForm.data.file ? (
+                                                <>
+                                                    <span className="text-sm font-medium">{documentForm.data.file.name}</span>
+                                                    <span className="text-muted-foreground text-xs">
+                                                        {(documentForm.data.file.size / 1024).toFixed(0)} KB • Klik untuk mengganti file
+                                                    </span>
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <span className="text-sm font-medium">Klik untuk memilih file KTP / SIM</span>
+                                                    <span className="text-muted-foreground text-xs">JPG, PNG, atau PDF hingga 5 MB</span>
+                                                </>
+                                            )}
+                                            <input
+                                                id="file"
+                                                type="file"
+                                                accept=".jpg,.jpeg,.png,.pdf"
+                                                className="sr-only"
+                                                onChange={(e) => documentForm.setData('file', e.target.files?.[0] ?? null)}
+                                                required
+                                            />
+                                        </label>
                                         <InputError message={documentForm.errors.file} />
                                     </div>
 
-                                    <Button type="submit" disabled={documentForm.processing}>
-                                        {documentForm.processing ? 'Mengunggah...' : 'Unggah Dokumen'}
+                                    <Button type="submit" size="lg" className="h-10 w-full rounded-xl" disabled={documentForm.processing}>
+                                        {documentForm.processing ? 'Mengunggah Dokumen...' : 'Unggah Dokumen Verifikasi'}
                                     </Button>
                                 </form>
                             </CardContent>
@@ -552,58 +590,58 @@ export default function CustomerProfilePage({
 
                 {activeTab === 'reviews' && (
                     <div className="grid gap-6 lg:grid-cols-2">
-                        <Card className="rounded-2xl">
-                            <CardHeader>
+                        <Card className="metric-card-surface rounded-2xl">
+                            <CardHeader className="border-b pb-4">
                                 <CardTitle className="flex items-center gap-2 text-base">
                                     <Star className="h-4 w-4" /> Tulis Ulasan Layanan
                                 </CardTitle>
                                 <CardDescription>Bagikan pengalaman perjalanan Anda bersama MOVARA.</CardDescription>
                             </CardHeader>
-                            <CardContent>
-                                <form onSubmit={submitReview} className="space-y-3">
-                                    <div className="grid gap-3 sm:grid-cols-2">
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="rating">Rating (1–5)</Label>
-                                            <select
-                                                id="rating"
-                                                className="border-input bg-background h-9 rounded-lg border px-3 text-sm"
-                                                value={reviewForm.data.rating}
-                                                onChange={(e) => reviewForm.setData('rating', Number(e.target.value))}
-                                            >
-                                                {[5, 4, 3, 2, 1].map((val) => (
-                                                    <option key={val} value={val}>
-                                                        {val} Bintang
-                                                    </option>
-                                                ))}
-                                            </select>
-                                            <InputError message={reviewForm.errors.rating} />
+                            <CardContent className="pt-5">
+                                <form onSubmit={submitReview} className="space-y-4">
+                                    <div className="grid gap-2">
+                                        <Label>Berikan Rating Anda</Label>
+                                        <div className="flex items-center gap-1.5">
+                                            {[1, 2, 3, 4, 5].map((val) => {
+                                                const active = val <= reviewForm.data.rating;
+                                                return (
+                                                    <button
+                                                        key={val}
+                                                        type="button"
+                                                        onClick={() => reviewForm.setData('rating', val)}
+                                                        className={`flex size-10 items-center justify-center rounded-xl border transition-all ${
+                                                            active
+                                                                ? 'border-amber-500/40 bg-amber-500/10 text-amber-500'
+                                                                : 'border-border text-muted-foreground hover:bg-muted'
+                                                        }`}
+                                                        aria-label={`${val} Bintang`}
+                                                    >
+                                                        <Star className={`size-5 ${active ? 'fill-current' : ''}`} />
+                                                    </button>
+                                                );
+                                            })}
+                                            <span className="text-muted-foreground ml-2 text-xs font-medium">
+                                                {reviewForm.data.rating} dari 5 Bintang
+                                            </span>
                                         </div>
-                                        <div className="grid gap-2">
-                                            <Label htmlFor="rental_id">ID Rental (Opsional)</Label>
-                                            <Input
-                                                id="rental_id"
-                                                type="number"
-                                                value={reviewForm.data.rental_id}
-                                                onChange={(e) => reviewForm.setData('rental_id', e.target.value)}
-                                                placeholder="Contoh: 12"
-                                            />
-                                            <InputError message={reviewForm.errors.rental_id} />
-                                        </div>
+                                        <InputError message={reviewForm.errors.rating} />
                                     </div>
 
                                     <div className="grid gap-2">
-                                        <Label htmlFor="review_text">Ulasan</Label>
-                                        <Input
+                                        <Label htmlFor="review_text">Ceritakan Pengalaman Anda</Label>
+                                        <textarea
                                             id="review_text"
+                                            rows={3}
                                             value={reviewForm.data.review_text}
                                             onChange={(e) => reviewForm.setData('review_text', e.target.value)}
-                                            placeholder="Tulis pengalaman Anda..."
+                                            placeholder="Bagaimana kondisi mobil, kebersihan, dan pelayanan di cabang?"
+                                            className="border-input bg-background placeholder:text-muted-foreground focus-visible:ring-ring w-full rounded-xl border px-3 py-2.5 text-sm outline-none focus-visible:ring-1"
                                         />
                                         <InputError message={reviewForm.errors.review_text} />
                                     </div>
 
-                                    <Button type="submit" disabled={reviewForm.processing}>
-                                        {reviewForm.processing ? 'Mengirim...' : 'Kirim Review'}
+                                    <Button type="submit" size="lg" className="h-10 w-full rounded-xl" disabled={reviewForm.processing}>
+                                        {reviewForm.processing ? 'Mengirim Ulasan...' : 'Kirim Ulasan'}
                                     </Button>
                                 </form>
                             </CardContent>

@@ -219,8 +219,8 @@ export default function ReservationsIndex({
                                         </div>
                                     </div>
                                     <CardDescription>
-                                        Pickup: {r.branch_name}
-                                        {r.return_branch_name ? ` • Return: ${r.return_branch_name}` : ''}
+                                        Ambil: {r.branch_name}
+                                        {r.return_branch_name ? ` • Kembali: ${r.return_branch_name}` : ''}
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-3 text-sm">
@@ -298,37 +298,38 @@ export default function ReservationsIndex({
                                         </div>
                                     )}
 
-                                    <div className="flex flex-wrap gap-2">
+                                    <div className="flex flex-wrap gap-2 border-t pt-3">
                                         {r.can_view_invoice && r.invoice_id && (
-                                            <Button size="sm" asChild>
+                                            <Button size="sm" className="rounded-xl" asChild>
                                                 <Link href={`/billing/invoices/${r.invoice_id}`}>
-                                                    <CreditCard className="mr-2 h-4 w-4" />
-                                                    {r.invoice_status === 'UNPAID' ? 'Bayar Invoice' : `Invoice (${r.invoice_status})`}
+                                                    <CreditCard className="mr-1.5 h-4 w-4" />
+                                                    {r.invoice_status === 'UNPAID' ? 'Bayar Sekarang' : 'Lihat Tagihan'}
                                                 </Link>
                                             </Button>
                                         )}
                                         {r.can_create_invoice && (
                                             <Button
                                                 size="sm"
+                                                className="rounded-xl"
                                                 onClick={() => router.post(`/reservations/${r.id}/invoice`)}
                                             >
-                                                <CreditCard className="mr-2 h-4 w-4" />
-                                                Buat Invoice & Bayar
+                                                <CreditCard className="mr-1.5 h-4 w-4" />
+                                                Bayar Sekarang
                                             </Button>
                                         )}
                                         {r.can_pickup && (
-                                            <Button size="sm" asChild>
+                                            <Button size="sm" className="rounded-xl" asChild>
                                                 <Link href={`/reservations/${r.id}/pickup`}>
-                                                    <KeyRound className="mr-2 h-4 w-4" />
-                                                    Mulai Pickup
+                                                    <KeyRound className="mr-1.5 h-4 w-4" />
+                                                    Mulai Serah Terima
                                                 </Link>
                                             </Button>
                                         )}
                                         {r.rental_id && (
-                                            <Button size="sm" variant="outline" asChild>
+                                            <Button size="sm" variant="outline" className="rounded-xl" asChild>
                                                 <Link href={`/rentals/${r.rental_id}`}>
-                                                    <KeyRound className="mr-2 h-4 w-4" />
-                                                    Rental ({r.rental_code ?? `#${r.rental_id}`})
+                                                    <KeyRound className="mr-1.5 h-4 w-4" />
+                                                    Detail Sewa ({r.rental_code ?? `#${r.rental_id}`})
                                                 </Link>
                                             </Button>
                                         )}
@@ -336,6 +337,7 @@ export default function ReservationsIndex({
                                             <Button
                                                 size="sm"
                                                 variant="outline"
+                                                className="rounded-xl"
                                                 onClick={() => {
                                                     setRescheduleTarget(r);
                                                     rescheduleForm.setData({
@@ -345,12 +347,12 @@ export default function ReservationsIndex({
                                                     });
                                                 }}
                                             >
-                                                Ajukan Ubah Jadwal
+                                                Ubah Jadwal
                                             </Button>
                                         )}
                                         {r.can_cancel && (
-                                            <Button size="sm" variant="destructive" onClick={() => handleCancel(r)}>
-                                                Batalkan Booking
+                                            <Button size="sm" variant="destructive" className="rounded-xl" onClick={() => handleCancel(r)}>
+                                                Batalkan Pesanan
                                             </Button>
                                         )}
                                     </div>
@@ -362,45 +364,59 @@ export default function ReservationsIndex({
                 )}
 
                 <Dialog open={rescheduleTarget !== null} onOpenChange={(o) => !o && setRescheduleTarget(null)}>
-                    <DialogContent>
+                    <DialogContent className="sm:max-w-md">
                         <DialogHeader>
                             <DialogTitle>Ajukan Perubahan Jadwal</DialogTitle>
                             <DialogDescription>
-                                Booking {rescheduleTarget?.booking_code}. Sistem akan memeriksa ulang ketersediaan kendaraan.
+                                Pesanan {rescheduleTarget?.booking_code}. Ketersediaan mobil akan dicek kembali untuk tanggal baru Anda.
                             </DialogDescription>
                         </DialogHeader>
-                        <form onSubmit={submitReschedule} className="space-y-3">
-                            <div>
-                                <Label htmlFor="new_start_at">Waktu Mulai Baru</Label>
-                                <Input
-                                    id="new_start_at"
-                                    type="datetime-local"
-                                    value={rescheduleForm.data.new_start_at}
-                                    onChange={(e) => rescheduleForm.setData('new_start_at', e.target.value)}
-                                    required
-                                />
+                        <form onSubmit={submitReschedule} className="space-y-4">
+                            <div className="grid gap-3 sm:grid-cols-2">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="new_start_at" className="text-xs">
+                                        Waktu Mulai Baru
+                                    </Label>
+                                    <Input
+                                        id="new_start_at"
+                                        type="datetime-local"
+                                        className="h-10 text-xs"
+                                        value={rescheduleForm.data.new_start_at}
+                                        onChange={(e) => rescheduleForm.setData('new_start_at', e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="new_end_at" className="text-xs">
+                                        Waktu Selesai Baru
+                                    </Label>
+                                    <Input
+                                        id="new_end_at"
+                                        type="datetime-local"
+                                        className="h-10 text-xs"
+                                        value={rescheduleForm.data.new_end_at}
+                                        onChange={(e) => rescheduleForm.setData('new_end_at', e.target.value)}
+                                        required
+                                    />
+                                </div>
                             </div>
-                            <div>
-                                <Label htmlFor="new_end_at">Waktu Selesai Baru</Label>
-                                <Input
-                                    id="new_end_at"
-                                    type="datetime-local"
-                                    value={rescheduleForm.data.new_end_at}
-                                    onChange={(e) => rescheduleForm.setData('new_end_at', e.target.value)}
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <Label htmlFor="reason">Alasan</Label>
+                            <div className="space-y-1.5">
+                                <Label htmlFor="reason" className="text-xs">
+                                    Alasan Perubahan (Opsional)
+                                </Label>
                                 <Input
                                     id="reason"
+                                    className="h-10"
                                     value={rescheduleForm.data.reason}
                                     onChange={(e) => rescheduleForm.setData('reason', e.target.value)}
-                                    placeholder="Opsional"
+                                    placeholder="Contoh: Perubahan jadwal penerbangan"
                                 />
                             </div>
-                            <DialogFooter>
-                                <Button type="submit" disabled={rescheduleForm.processing}>
+                            <DialogFooter className="gap-2 pt-2">
+                                <Button type="button" variant="outline" className="rounded-xl" onClick={() => setRescheduleTarget(null)}>
+                                    Batal
+                                </Button>
+                                <Button type="submit" className="rounded-xl" disabled={rescheduleForm.processing}>
                                     {rescheduleForm.processing ? 'Mengirim...' : 'Kirim Permintaan'}
                                 </Button>
                             </DialogFooter>

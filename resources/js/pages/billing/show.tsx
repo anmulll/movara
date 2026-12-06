@@ -200,27 +200,27 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                 )}
 
                 <div className="grid gap-4 lg:grid-cols-3">
-                    <Card className="lg:col-span-2">
+                    <Card className="lg:col-span-2 rounded-2xl">
                         <CardHeader>
                             <CardTitle className="text-base">Rincian Tagihan</CardTitle>
-                            <CardDescription>Snapshot komponen biaya untuk invoice ini.</CardDescription>
+                            <CardDescription>Daftar komponen biaya untuk tagihan sewa Anda.</CardDescription>
                         </CardHeader>
                         <CardContent className="space-y-4">
-                            <div className="divide-y rounded-md border">
+                            <div className="divide-y rounded-xl border">
                                 {invoice.items.map((item) => (
-                                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                                    <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 p-3.5 text-sm">
                                         <div>
                                             <div className="font-medium">{item.description}</div>
-                                            <div className="text-muted-foreground text-xs">
-                                                Qty: {item.quantity} × {formatMoney(item.unit_amount, invoice.currency)}
+                                            <div className="text-muted-foreground text-xs tabular-nums">
+                                                {item.quantity} × {formatMoney(item.unit_amount, invoice.currency)}
                                             </div>
                                         </div>
-                                        <div className="font-medium">{formatMoney(item.line_total, invoice.currency)}</div>
+                                        <div className="font-medium tabular-nums">{formatMoney(item.line_total, invoice.currency)}</div>
                                     </div>
                                 ))}
                             </div>
 
-                            <div className="space-y-1.5 border-t pt-3 text-sm">
+                            <div className="space-y-1.5 border-t pt-3 text-sm tabular-nums">
                                 <div className="flex justify-between">
                                     <span className="text-muted-foreground">Subtotal</span>
                                     <span>{formatMoney(invoice.subtotal, invoice.currency)}</span>
@@ -233,7 +233,7 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                                     <span className="text-muted-foreground">Biaya Tambahan</span>
                                     <span>{formatMoney(invoice.additional_charges, invoice.currency)}</span>
                                 </div>
-                                <div className="flex justify-between border-t pt-2 text-base font-semibold">
+                                <div className="flex justify-between border-t pt-2.5 text-base font-semibold">
                                     <span>Total Tagihan</span>
                                     <span>{formatMoney(invoice.total_amount, invoice.currency)}</span>
                                 </div>
@@ -241,32 +241,31 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                         </CardContent>
                     </Card>
 
-                    <Card>
+                    <Card className="metric-card-surface rounded-2xl">
                         <CardHeader>
-                            <CardTitle className="text-base">Informasi Invoice</CardTitle>
+                            <CardTitle className="text-base">Informasi Tagihan</CardTitle>
                         </CardHeader>
-                        <CardContent className="space-y-2 text-sm">
-                            <div className="flex justify-between">
+                        <CardContent className="space-y-2.5 text-sm">
+                            <div className="flex items-center justify-between">
                                 <span className="text-muted-foreground">Status</span>
-                                <Badge variant={badgeVariant(invoice.status)}>{invoice.status}</Badge>
+                                <StatusBadge status={invoice.status} />
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Diterbitkan</span>
-                                <span>{invoice.issued_at ?? '-'}</span>
+                                <span className="tabular-nums">{invoice.issued_at ?? '-'}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-muted-foreground">Batas Waktu</span>
-                                <span>{invoice.due_at ?? '-'}</span>
+                                <span className="tabular-nums">{invoice.due_at ?? '-'}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-muted-foreground">Terverifikasi Lunas</span>
-                                <span>{invoice.paid_at ?? '-'}</span>
+                                <span className="text-muted-foreground">Lunas Pada</span>
+                                <span className="tabular-nums">{invoice.paid_at ?? '-'}</span>
                             </div>
-                            <div className="bg-muted/50 text-muted-foreground mt-3 flex items-start gap-2 rounded-md p-3 text-xs">
+                            <div className="bg-muted/50 text-muted-foreground mt-3 flex items-start gap-2 rounded-xl p-3 text-xs">
                                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
                                 <span>
-                                    Status pembayaran <strong>PAID</strong> hanya ditetapkan setelah backend memverifikasi HTTP Notification
-                                    dari server DOKU.
+                                    Status <strong>Lunas</strong> ditetapkan otomatis segera setelah konfirmasi pembayaran online diterima.
                                 </span>
                             </div>
                         </CardContent>
