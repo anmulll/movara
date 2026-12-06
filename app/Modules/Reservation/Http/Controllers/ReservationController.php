@@ -36,7 +36,11 @@ class ReservationController extends Controller
         );
 
         $query = Reservation::query()
-            ->with(['changes' => fn ($q) => $q->latest()])
+            ->with([
+                'changes' => fn ($q) => $q->latest(),
+                'vehicle:id,brand,model,year,plate_number,vehicle_category_id',
+                'vehicle.category:id,code,name',
+            ])
             ->latest();
 
         if ($user->can('reservation.view')) {
@@ -79,6 +83,11 @@ class ReservationController extends Controller
                 'booking_code' => $r->booking_code,
                 'customer_id' => $r->customer_id,
                 'vehicle_id' => $r->vehicle_id,
+                'vehicle_label' => $r->vehicle ? "{$r->vehicle->brand} {$r->vehicle->model}" : "Unit #{$r->vehicle_id}",
+                'vehicle_year' => $r->vehicle?->year,
+                'vehicle_plate' => $r->vehicle?->plate_number,
+                'vehicle_category_code' => $r->vehicle?->category?->code ?? 'MPV',
+                'vehicle_category_name' => $r->vehicle?->category?->name ?? 'Armada',
                 'branch_name' => $branches->get($r->branch_id)?->name ?? "Cabang #{$r->branch_id}",
                 'return_branch_name' => $r->return_branch_id
                     ? ($branches->get($r->return_branch_id)?->name ?? "Cabang #{$r->return_branch_id}")
