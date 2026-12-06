@@ -12,8 +12,14 @@ export default function AuthSimpleLayout({ children, title, description }: Props
     return (
         <div className="bg-background text-foreground grid min-h-svh lg:grid-cols-2">
             <div className="relative hidden flex-col justify-between overflow-hidden bg-neutral-950 p-10 text-neutral-50 lg:flex">
+                <img
+                    src="/images/movara/auth-backdrop.jpg"
+                    alt="Armada MOVARA"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-55"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-neutral-950/85 via-neutral-950/55 to-neutral-950/95" />
                 <div
-                    className="pointer-events-none absolute inset-0 opacity-40"
+                    className="pointer-events-none absolute inset-0 opacity-35"
                     style={{
                         backgroundImage:
                             'radial-gradient(65% 55% at 85% 15%, rgba(234,88,12,0.35), transparent 65%), radial-gradient(50% 50% at 15% 85%, rgba(124,58,237,0.3), transparent 60%)',

@@ -1,3 +1,4 @@
+import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useAppearance } from '@/hooks/use-appearance';
@@ -164,56 +165,67 @@ export default function Welcome() {
                 </header>
 
                 <main className="animate-fade-up mx-auto flex w-full max-w-6xl flex-1 flex-col gap-16 px-4 py-10 sm:px-6 md:py-16">
-                    <section className="hero-mesh border-border relative overflow-hidden rounded-3xl border p-6 sm:p-10 lg:p-12">
-                        <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
+                    <section className="border-border relative overflow-hidden rounded-3xl border bg-neutral-950 p-6 text-neutral-50 shadow-xl sm:p-10 lg:p-12">
+                        <img
+                            src="/images/movara/hero-showroom.jpg"
+                            alt="Showroom Armada MOVARA"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-50"
+                        />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/92 via-neutral-950/75 to-neutral-950/60" />
+                        <div className="relative z-10 grid gap-10 lg:grid-cols-12 lg:items-center">
                             <div className="space-y-6 lg:col-span-7">
-                                <div className="border-border bg-background/80 text-muted-foreground inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm">
-                                    <Sparkles className="size-3.5 text-primary" />
-                                    <span>Platform Manajemen Rental Kendaraan Multi-Cabang</span>
+                                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-neutral-100 backdrop-blur-md">
+                                    <Sparkles className="size-3.5 text-amber-400" />
+                                    <span>Platform Rental Kendaraan Multi-Cabang</span>
                                 </div>
-                                <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.1]">
+                                <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-[1.1]">
                                     Sewa Armada Lebih Cepat. Kelola Operasional Lebih Cerdas.
                                 </h1>
-                                <p className="text-muted-foreground max-w-xl text-base leading-relaxed">
-                                    MOVARA menghubungkan portal pemesanan pelanggan, dynamic pricing, risk scoring, pembayaran DOKU, maintenance bengkel, hingga pelacakan GPS real-time dalam satu ekosistem terpadu.
+                                <p className="max-w-xl text-base leading-relaxed text-neutral-300">
+                                    MOVARA menghubungkan pemesanan pelanggan, perhitungan tarif otomatis, pemeriksaan keamanan, pembayaran online, perawatan bengkel, hingga pemantauan GPS dalam satu tempat.
                                 </p>
                                 <div className="flex flex-wrap items-center gap-3">
                                     {auth.user ? (
-                                        <Button asChild size="lg">
+                                        <Button asChild size="lg" className="bg-white text-neutral-950 hover:bg-neutral-200">
                                             <Link href="/dashboard">
-                                                Lanjut ke Workspace Anda
+                                                Lanjut ke Beranda Anda
                                                 <ArrowRight className="size-4" />
                                             </Link>
                                         </Button>
                                     ) : (
                                         <>
-                                            <Button asChild size="lg">
+                                            <Button asChild size="lg" className="bg-white text-neutral-950 hover:bg-neutral-200">
                                                 <Link href="/login">
                                                     Masuk ke Portal
                                                     <ArrowRight className="size-4" />
                                                 </Link>
                                             </Button>
-                                            <Button asChild variant="outline" size="lg">
+                                            <Button
+                                                asChild
+                                                variant="outline"
+                                                size="lg"
+                                                className="border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                                            >
                                                 <Link href="/register">Daftar Pelanggan</Link>
                                             </Button>
                                         </>
                                     )}
                                 </div>
-                                <div className="text-muted-foreground flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs">
+                                <div className="flex flex-wrap gap-x-6 gap-y-2 pt-2 text-xs text-neutral-300">
                                     <span className="inline-flex items-center gap-1.5">
-                                        <CheckCircle2 className="size-3.5 text-emerald-600 dark:text-emerald-400" /> 15 Modul Terintegrasi
+                                        <CheckCircle2 className="size-3.5 text-emerald-400" /> Armada Terawat &amp; Siap Jalan
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" /> RBAC 7 Peran &amp; Multi-Cabang
+                                        <ShieldCheck className="size-3.5 text-emerald-400" /> Multi-Cabang &amp; 7 Peran Terpadu
                                     </span>
                                     <span className="inline-flex items-center gap-1.5">
-                                        <Activity className="size-3.5 text-emerald-600 dark:text-emerald-400" /> Telemetri GPS &amp; Predictive
+                                        <Activity className="size-3.5 text-emerald-400" /> Pantau GPS &amp; Jadwal Servis
                                     </span>
                                 </div>
                             </div>
 
-                            <Card className="bg-card/95 border-border shadow-xl backdrop-blur-md lg:col-span-5">
-                                <CardHeader className="pb-4">
+                            <Card className="bg-card/95 text-card-foreground border-border shadow-2xl backdrop-blur-md lg:col-span-5">
+                                <CardHeader className="pb-3">
                                     <div className="flex items-center justify-between">
                                         <CardTitle className="flex items-center gap-2 text-base">
                                             <Car className="size-4" />
@@ -224,10 +236,16 @@ export default function Welcome() {
                                         </span>
                                     </div>
                                     <CardDescription className="text-xs">
-                                        Simulasikan biaya perjalanan Anda berdasarkan kategori armada dan durasi.
+                                        Pilih kategori armada dan durasi untuk melihat perkiraan biaya secara langsung.
                                     </CardDescription>
                                 </CardHeader>
                                 <CardContent className="space-y-4">
+                                    <div className="relative overflow-hidden rounded-xl border">
+                                        <VehicleVisual categoryCode={selectedTier.id} className="h-36 w-full" />
+                                        <div className="absolute bottom-2 left-2 rounded-full bg-neutral-950/75 px-2.5 py-0.5 text-[11px] font-medium text-white backdrop-blur-sm">
+                                            {selectedTier.label} • {selectedTier.seats}
+                                        </div>
+                                    </div>
                                     <div className="grid grid-cols-3 gap-2">
                                         {FLEET_TIERS.map((tier) => {
                                             const active = tier.id === selectedTierId;

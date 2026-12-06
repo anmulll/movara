@@ -50,7 +50,7 @@ export function StatCard({
     className?: string;
 }) {
     return (
-        <Card className={cn('metric-card-surface interactive-card', className)}>
+        <Card className={cn('metric-card-surface movara-accent-strip interactive-card', className)}>
             <CardHeader className="pb-2">
                 {Icon && (
                     <div className="bg-muted text-muted-foreground mb-2 flex size-8 items-center justify-center rounded-lg border">

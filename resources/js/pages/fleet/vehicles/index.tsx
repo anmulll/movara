@@ -1,3 +1,4 @@
+import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { FlashBanner } from '@/components/flash-banner';
 import { DataTableShell, EmptyState, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
@@ -202,10 +203,19 @@ export default function FleetVehiclesIndex({
                                             <div className="text-muted-foreground text-xs">{v.plate_number}</div>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <div className="font-medium">
-                                                {v.brand} {v.model}
+                                            <div className="flex items-center gap-3">
+                                                <VehicleVisual
+                                                    categoryCode={v.category?.name ?? 'MPV'}
+                                                    alt={`${v.brand} ${v.model}`}
+                                                    className="h-11 w-16 shrink-0 rounded-lg border"
+                                                />
+                                                <div>
+                                                    <div className="font-medium">
+                                                        {v.brand} {v.model}
+                                                    </div>
+                                                    <div className="text-muted-foreground text-xs">Tahun {v.year}</div>
+                                                </div>
                                             </div>
-                                            <div className="text-muted-foreground text-xs">Tahun {v.year}</div>
                                         </td>
                                         <td className="px-4 py-3">
                                             <div>{v.branch?.name ?? '-'}</div>

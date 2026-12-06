@@ -74,30 +74,36 @@ export function CustomerDashboard({ userName, data }: { userName: string; data: 
 
     return (
         <div className="animate-fade-up flex flex-col gap-10 px-4 py-6 sm:px-6 md:py-10">
-            <section className="hero-mesh border-border relative overflow-hidden rounded-3xl border p-6 sm:p-10 lg:p-12">
-                <div className="mx-auto max-w-4xl space-y-6 text-center">
+            <section className="border-border relative overflow-hidden rounded-3xl border bg-neutral-950 p-6 text-neutral-50 shadow-xl sm:p-10 lg:p-12">
+                <img
+                    src="/images/movara/hero-showroom.jpg"
+                    alt="Armada MOVARA"
+                    className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-45"
+                />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-neutral-950/80 via-neutral-950/65 to-neutral-950/90" />
+                <div className="relative z-10 mx-auto max-w-4xl space-y-6 text-center">
                     <div className="flex flex-wrap items-center justify-center gap-2">
-                        <span className="border-border bg-background/85 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm">
-                            <Sparkles className="size-3.5 text-primary" />
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                            <Sparkles className="size-3.5 text-amber-400" />
                             Halo, {userName}
                         </span>
-                        <span className="border-border bg-background/85 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium backdrop-blur-sm">
-                            <Award className="size-3.5 text-primary" />
+                        <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-white backdrop-blur-md">
+                            <Award className="size-3.5 text-amber-400" />
                             Member {data.membership_name} ({data.membership_discount}% diskon)
                         </span>
-                        <StatusBadge status={data.verification_status} label={`KYC: ${data.verification_status}`} />
+                        <StatusBadge status={data.verification_status} />
                     </div>
 
-                    <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-5xl lg:leading-[1.1]">
+                    <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl lg:text-5xl lg:leading-[1.1]">
                         Temukan Mobil Terbaik untuk Perjalanan Anda
                     </h1>
-                    <p className="text-muted-foreground mx-auto max-w-2xl text-sm leading-relaxed sm:text-base">
-                        Armada terawat di cabang terdekat, harga transparan tanpa biaya tersembunyi, dan pembayaran aman terverifikasi DOKU.
+                    <p className="mx-auto max-w-2xl text-sm leading-relaxed text-neutral-300 sm:text-base">
+                        Armada terawat di cabang terdekat, harga transparan tanpa biaya tersembunyi, dan pembayaran online yang aman.
                     </p>
 
                     <form
                         onSubmit={handleExploreSearch}
-                        className="bg-card/95 border-border mx-auto mt-4 grid max-w-3xl gap-2.5 rounded-2xl border p-2.5 text-left shadow-lg backdrop-blur-md sm:grid-cols-12 sm:items-center"
+                        className="bg-card/95 text-card-foreground border-border mx-auto mt-4 grid max-w-3xl gap-2.5 rounded-2xl border p-2.5 text-left shadow-xl backdrop-blur-md sm:grid-cols-12 sm:items-center"
                     >
                         <div className="relative sm:col-span-5">
                             <Search className="text-muted-foreground pointer-events-none absolute top-3 left-3 size-4" />

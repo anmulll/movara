@@ -1,3 +1,4 @@
+import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
 import { PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
@@ -116,12 +117,50 @@ export default function FleetVehiclesShow({
                     }
                 />
 
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                    <StatCard label="Tarif Efektif / Hari" value={`IDR ${Number(effectiveDailyRate).toLocaleString('id-ID')}`} icon={Car} />
-                    <StatCard label="Odometer" value={`${vehicle.odometer_km.toLocaleString('id-ID')} km`} icon={Gauge} />
-                    <StatCard label="Cabang" value={vehicle.branch?.name ?? '-'} icon={Building2} />
-                    <StatCard label="Kondisi" value={vehicle.condition} />
-                </div>
+                <Card className="overflow-hidden">
+                    <div className="grid md:grid-cols-12">
+                        <VehicleVisual
+                            categoryCode={vehicle.category?.code ?? vehicle.category?.name ?? 'MPV'}
+                            alt={`${vehicle.brand} ${vehicle.model}`}
+                            className="h-52 w-full md:col-span-5 md:h-full"
+                        />
+                        <div className="flex flex-col justify-between gap-4 p-6 md:col-span-7">
+                            <div className="space-y-1.5">
+                                <div className="flex flex-wrap items-center gap-2">
+                                    <span className="bg-muted text-muted-foreground rounded-md px-2 py-0.5 font-mono text-xs font-semibold">
+                                        {vehicle.vehicle_code}
+                                    </span>
+                                    <StatusBadge status={vehicle.status} />
+                                    <StatusBadge status={vehicle.condition} />
+                                </div>
+                                <h2 className="text-xl font-semibold tracking-tight">
+                                    {vehicle.brand} {vehicle.model} ({vehicle.year})
+                                </h2>
+                                <p className="text-muted-foreground text-sm">
+                                    Nomor Polisi {vehicle.plate_number} • {vehicle.category?.name ?? 'Armada'} • Cabang {vehicle.branch?.name ?? '-'}
+                                </p>
+                            </div>
+                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                                <div className="bg-muted/35 rounded-xl border p-3">
+                                    <div className="text-muted-foreground text-xs">Tarif Efektif / Hari</div>
+                                    <div className="mt-0.5 text-base font-semibold tabular-nums">
+                                        IDR {Number(effectiveDailyRate).toLocaleString('id-ID')}
+                                    </div>
+                                </div>
+                                <div className="bg-muted/35 rounded-xl border p-3">
+                                    <div className="text-muted-foreground text-xs">Odometer</div>
+                                    <div className="mt-0.5 text-base font-semibold tabular-nums">
+                                        {vehicle.odometer_km.toLocaleString('id-ID')} km
+                                    </div>
+                                </div>
+                                <div className="bg-muted/35 rounded-xl border p-3">
+                                    <div className="text-muted-foreground text-xs">Cabang</div>
+                                    <div className="mt-0.5 truncate text-base font-semibold">{vehicle.branch?.name ?? '-'}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </Card>
 
                 <div className="grid gap-4 lg:grid-cols-2">
                     <Card>

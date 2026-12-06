@@ -126,28 +126,34 @@ export default function CatalogIndex({
         <AppLayout breadcrumbs={breadcrumbs}>
             <Head title="Katalog Armada — MOVARA" />
             <div className="animate-fade-up flex flex-col gap-6 px-4 py-6 sm:px-6 md:py-8">
-                <section className="hero-mesh border-border rounded-3xl border p-6 sm:p-8">
-                    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+                <section className="border-border relative overflow-hidden rounded-3xl border bg-neutral-950 p-6 text-neutral-50 shadow-lg sm:p-8">
+                    <img
+                        src="/images/movara/hero-showroom.jpg"
+                        alt="Katalog Armada MOVARA"
+                        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-40"
+                    />
+                    <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/90 via-neutral-950/70 to-neutral-950/75" />
+                    <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
                         <div className="max-w-2xl space-y-2.5">
                             <div className="flex flex-wrap items-center gap-2">
-                                <span className="border-border bg-background/80 inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-medium backdrop-blur-sm">
-                                    <Sparkles className="size-3.5 text-primary" />
+                                <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-0.5 text-xs font-medium text-white backdrop-blur-md">
+                                    <Sparkles className="size-3.5 text-amber-400" />
                                     {availableCount} Unit Siap Jalan Hari Ini
                                 </span>
                                 {discountPct > 0 && (
-                                    <span className="border-emerald-500/30 bg-emerald-500/10 inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-medium text-emerald-700 dark:text-emerald-400">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/35 bg-emerald-500/20 px-3 py-0.5 text-xs font-medium text-emerald-200 backdrop-blur-md">
                                         <Award className="size-3.5" />
                                         Diskon {customerContext.membership_name} ({discountPct}%) otomatis diterapkan
                                     </span>
                                 )}
                             </div>
-                            <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">Katalog Armada MOVARA</h1>
-                            <p className="text-muted-foreground text-sm">
+                            <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Katalog Armada MOVARA</h1>
+                            <p className="text-sm text-neutral-300">
                                 Pilih mobil impian Anda dari seluruh cabang aktif. Atur durasi sewa di samping untuk melihat estimasi biaya secara langsung.
                             </p>
                         </div>
 
-                        <div className="bg-card/90 border-border w-full rounded-2xl border p-4 shadow-xs backdrop-blur-sm lg:w-72">
+                        <div className="bg-card/95 text-card-foreground border-border w-full rounded-2xl border p-4 shadow-lg backdrop-blur-md lg:w-72">
                             <div className="flex items-center justify-between text-xs">
                                 <span className="text-muted-foreground flex items-center gap-1.5">
                                     <Calendar className="size-3.5" />

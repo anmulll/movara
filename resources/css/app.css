@@ -181,6 +181,25 @@
         linear-gradient(to bottom right, color-mix(in srgb, var(--primary) 3%, var(--card)), var(--card));
 }
 
+.movara-grid-pattern {
+    background-image: radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.movara-accent-strip {
+    position: relative;
+    overflow: hidden;
+}
+
+.movara-accent-strip::before {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    top: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--primary), color-mix(in srgb, var(--primary) 45%, var(--chart-2)), transparent);
+}
+
 .interactive-card {
     transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, border-color 200ms ease;
 }
