@@ -7,6 +7,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { formatPermissionLabel, formatRoleLabel } from '@/lib/labels';
 import { type BranchSummary, type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import { Building2, Search, ShieldCheck, Users } from 'lucide-react';
@@ -23,7 +24,7 @@ interface UserRow {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'RBAC & Cabang', href: '/admin/rbac' },
+    { title: 'Hak Akses & Cabang', href: '/admin/rbac' },
 ];
 
 export default function RbacIndex({
@@ -51,7 +52,12 @@ export default function RbacIndex({
     const filteredUsers = useMemo(() => {
         const q = userQuery.trim().toLowerCase();
         return users.filter(
-            (u) => !q || u.name.toLowerCase().includes(q) || u.email.toLowerCase().includes(q) || u.role.toLowerCase().includes(q),
+            (u) =>
+                !q ||
+                u.name.toLowerCase().includes(q) ||
+                u.email.toLowerCase().includes(q) ||
+                u.role.toLowerCase().includes(q) ||
+                formatRoleLabel(u.role).toLowerCase().includes(q),
         );
     }, [users, userQuery]);
 
@@ -110,13 +116,13 @@ export default function RbacIndex({
                                             value={state.role}
                                             onValueChange={(v) => setEdits({ ...edits, [u.id]: { ...state, role: v } })}
                                         >
-                                            <SelectTrigger className="w-48">
-                                                <SelectValue placeholder="Pilih role" />
+                                            <SelectTrigger className="w-52 rounded-xl">
+                                                <SelectValue placeholder="Pilih peran" />
                                             </SelectTrigger>
                                             <SelectContent>
                                                 {roles.map((r) => (
                                                     <SelectItem key={r} value={r}>
-                                                        {r}
+                                                        {formatRoleLabel(r)}
                                                     </SelectItem>
                                                 ))}
                                             </SelectContent>
@@ -144,24 +150,27 @@ export default function RbacIndex({
                     </CardContent>
                 </Card>
 
-                <Card>
+                <Card className="rounded-2xl">
                     <CardHeader>
-                        <CardTitle className="text-base">Matriks Permission Aktif</CardTitle>
-                        <CardDescription>
-                            Permission OPEN (belum diberikan ke role mana pun): {openPermissions.join(', ')}
-                        </CardDescription>
+                        <CardTitle className="text-base">Matriks Hak Akses Aktif</CardTitle>
+                        {openPermissions.length > 0 && (
+                            <CardDescription>
+                                Hak akses belum ditugaskan ke peran mana pun:{' '}
+                                {openPermissions.map((p) => formatPermissionLabel(p)).join(', ')}
+                            </CardDescription>
+                        )}
                     </CardHeader>
                     <CardContent className="grid gap-3 md:grid-cols-2">
                         {Object.entries(roleMatrix).map(([role, perms]) => (
                             <div key={role} className="metric-card-surface rounded-xl border p-3.5 text-xs">
-                                <div className="mb-1.5 font-semibold">{role}</div>
-                                <div className="flex flex-wrap gap-1">
+                                <div className="mb-2 font-semibold">{formatRoleLabel(role)}</div>
+                                <div className="flex flex-wrap gap-1.5">
                                     {perms.length === 0 ? (
-                                        <span className="text-muted-foreground">Belum ada permission di modul fondasi</span>
+                                        <span className="text-muted-foreground">Belum ada hak akses khusus yang diberikan</span>
                                     ) : (
                                         perms.map((p) => (
-                                            <Badge key={p} variant="secondary">
-                                                {p}
+                                            <Badge key={p} variant="secondary" className="rounded-lg font-normal">
+                                                {formatPermissionLabel(p)}
                                             </Badge>
                                         ))
                                     )}

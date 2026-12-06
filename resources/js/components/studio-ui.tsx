@@ -1,5 +1,6 @@
 import { MOVARA_EASE } from '@/components/motion-primitives';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { formatStatusLabel } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
 import { type LucideIcon } from 'lucide-react';
@@ -145,55 +146,6 @@ export function resolveStatusTone(value: string): StatusTone {
     return 'neutral';
 }
 
-const STATUS_LABELS: Record<string, string> = {
-    active: 'Aktif',
-    inactive: 'Nonaktif',
-    paid: 'Lunas',
-    unpaid: 'Belum Dibayar',
-    pending: 'Menunggu',
-    pending_payment: 'Menunggu Pembayaran',
-    pending_review: 'Menunggu Tinjauan',
-    verified: 'Terverifikasi',
-    unverified: 'Belum Terverifikasi',
-    approved: 'Disetujui',
-    confirmed: 'Terkonfirmasi',
-    completed: 'Selesai',
-    in_progress: 'Sedang Berjalan',
-    available: 'Tersedia',
-    booked: 'Dipesan',
-    rented: 'Sedang Disewa',
-    maintenance: 'Dalam Perawatan',
-    scheduled: 'Terjadwal',
-    overdue: 'Terlambat',
-    cancelled: 'Dibatalkan',
-    rejected: 'Ditolak',
-    failed: 'Gagal',
-    expired: 'Kedaluwarsa',
-    passed: 'Lolos',
-    low: 'Rendah',
-    medium: 'Sedang',
-    high: 'Tinggi',
-    critical: 'Kritis',
-    proceed: 'Lanjutkan',
-    additional_verification: 'Verifikasi Tambahan',
-    transaction_hold: 'Ditahan Sementara',
-    manual_review: 'Perlu Tinjauan',
-    minor_damage: 'Kerusakan Ringan',
-    major_damage: 'Kerusakan Berat',
-    good: 'Baik',
-    on_hold: 'Ditahan',
-    requested: 'Diminta',
-    suspended: 'Ditangguhkan',
-    blacklisted: 'Diblokir',
-    quarantined: 'Dikuarantina',
-    lost: 'Hilang',
-    refunded: 'Dikembalikan',
-    draft: 'Draf',
-    entered: 'Masuk Area',
-    exited: 'Keluar Area',
-    info: 'Info',
-};
-
 export function StatusBadge({
     status,
     label,
@@ -206,8 +158,7 @@ export function StatusBadge({
     className?: string;
 }) {
     const resolved = tone ?? resolveStatusTone(status);
-    const normalized = String(status ?? '').trim().toLowerCase();
-    const displayLabel = label ?? STATUS_LABELS[normalized] ?? status;
+    const displayLabel = label ?? formatStatusLabel(status);
     return (
         <span
             className={cn(

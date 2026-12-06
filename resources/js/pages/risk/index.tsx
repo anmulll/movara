@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { formatPricingCode, formatStatusLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { ShieldAlert } from 'lucide-react';
@@ -260,7 +261,8 @@ export default function RiskIndex({
                                             </div>
                                             <CardDescription>
                                                 Pelanggan #{a.customer_id}
-                                                {a.reservation_id ? ` • Pesanan #${a.reservation_id}` : ''} • Rekomendasi: {a.action}
+                                                {a.reservation_id ? ` • Pesanan #${a.reservation_id}` : ''} • Rekomendasi:{' '}
+                                                {formatStatusLabel(a.action)}
                                             </CardDescription>
                                         </CardHeader>
                                         <CardContent className="space-y-3 text-xs">
@@ -331,7 +333,7 @@ export default function RiskIndex({
                                 <div key={r.id} className="space-y-2 rounded-xl border p-3">
                                     <div className="flex items-center justify-between gap-2">
                                         <span className="font-medium">
-                                            {r.code} v{r.version}
+                                            {formatPricingCode(r.code)} — Versi {r.version}
                                         </span>
                                         <div className="flex items-center gap-2">
                                             <Badge variant={r.is_active ? 'default' : 'secondary'}>

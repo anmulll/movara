@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { formatActionLabel, formatModuleLabel, formatRoleLabel } from '@/lib/labels';
 import { Link } from '@inertiajs/react';
 import { Building2, ClipboardList, Search, ShieldCheck, Users } from 'lucide-react';
 import { useMemo, useState } from 'react';
@@ -34,7 +35,9 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
             (log) =>
                 !q ||
                 log.module.toLowerCase().includes(q) ||
+                formatModuleLabel(log.module).toLowerCase().includes(q) ||
                 log.action.toLowerCase().includes(q) ||
+                formatActionLabel(log.action).toLowerCase().includes(q) ||
                 log.user_name.toLowerCase().includes(q),
         );
     }, [data.recent_audits, auditQuery]);
@@ -79,7 +82,7 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                         {data.role_distribution.map((row) => (
                             <div key={row.role} className="space-y-1">
                                 <div className="flex items-center justify-between text-xs">
-                                    <span className="font-medium">{row.role}</span>
+                                    <span className="font-medium">{formatRoleLabel(row.role)}</span>
                                     <span className="text-muted-foreground tabular-nums">{row.count} akun</span>
                                 </div>
                                 <div className="bg-muted h-2 w-full overflow-hidden rounded-full">
@@ -133,9 +136,9 @@ export function SysAdminDashboard({ userName, data }: { userName: string; data: 
                                 filteredAudits.map((log) => (
                                     <tr key={log.id} className="hover:bg-muted/40 transition-colors">
                                         <td className="px-4 py-2.5">
-                                            <Badge variant="outline">{log.module}</Badge>
+                                            <Badge variant="outline">{formatModuleLabel(log.module)}</Badge>
                                         </td>
-                                        <td className="px-4 py-2.5 font-mono text-xs">{log.action}</td>
+                                        <td className="px-4 py-2.5 text-xs font-medium">{formatActionLabel(log.action)}</td>
                                         <td className="px-4 py-2.5 text-xs">{log.user_name}</td>
                                         <td className="text-muted-foreground px-4 py-2.5 text-xs">{log.created_at ?? '-'}</td>
                                     </tr>

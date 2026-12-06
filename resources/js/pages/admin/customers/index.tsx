@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { formatDocumentType, formatStatusLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import { Award, ShieldCheck, UserCheck, Users } from 'lucide-react';
@@ -187,8 +188,14 @@ export default function AdminCustomersIndex({
                                             </CardDescription>
                                         </div>
                                         <div className="flex flex-wrap items-center gap-2">
-                                            <StatusBadge status={customer.verification_status} label={`Verifikasi: ${customer.verification_status}`} />
-                                            <StatusBadge status={customer.account_status} label={`Akun: ${customer.account_status}`} />
+                                            <StatusBadge
+                                                status={customer.verification_status}
+                                                label={`Verifikasi: ${formatStatusLabel(customer.verification_status)}`}
+                                            />
+                                            <StatusBadge
+                                                status={customer.account_status}
+                                                label={`Akun: ${formatStatusLabel(customer.account_status)}`}
+                                            />
                                             <Badge variant="outline">
                                                 {customer.membership_name ?? 'Non-Member'}
                                             </Badge>
@@ -205,7 +212,7 @@ export default function AdminCustomersIndex({
                                                 {customer.documents.map((doc) => (
                                                     <div key={doc.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3">
                                                         <div>
-                                                            <div className="font-medium">{doc.document_type}</div>
+                                                            <div className="font-medium">{formatDocumentType(doc.document_type)}</div>
                                                             <div className="text-xs text-muted-foreground">
                                                                 {doc.expires_at ? `Berlaku s.d. ${doc.expires_at}` : 'Tanpa kedaluwarsa'}
                                                                 {doc.rejection_reason ? ` • Alasan: ${doc.rejection_reason}` : ''}

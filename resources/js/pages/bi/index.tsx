@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { formatScopeLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
 import { AlertTriangle, BarChart3, CalendarCheck, Car, TrendingUp, Users } from 'lucide-react';
@@ -92,7 +93,7 @@ export default function BiIndex({
                 <PageHeader
                     title="Laporan Bisnis & Performa"
                     description="Ringkasan performa pemesanan, pendapatan, pemakaian armada, pelanggan, dan perawatan."
-                    badge={<StatusBadge status="info" label={`Cakupan: ${dashboard.scope}`} />}
+                    badge={<StatusBadge status="info" label={`Cakupan: ${formatScopeLabel(dashboard.scope)}`} />}
                 />
 
                 {!dashboard.data_available && (

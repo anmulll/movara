@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { formatFieldKey, formatFieldValue, formatPricingCode } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
 import { AlertTriangle, Calculator } from 'lucide-react';
@@ -196,7 +197,7 @@ export default function PricingIndex({
                                         {simulation.components.map((c, idx) => (
                                             <div key={idx} className="bg-background/80 flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
                                                 <div>
-                                                    <span className="font-mono font-semibold">{c.code}</span>
+                                                    <span className="font-semibold">{formatPricingCode(c.code)}</span>
                                                     <span className="text-muted-foreground ml-2">
                                                         (×{c.multiplier}, jml {c.quantity})
                                                     </span>
@@ -226,7 +227,7 @@ export default function PricingIndex({
                                     <div key={r.id} className="space-y-2 rounded-xl border p-3.5 text-sm">
                                         <div className="flex items-center justify-between gap-2">
                                             <span className="font-medium">
-                                                {r.code} v{r.version}
+                                                {formatPricingCode(r.code)} — Versi {r.version}
                                             </span>
                                             <div className="flex items-center gap-2">
                                                 <StatusBadge status={r.is_active ? 'active' : 'draft'} label={r.is_active ? 'Aktif' : 'Draf'} />
@@ -242,9 +243,14 @@ export default function PricingIndex({
                                                 )}
                                             </div>
                                         </div>
-                                        <pre className="bg-muted overflow-x-auto rounded-lg p-2.5 text-xs">
-                                            {JSON.stringify(r.config_json, null, 2)}
-                                        </pre>
+                                        <div className="bg-muted/60 space-y-1 rounded-xl p-3 text-xs">
+                                            {Object.entries(r.config_json ?? {}).map(([k, v]) => (
+                                                <div key={k} className="flex justify-between gap-2">
+                                                    <span className="text-muted-foreground">{formatFieldKey(k)}</span>
+                                                    <span className="text-right font-medium tabular-nums">{formatFieldValue(v)}</span>
+                                                </div>
+                                            ))}
+                                        </div>
                                     </div>
                                 ))
                             )}
