@@ -1,10 +1,14 @@
-import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AdminRentalDashboard, type AdminRentalDashboardData } from '@/components/dashboards/admin-rental-dashboard';
+import { CustomerDashboard, type CustomerDashboardData } from '@/components/dashboards/customer-dashboard';
+import { ExecutiveDashboard, type ExecutiveDashboardData } from '@/components/dashboards/executive-dashboard';
+import { FinanceDashboard, type FinanceDashboardData } from '@/components/dashboards/finance-dashboard';
+import { SysAdminDashboard, type SysAdminDashboardData } from '@/components/dashboards/sysadmin-dashboard';
+import { TeknisiDashboard, type TeknisiDashboardData } from '@/components/dashboards/teknisi-dashboard';
+import { PageHeader, PageShell } from '@/components/studio-ui';
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem, type SharedData } from '@/types';
-import { Head, Link, usePage } from '@inertiajs/react';
-import { BarChart3, Calculator, CalendarRange, ClipboardList, Compass, ShieldAlert, ShieldCheck } from 'lucide-react';
+import { Head, usePage } from '@inertiajs/react';
 
 const breadcrumbs: BreadcrumbItem[] = [
     {
@@ -13,126 +17,41 @@ const breadcrumbs: BreadcrumbItem[] = [
     },
 ];
 
-export default function Dashboard() {
+export default function Dashboard({
+    roleView = 'default',
+    roleData = {},
+}: {
+    roleView?: 'customer' | 'admin_rental' | 'finance' | 'teknisi' | 'executive' | 'sysadmin' | 'default';
+    roleData?: Record<string, unknown>;
+}) {
     const { auth } = usePage<SharedData>().props;
-    const perms = new Set(auth.permissions ?? []);
-    const canAny = (...list: string[]) => list.some((p) => perms.has(p));
-
-    const modules = [
-        {
-            show: canAny('reservation.view', 'reservation.view-own', 'reservation.create'),
-            title: 'Reservasi & Availability',
-            desc: 'Cari ketersediaan, buat booking, batalkan, dan ajukan perubahan jadwal.',
-            href: '/reservations',
-            icon: CalendarRange,
-        },
-        {
-            show: canAny('pricing.view', 'pricing.manage-rules'),
-            title: 'Dynamic Pricing',
-            desc: 'Aturan harga aktif/draft dan simulasi kalkulator rincian harga.',
-            href: '/pricing',
-            icon: Calculator,
-        },
-        {
-            show: canAny('risk.view', 'risk.review', 'risk.manage-rules'),
-            title: 'Risk & Fraud',
-            desc: 'Skor risiko transaksi dan antrean manual review.',
-            href: '/risk',
-            icon: ShieldAlert,
-        },
-        {
-            show: canAny('bi.view-full', 'bi.view-financial', 'bi.view-limited'),
-            title: 'BI Dashboard',
-            desc: 'Ringkasan revenue, fleet, customer, dan maintenance sesuai cakupan.',
-            href: '/bi',
-            icon: BarChart3,
-        },
-        {
-            show: canAny('dss.view'),
-            title: 'Decision Support (DSS)',
-            desc: 'Analisis akuisisi unit, peremajaan armada, dan performa cabang.',
-            href: '/dss',
-            icon: Compass,
-        },
-        {
-            show: canAny('rbac.manage'),
-            title: 'RBAC & Cabang',
-            desc: 'Kelola role pengguna dan penugasan cakupan cabang.',
-            href: '/admin/rbac',
-            icon: ShieldCheck,
-        },
-        {
-            show: canAny('audit.view'),
-            title: 'Audit Log',
-            desc: 'Jejak aktivitas login, reservasi, pricing, dan risk.',
-            href: '/audit-logs',
-            icon: ClipboardList,
-        },
-    ].filter((m) => m.show);
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Dashboard MOVARA" />
-            <div className="flex h-full flex-1 flex-col gap-4 rounded-xl p-4">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Selamat datang, {auth.user.name}</CardTitle>
-                        <CardDescription>MOVARA — Vehicle Rental Management System</CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex flex-wrap items-center gap-2 text-sm">
-                        <span className="text-muted-foreground">Role:</span>
-                        {auth.roles.length > 0 ? (
-                            auth.roles.map((r) => (
-                                <Badge key={r} variant="secondary">
-                                    {r}
-                                </Badge>
-                            ))
-                        ) : (
-                            <Badge variant="outline">Belum ada role</Badge>
-                        )}
-                        {auth.branches.length > 0 && (
-                            <>
-                                <span className="text-muted-foreground ml-3">Cabang:</span>
-                                {auth.branches.map((b) => (
-                                    <Badge key={b.id} variant="outline">
-                                        {b.code} — {b.name}
-                                    </Badge>
-                                ))}
-                            </>
-                        )}
-                    </CardContent>
-                </Card>
-
-                {modules.length === 0 ? (
+            <Head title="MOVARA" />
+            {roleView === 'customer' && <CustomerDashboard userName={auth.user.name} data={roleData as unknown as CustomerDashboardData} />}
+            {roleView === 'admin_rental' && (
+                <AdminRentalDashboard userName={auth.user.name} data={roleData as unknown as AdminRentalDashboardData} />
+            )}
+            {roleView === 'finance' && <FinanceDashboard userName={auth.user.name} data={roleData as unknown as FinanceDashboardData} />}
+            {roleView === 'teknisi' && <TeknisiDashboard userName={auth.user.name} data={roleData as unknown as TeknisiDashboardData} />}
+            {roleView === 'executive' && (
+                <ExecutiveDashboard userName={auth.user.name} data={roleData as unknown as ExecutiveDashboardData} />
+            )}
+            {roleView === 'sysadmin' && <SysAdminDashboard userName={auth.user.name} data={roleData as unknown as SysAdminDashboardData} />}
+            {roleView === 'default' && (
+                <PageShell>
+                    <PageHeader title={`Selamat datang, ${auth.user.name}`} description="MOVARA — Vehicle Rental Management System" />
                     <Card>
                         <CardHeader>
-                            <CardTitle className="text-base">Belum ada modul aktif untuk role Anda</CardTitle>
+                            <CardTitle className="text-base">Akun Anda belum memiliki role</CardTitle>
                             <CardDescription>
-                                Modul operasional lainnya (Fleet/Maintenance, Billing) sedang disiapkan oleh anggota tim terkait.
+                                Hubungi System Administrator untuk menetapkan role dan cakupan akses Anda.
                             </CardDescription>
                         </CardHeader>
                     </Card>
-                ) : (
-                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        {modules.map((m) => (
-                            <Card key={m.href} className="flex flex-col justify-between">
-                                <CardHeader>
-                                    <div className="flex items-center gap-2">
-                                        <m.icon className="text-primary h-5 w-5" />
-                                        <CardTitle className="text-base">{m.title}</CardTitle>
-                                    </div>
-                                    <CardDescription>{m.desc}</CardDescription>
-                                </CardHeader>
-                                <CardContent>
-                                    <Button asChild size="sm" variant="outline">
-                                        <Link href={m.href}>Buka Modul</Link>
-                                    </Button>
-                                </CardContent>
-                            </Card>
-                        ))}
-                    </div>
-                )}
-            </div>
+                </PageShell>
+            )}
         </AppLayout>
     );
 }

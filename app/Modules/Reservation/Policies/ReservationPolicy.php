@@ -17,7 +17,7 @@ class ReservationPolicy
             return $user->canAccessBranch($reservation->branch_id);
         }
 
-        return $user->can('reservation.view-own') && $reservation->created_by === $user->id;
+        return $user->can('reservation.view-own') && $this->isOwnedBy($user, $reservation);
     }
 
     public function create(User $user): bool
@@ -31,7 +31,13 @@ class ReservationPolicy
             return $user->canAccessBranch($reservation->branch_id);
         }
 
-        return $user->can('reservation.cancel-own') && $reservation->created_by === $user->id;
+        return $user->can('reservation.cancel-own') && $this->isOwnedBy($user, $reservation);
+    }
+
+    private function isOwnedBy(User $user, Reservation $reservation): bool
+    {
+        return $reservation->created_by === $user->id
+            || $reservation->customer?->user_id === $user->id;
     }
 
     public function update(User $user, Reservation $reservation): bool

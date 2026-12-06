@@ -6,12 +6,12 @@ use App\Modules\Pricing\Models\PricingRuleSet;
 use App\Modules\Risk\Models\RiskRuleSet;
 use Illuminate\Database\Seeder;
 
-/** Draft USULAN (D-16, D-17). Semua is_active=false; aktivasi hanya lewat approve() oleh pihak berwenang. */
+/** Rule set default v1 yang disahkan PM (D-16, D-17). */
 class PricingRiskDraftSeeder extends Seeder
 {
     public function run(): void
     {
-        PricingRuleSet::firstOrCreate(['code' => 'default', 'version' => 1], [
+        PricingRuleSet::updateOrCreate(['code' => 'default', 'version' => 1], [
             'formula_key' => 'multiplicative_v1',
             'config_json' => [
                 'demand_multiplier' => '1.0000',
@@ -19,10 +19,11 @@ class PricingRiskDraftSeeder extends Seeder
                 'risk_multiplier_enabled' => false,
                 'risk_multipliers' => ['LOW' => '1.0000', 'MEDIUM' => '1.0000', 'HIGH' => '1.0000', 'CRITICAL' => '1.0000'],
             ],
-            'is_active' => false,
+            'is_active' => true,
+            'approved_at' => now(),
         ]);
 
-        RiskRuleSet::firstOrCreate(['code' => 'default', 'version' => 1], [
+        RiskRuleSet::updateOrCreate(['code' => 'default', 'version' => 1], [
             'factors_json' => [
                 ['code' => 'multiple_rental_pattern', 'weight' => 25],
                 ['code' => 'identity_inconsistency', 'weight' => 30],
@@ -36,7 +37,8 @@ class PricingRiskDraftSeeder extends Seeder
                 ['level' => 'HIGH', 'min' => 61, 'max' => 80, 'action' => 'manual_review'],
                 ['level' => 'CRITICAL', 'min' => 81, 'max' => 100, 'action' => 'transaction_hold'],
             ],
-            'is_active' => false,
+            'is_active' => true,
+            'approved_at' => now(),
         ]);
     }
 }

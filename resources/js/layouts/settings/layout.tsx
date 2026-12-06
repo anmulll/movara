@@ -1,62 +1,63 @@
-import Heading from '@/components/heading';
-import { Button } from '@/components/ui/button';
-import { Separator } from '@/components/ui/separator';
+import { PageHeader, PageShell } from '@/components/studio-ui';
 import { cn } from '@/lib/utils';
-import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/react';
+import { Lock, Palette, User } from 'lucide-react';
 
-const sidebarNavItems: NavItem[] = [
+const sidebarNavItems = [
     {
-        title: 'Profile',
+        title: 'Profil',
         url: '/settings/profile',
-        icon: null,
+        icon: User,
     },
     {
-        title: 'Password',
+        title: 'Kata Sandi',
         url: '/settings/password',
-        icon: null,
+        icon: Lock,
     },
     {
-        title: 'Appearance',
+        title: 'Tampilan & Tema',
         url: '/settings/appearance',
-        icon: null,
+        icon: Palette,
     },
 ];
 
 export default function SettingsLayout({ children }: { children: React.ReactNode }) {
-    const currentPath = window.location.pathname;
+    const currentPath = typeof window !== 'undefined' ? window.location.pathname : '';
 
     return (
-        <div className="px-4 py-6">
-            <Heading title="Settings" description="Manage your profile and account settings" />
+        <PageShell className="max-w-5xl">
+            <PageHeader
+                title="Pengaturan Akun"
+                description="Kelola informasi profil, keamanan kata sandi, dan preferensi tampilan MOVARA Anda."
+            />
 
-            <div className="flex flex-col space-y-8 lg:flex-row lg:space-y-0 lg:space-x-12">
-                <aside className="w-full max-w-xl lg:w-48">
-                    <nav className="flex flex-col space-y-1 space-x-0">
-                        {sidebarNavItems.map((item) => (
-                            <Button
-                                key={item.url}
-                                size="sm"
-                                variant="ghost"
-                                asChild
-                                className={cn('w-full justify-start', {
-                                    'bg-muted': currentPath === item.url,
-                                })}
-                            >
-                                <Link href={item.url} prefetch>
-                                    {item.title}
+            <div className="flex flex-col gap-6 lg:flex-row lg:gap-8">
+                <aside className="w-full shrink-0 lg:w-56">
+                    <nav className="bg-card flex flex-row gap-1 overflow-x-auto rounded-xl border p-1.5 lg:flex-col">
+                        {sidebarNavItems.map((item) => {
+                            const active = currentPath === item.url;
+                            return (
+                                <Link
+                                    key={item.url}
+                                    href={item.url}
+                                    prefetch
+                                    className={cn(
+                                        'flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                                        active
+                                            ? 'bg-primary text-primary-foreground shadow-xs'
+                                            : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+                                    )}
+                                >
+                                    <item.icon className="size-4 shrink-0" />
+                                    <span>{item.title}</span>
                                 </Link>
-                            </Button>
-                        ))}
+                            );
+                        })}
                     </nav>
                 </aside>
 
-                <Separator className="my-6 md:hidden" />
-
-                <div className="flex-1 md:max-w-2xl">
-                    <section className="max-w-xl space-y-12">{children}</section>
-                </div>
+                <div className="min-w-0 flex-1 space-y-6">{children}</div>
             </div>
-        </div>
+        </PageShell>
     );
 }

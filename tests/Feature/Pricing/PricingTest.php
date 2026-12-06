@@ -17,10 +17,12 @@ use Carbon\Carbon;
 use Database\Seeders\PricingRiskDraftSeeder;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\Concerns\CreatesIntegrationFixtures;
 use Tests\TestCase;
 
 class PricingTest extends TestCase
 {
+    use CreatesIntegrationFixtures;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -107,9 +109,11 @@ class PricingTest extends TestCase
         app(PricingCalculator::class)->calculate($this->input(discount: '1.5'), $this->rules());
     }
 
-    public function test_draft_rule_sets_are_inactive_so_no_price_can_be_computed(): void
+    public function test_approved_default_rule_set_is_active_and_throws_when_none_active(): void
     {
-        $this->assertDatabaseHas('pricing_rule_sets', ['code' => 'default', 'is_active' => false]);
+        $this->assertDatabaseHas('pricing_rule_sets', ['code' => 'default', 'is_active' => true]);
+
+        PricingRuleSet::query()->update(['is_active' => false]);
 
         $this->expectException(PricingException::class);
         app(PricingRuleService::class)->active();
@@ -117,7 +121,7 @@ class PricingTest extends TestCase
 
     public function test_only_authorized_user_can_approve_rule_set(): void
     {
-        $draft = PricingRuleSet::where('code', 'default')->firstOrFail();
+        $draft = $this->rules(['demand_multiplier' => '1.1000']);
 
         $admin = User::factory()->create();
         $admin->assignRole(RoleName::AdminRental->value);
@@ -128,13 +132,13 @@ class PricingTest extends TestCase
         }
         $this->assertFalse($draft->fresh()->is_active);
 
-        $approver = User::factory()->create();
-        $approver->givePermissionTo('pricing.manage-rules');
-        app(PricingRuleService::class)->approve($draft, $approver);
+        $owner = User::factory()->create();
+        $owner->assignRole(RoleName::Owner->value);
+        app(PricingRuleService::class)->approve($draft, $owner);
 
         $this->assertTrue($draft->fresh()->is_active);
         $this->assertSame($draft->id, app(PricingRuleService::class)->active()->id);
-        $this->assertDatabaseHas('audit_logs', ['action' => 'pricing.rule.approve', 'user_id' => $approver->id]);
+        $this->assertDatabaseHas('audit_logs', ['action' => 'pricing.rule.approve', 'user_id' => $owner->id]);
     }
 
     public function test_invalid_config_cannot_be_approved(): void
@@ -150,7 +154,9 @@ class PricingTest extends TestCase
     public function test_snapshot_is_stored_once_and_unaffected_by_later_rule_changes(): void
     {
         $branch = Branch::create(['code' => 'MKS', 'name' => 'Makassar']);
-        $res = app(CreateReservation::class)->handle(1, 10, $branch->id, null, now()->addDay(), now()->addDays(4));
+        $c = $this->makeVerifiedCustomer();
+        $v = $this->makeOperationalVehicle($branch, '0.00');
+        $res = app(CreateReservation::class)->handle($c->id, $v->id, $branch->id, null, now()->addDay(), now()->addDays(4));
         $rules = $this->rules(['demand_multiplier' => '1.2']);
         $breakdown = app(PricingCalculator::class)->calculate($this->input(), $rules);
 

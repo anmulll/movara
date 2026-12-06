@@ -1,11 +1,14 @@
+import { EmptyState, PageHeader, PageShell } from '@/components/studio-ui';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { formatActionLabel, formatFieldKey, formatFieldValue, formatModuleLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
+import { ClipboardList, Download } from 'lucide-react';
 import { useState } from 'react';
 
 interface AuditItem {
@@ -22,7 +25,7 @@ interface AuditItem {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Audit Log', href: '/audit-logs' },
+    { title: 'Catatan Aktivitas', href: '/audit-logs' },
 ];
 
 export default function AuditIndex({
@@ -48,56 +51,66 @@ export default function AuditIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Audit Log" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div>
-                    <h1 className="text-xl font-semibold">Audit &amp; Security Log</h1>
-                    <p className="text-muted-foreground text-sm">
-                        Catatan aktivitas kritis sistem. Field sensitif otomatis disanitasi menjadi <code>[REDACTED]</code>.
-                    </p>
-                </div>
+            <Head title="Catatan Aktivitas" />
+            <PageShell>
+                <PageHeader
+                    title="Catatan Aktivitas & Keamanan"
+                    description="Riwayat tindakan penting di seluruh bagian. Data rahasia otomatis disembunyikan demi keamanan."
+                />
 
-                <form onSubmit={applyFilter} className="flex flex-wrap gap-2">
+                <form onSubmit={applyFilter} className="bg-card flex flex-wrap gap-2 rounded-2xl border p-3.5">
                     <Select value={module} onValueChange={setModule}>
-                        <SelectTrigger className="w-44">
-                            <SelectValue placeholder="Semua modul" />
+                        <SelectTrigger className="h-10 w-52 rounded-xl">
+                            <SelectValue placeholder="Semua bagian" />
                         </SelectTrigger>
                         <SelectContent>
-                            <SelectItem value="all">Semua Modul</SelectItem>
+                            <SelectItem value="all">Semua Bagian</SelectItem>
                             {modules.map((m) => (
                                 <SelectItem key={m} value={m}>
-                                    {m}
+                                    {formatModuleLabel(m)}
                                 </SelectItem>
                             ))}
                         </SelectContent>
                     </Select>
                     <Input
-                        className="w-56"
-                        placeholder="Cari action (mis. reservation)"
+                        className="h-10 w-60 rounded-xl"
+                        placeholder="Cari aktivitas (mis. pemesanan)..."
                         value={action}
                         onChange={(e) => setAction(e.target.value)}
                     />
-                    <Button type="submit" variant="outline">
+                    <Button type="submit" variant="outline" className="h-10 rounded-xl">
                         Filter
+                    </Button>
+                    <Button type="button" variant="outline" className="h-10 rounded-xl" asChild>
+                        <a
+                            href={`/audit-logs/export?${new URLSearchParams({
+                                ...(module !== 'all' ? { module } : {}),
+                                ...(action ? { action } : {}),
+                            }).toString()}`}
+                        >
+                            <Download className="size-4" />
+                            Ekspor CSV
+                        </a>
                     </Button>
                 </form>
 
                 {logs.length === 0 ? (
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-base">Belum ada audit log</CardTitle>
-                            <CardDescription>Tidak ada aktivitas yang cocok dengan filter saat ini.</CardDescription>
-                        </CardHeader>
+                    <Card className="rounded-2xl">
+                        <EmptyState
+                            icon={ClipboardList}
+                            title="Belum ada catatan aktivitas"
+                            description="Tidak ada aktivitas yang cocok dengan filter saat ini."
+                        />
                     </Card>
                 ) : (
-                    <div className="space-y-2">
+                    <div className="space-y-2.5">
                         {logs.map((l) => (
-                            <Card key={l.id}>
-                                <CardContent className="space-y-1 pt-4 text-xs">
+                            <Card key={l.id} className="interactive-card rounded-2xl">
+                                <CardContent className="space-y-2 pt-4 text-xs">
                                     <div className="flex flex-wrap items-center justify-between gap-2">
                                         <div className="flex items-center gap-2">
-                                            <Badge variant="outline">{l.module ?? '-'}</Badge>
-                                            <span className="font-semibold">{l.action}</span>
+                                            <Badge variant="outline">{formatModuleLabel(l.module)}</Badge>
+                                            <span className="font-semibold">{formatActionLabel(l.action)}</span>
                                             {l.record_id && <span className="text-muted-foreground">#{l.record_id}</span>}
                                         </div>
                                         <span className="text-muted-foreground">
@@ -107,14 +120,26 @@ export default function AuditIndex({
                                     {(l.old_values || l.new_values) && (
                                         <div className="grid gap-2 pt-1 sm:grid-cols-2">
                                             {l.old_values && (
-                                                <pre className="bg-muted overflow-x-auto rounded p-2">
-                                                    old: {JSON.stringify(l.old_values)}
-                                                </pre>
+                                                <div className="bg-muted/60 space-y-1 rounded-xl p-2.5">
+                                                    <div className="text-muted-foreground font-medium">Data Sebelumnya</div>
+                                                    {Object.entries(l.old_values).map(([k, v]) => (
+                                                        <div key={k} className="flex justify-between gap-2">
+                                                            <span className="text-muted-foreground">{formatFieldKey(k)}</span>
+                                                            <span className="text-right font-medium">{formatFieldValue(v)}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
                                             )}
                                             {l.new_values && (
-                                                <pre className="bg-muted overflow-x-auto rounded p-2">
-                                                    new: {JSON.stringify(l.new_values)}
-                                                </pre>
+                                                <div className="bg-muted/60 space-y-1 rounded-xl p-2.5">
+                                                    <div className="text-muted-foreground font-medium">Data Terbaru</div>
+                                                    {Object.entries(l.new_values).map(([k, v]) => (
+                                                        <div key={k} className="flex justify-between gap-2">
+                                                            <span className="text-muted-foreground">{formatFieldKey(k)}</span>
+                                                            <span className="text-right font-medium">{formatFieldValue(v)}</span>
+                                                        </div>
+                                                    ))}
+                                                </div>
                                             )}
                                         </div>
                                     )}
@@ -123,7 +148,7 @@ export default function AuditIndex({
                         ))}
                     </div>
                 )}
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }

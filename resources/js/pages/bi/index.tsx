@@ -1,3 +1,4 @@
+import { DonutChart, PageHeader, PageShell, StatCard, StatusBadge } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -6,9 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import AppLayout from '@/layouts/app-layout';
+import { formatScopeLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
-import { AlertTriangle } from 'lucide-react';
+import { AlertTriangle, BarChart3, CalendarCheck, Car, Download, TrendingUp, Users } from 'lucide-react';
 import { useState } from 'react';
 
 interface BranchItem {
@@ -59,7 +61,7 @@ interface BiDashboardData {
 
 const breadcrumbs: BreadcrumbItem[] = [
     { title: 'Dashboard', href: '/dashboard' },
-    { title: 'Business Intelligence', href: '/bi' },
+    { title: 'Laporan Bisnis', href: '/bi' },
 ];
 
 export default function BiIndex({
@@ -86,40 +88,36 @@ export default function BiIndex({
 
     return (
         <AppLayout breadcrumbs={breadcrumbs}>
-            <Head title="Business Intelligence" />
-            <div className="flex flex-1 flex-col gap-4 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h1 className="text-xl font-semibold">Business Intelligence Dashboard</h1>
-                        <p className="text-muted-foreground text-sm">
-                            Cakupan akses Anda: <Badge variant="outline">{dashboard.scope}</Badge>
-                        </p>
-                    </div>
-                </div>
+            <Head title="Laporan Bisnis" />
+            <PageShell>
+                <PageHeader
+                    title="Laporan Bisnis & Performa"
+                    description="Ringkasan performa pemesanan, pendapatan, pemakaian armada, pelanggan, dan perawatan."
+                    badge={<StatusBadge status="info" label={`Cakupan: ${formatScopeLabel(dashboard.scope)}`} />}
+                />
 
                 {!dashboard.data_available && (
-                    <Alert>
+                    <Alert className="rounded-2xl">
                         <AlertTriangle className="h-4 w-4" />
                         <AlertDescription>
-                            Data operasional dari modul Fleet, Rental, Billing, Customer, dan Maintenance belum terhubung (<code>D-21</code>).
-                            Angka selain Reservasi masih nol dan tidak mewakili kondisi produksi aktual.
+                            Sebagian data operasional cabang belum terhubung sepenuhnya. Angka selain pemesanan masih bernilai nol pada periode ini.
                         </AlertDescription>
                     </Alert>
                 )}
 
-                <form onSubmit={apply} className="flex flex-wrap items-end gap-3 rounded-lg border p-3">
-                    <div>
+                <form onSubmit={apply} className="bg-card flex flex-wrap items-end gap-3 rounded-2xl border p-4">
+                    <div className="space-y-1.5">
                         <Label htmlFor="start">Dari Tanggal</Label>
-                        <Input id="start" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+                        <Input id="start" type="date" className="h-10 rounded-xl" value={start} onChange={(e) => setStart(e.target.value)} />
                     </div>
-                    <div>
+                    <div className="space-y-1.5">
                         <Label htmlFor="end">Sampai Tanggal</Label>
-                        <Input id="end" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+                        <Input id="end" type="date" className="h-10 rounded-xl" value={end} onChange={(e) => setEnd(e.target.value)} />
                     </div>
-                    <div>
+                    <div className="space-y-1.5">
                         <Label>Cabang</Label>
                         <Select value={branchId} onValueChange={setBranchId}>
-                            <SelectTrigger className="w-48">
+                            <SelectTrigger className="h-10 w-52 rounded-xl">
                                 <SelectValue placeholder="Semua Cabang" />
                             </SelectTrigger>
                             <SelectContent>
@@ -132,84 +130,186 @@ export default function BiIndex({
                             </SelectContent>
                         </Select>
                     </div>
-                    <Button type="submit">Terapkan Filter</Button>
+                    <Button type="submit" className="h-10 rounded-xl">
+                        Terapkan Filter
+                    </Button>
+                    <Button type="button" variant="outline" className="h-10 rounded-xl" asChild>
+                        <a
+                            href={`/bi/export?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${
+                                branchId !== 'all' ? `&branch_id=${encodeURIComponent(branchId)}` : ''
+                            }`}
+                        >
+                            <Download className="size-4" />
+                            Ekspor CSV
+                        </a>
+                    </Button>
                 </form>
 
+                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                    <StatCard
+                        label="Tingkat Pesanan Selesai"
+                        value={`${dashboard.reservations.completion_rate_pct}%`}
+                        icon={CalendarCheck}
+                        note={`${dashboard.reservations.confirmed} dari ${dashboard.reservations.total} pesanan`}
+                    />
+                    <StatCard
+                        label="Total Pendapatan"
+                        value={dashboard.revenue ? `Rp ${dashboard.revenue.total.toLocaleString('id-ID')}` : '—'}
+                        icon={TrendingUp}
+                        note={
+                            dashboard.revenue?.growth_pct !== null && dashboard.revenue?.growth_pct !== undefined
+                                ? `Tumbuh ${dashboard.revenue.growth_pct}%`
+                                : 'Periode berjalan'
+                        }
+                    />
+                    <StatCard
+                        label="Pemakaian Armada"
+                        value={dashboard.fleet ? `${dashboard.fleet.utilization_rate_pct}%` : '—'}
+                        icon={Car}
+                        note={dashboard.fleet ? `${dashboard.fleet.total} total unit` : 'Cakupan terbatas'}
+                    />
+                    <StatCard
+                        label="Retensi Pelanggan"
+                        value={dashboard.customer ? `${dashboard.customer.retention_rate_pct}%` : '—'}
+                        icon={Users}
+                        note={dashboard.customer ? `${dashboard.customer.repeat} pelanggan berulang` : 'Cakupan terbatas'}
+                    />
+                </div>
+
+                {dashboard.fleet && (
+                    <div className="grid gap-4 lg:grid-cols-2">
+                        <Card className="rounded-2xl">
+                            <CardHeader>
+                                <CardTitle className="flex items-center gap-2 text-base">
+                                    <BarChart3 className="size-4" />
+                                    Distribusi Status Armada
+                                </CardTitle>
+                                <CardDescription>Arahkan kursor pada grafik atau legenda untuk melihat proporsi unit.</CardDescription>
+                            </CardHeader>
+                            <CardContent className="py-4">
+                                <DonutChart
+                                    centerLabel="Total Unit"
+                                    segments={[
+                                        { label: 'Disewa', value: dashboard.fleet.rented, color: 'var(--chart-1)' },
+                                        { label: 'Tersedia', value: dashboard.fleet.available, color: 'var(--chart-2)' },
+                                        { label: 'Dalam Perawatan', value: dashboard.fleet.maintenance, color: 'var(--chart-3)' },
+                                    ]}
+                                />
+                            </CardContent>
+                        </Card>
+
+                        {dashboard.revenue && (
+                            <Card className="rounded-2xl">
+                                <CardHeader>
+                                    <CardTitle className="text-base">Pendapatan per Cabang</CardTitle>
+                                    <CardDescription>Kontribusi pendapatan terverifikasi pada periode terpilih.</CardDescription>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    {dashboard.revenue.by_branch.length === 0 ? (
+                                        <p className="text-muted-foreground py-8 text-center text-sm">Belum ada pendapatan tercatat pada periode ini.</p>
+                                    ) : (
+                                        (() => {
+                                            const maxAmt = Math.max(1, ...dashboard.revenue.by_branch.map((b) => b.amount));
+                                            return dashboard.revenue.by_branch.map((b) => (
+                                                <div key={b.branch_id} className="space-y-1.5">
+                                                    <div className="flex items-center justify-between text-xs">
+                                                        <span className="font-medium">{b.branch_name}</span>
+                                                        <span className="font-semibold tabular-nums">Rp {b.amount.toLocaleString('id-ID')}</span>
+                                                    </div>
+                                                    <div className="bg-muted h-2.5 w-full overflow-hidden rounded-full">
+                                                        <div
+                                                            className="h-full rounded-full transition-all duration-500"
+                                                            style={{
+                                                                width: `${Math.max(4, (b.amount / maxAmt) * 100)}%`,
+                                                                backgroundColor: 'var(--chart-1)',
+                                                            }}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            ));
+                                        })()
+                                    )}
+                                </CardContent>
+                            </Card>
+                        )}
+                    </div>
+                )}
+
                 <div className="grid gap-4 md:grid-cols-2">
-                    <Card>
+                    <Card className="rounded-2xl">
                         <CardHeader>
-                            <CardTitle className="text-base">Reservasi (Data Aktual)</CardTitle>
+                            <CardTitle className="text-base">Ringkasan Pemesanan</CardTitle>
                             <CardDescription>
                                 Periode {dashboard.period.start} s/d {dashboard.period.end}
                             </CardDescription>
                         </CardHeader>
-                        <CardContent className="grid grid-cols-2 gap-2 text-sm">
-                            <div>Total Booking: <strong>{dashboard.reservations.total}</strong></div>
-                            <div>Confirmed: <strong>{dashboard.reservations.confirmed}</strong></div>
-                            <div>Cancelled: <strong>{dashboard.reservations.cancelled}</strong></div>
-                            <div>Completion Rate: <strong>{dashboard.reservations.completion_rate_pct}%</strong></div>
+                        <CardContent className="grid grid-cols-2 gap-2 text-sm tabular-nums">
+                            <div>Total Pesanan: <strong>{dashboard.reservations.total}</strong></div>
+                            <div>Terkonfirmasi: <strong>{dashboard.reservations.confirmed}</strong></div>
+                            <div>Dibatalkan: <strong>{dashboard.reservations.cancelled}</strong></div>
+                            <div>Tingkat Selesai: <strong>{dashboard.reservations.completion_rate_pct}%</strong></div>
                         </CardContent>
                     </Card>
 
                     {dashboard.revenue && (
-                        <Card>
+                        <Card className="rounded-2xl">
                             <CardHeader>
-                                <CardTitle className="text-base">Revenue Dashboard</CardTitle>
-                                <CardDescription>Pertumbuhan terhadap periode sebelumnya</CardDescription>
+                                <CardTitle className="text-base">Ringkasan Pendapatan</CardTitle>
+                                <CardDescription>Perbandingan terhadap periode sebelumnya</CardDescription>
                             </CardHeader>
-                            <CardContent className="grid grid-cols-2 gap-2 text-sm">
-                                <div>Total Revenue: <strong>IDR {dashboard.revenue.total.toLocaleString()}</strong></div>
-                                <div>Growth: <strong>{dashboard.revenue.growth_pct !== null ? `${dashboard.revenue.growth_pct}%` : 'N/A'}</strong></div>
+                            <CardContent className="grid grid-cols-2 gap-2 text-sm tabular-nums">
+                                <div>Total Pendapatan: <strong>Rp {dashboard.revenue.total.toLocaleString('id-ID')}</strong></div>
+                                <div>Pertumbuhan: <strong>{dashboard.revenue.growth_pct !== null ? `${dashboard.revenue.growth_pct}%` : '—'}</strong></div>
                             </CardContent>
                         </Card>
                     )}
 
                     {dashboard.fleet && (
-                        <Card>
+                        <Card className="rounded-2xl">
                             <CardHeader>
-                                <CardTitle className="text-base">Fleet Dashboard</CardTitle>
-                                <CardDescription>Status armada &amp; utilization rate</CardDescription>
+                                <CardTitle className="text-base">Ringkasan Armada</CardTitle>
+                                <CardDescription>Status unit &amp; tingkat pemakaian</CardDescription>
                             </CardHeader>
-                            <CardContent className="grid grid-cols-2 gap-2 text-sm">
+                            <CardContent className="grid grid-cols-2 gap-2 text-sm tabular-nums">
                                 <div>Total Armada: <strong>{dashboard.fleet.total}</strong></div>
-                                <div>Utilization: <strong>{dashboard.fleet.utilization_rate_pct}%</strong></div>
+                                <div>Pemakaian: <strong>{dashboard.fleet.utilization_rate_pct}%</strong></div>
                                 <div>Tersedia: <strong>{dashboard.fleet.available}</strong></div>
-                                <div>Disewa / Maint: <strong>{dashboard.fleet.rented} / {dashboard.fleet.maintenance}</strong></div>
+                                <div>Disewa / Servis: <strong>{dashboard.fleet.rented} / {dashboard.fleet.maintenance}</strong></div>
                             </CardContent>
                         </Card>
                     )}
 
                     {dashboard.customer && (
-                        <Card>
+                        <Card className="rounded-2xl">
                             <CardHeader>
-                                <CardTitle className="text-base">Customer Dashboard</CardTitle>
-                                <CardDescription>Pelanggan aktif, baru, repeat &amp; retensi</CardDescription>
+                                <CardTitle className="text-base">Ringkasan Pelanggan</CardTitle>
+                                <CardDescription>Pelanggan aktif, baru, berulang &amp; retensi</CardDescription>
                             </CardHeader>
-                            <CardContent className="grid grid-cols-2 gap-2 text-sm">
-                                <div>Total Customer: <strong>{dashboard.customer.total}</strong></div>
-                                <div>Retention Rate: <strong>{dashboard.customer.retention_rate_pct}%</strong></div>
+                            <CardContent className="grid grid-cols-2 gap-2 text-sm tabular-nums">
+                                <div>Total Pelanggan: <strong>{dashboard.customer.total}</strong></div>
+                                <div>Tingkat Retensi: <strong>{dashboard.customer.retention_rate_pct}%</strong></div>
                                 <div>Aktif / Baru: <strong>{dashboard.customer.active} / {dashboard.customer.new}</strong></div>
-                                <div>Repeat: <strong>{dashboard.customer.repeat}</strong></div>
+                                <div>Berulang: <strong>{dashboard.customer.repeat}</strong></div>
                             </CardContent>
                         </Card>
                     )}
 
                     {dashboard.maintenance && (
-                        <Card>
+                        <Card className="rounded-2xl">
                             <CardHeader>
-                                <CardTitle className="text-base">Maintenance Dashboard</CardTitle>
-                                <CardDescription>Frekuensi, biaya, rasio biaya, &amp; downtime</CardDescription>
+                                <CardTitle className="text-base">Ringkasan Perawatan</CardTitle>
+                                <CardDescription>Frekuensi servis, biaya, rasio biaya, &amp; waktu nonaktif</CardDescription>
                             </CardHeader>
-                            <CardContent className="grid grid-cols-2 gap-2 text-sm">
-                                <div>Jumlah Work Order: <strong>{dashboard.maintenance.count}</strong></div>
-                                <div>Total Biaya: <strong>IDR {dashboard.maintenance.total_cost.toLocaleString()}</strong></div>
-                                <div>Cost Ratio: <strong>{dashboard.maintenance.cost_ratio_pct !== null ? `${dashboard.maintenance.cost_ratio_pct}%` : 'N/A'}</strong></div>
-                                <div>Downtime: <strong>{dashboard.maintenance.downtime_hours} jam</strong></div>
+                            <CardContent className="grid grid-cols-2 gap-2 text-sm tabular-nums">
+                                <div>Jumlah Tugas Servis: <strong>{dashboard.maintenance.count}</strong></div>
+                                <div>Total Biaya: <strong>Rp {dashboard.maintenance.total_cost.toLocaleString('id-ID')}</strong></div>
+                                <div>Rasio Biaya: <strong>{dashboard.maintenance.cost_ratio_pct !== null ? `${dashboard.maintenance.cost_ratio_pct}%` : '—'}</strong></div>
+                                <div>Waktu Nonaktif: <strong>{dashboard.maintenance.downtime_hours} jam</strong></div>
                             </CardContent>
                         </Card>
                     )}
                 </div>
-            </div>
+            </PageShell>
         </AppLayout>
     );
 }
