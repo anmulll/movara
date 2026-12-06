@@ -8,7 +8,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatActionLabel, formatFieldKey, formatFieldValue, formatModuleLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
-import { ClipboardList } from 'lucide-react';
+import { ClipboardList, Download } from 'lucide-react';
 import { useState } from 'react';
 
 interface AuditItem {
@@ -80,6 +80,17 @@ export default function AuditIndex({
                     />
                     <Button type="submit" variant="outline" className="h-10 rounded-xl">
                         Filter
+                    </Button>
+                    <Button type="button" variant="outline" className="h-10 rounded-xl" asChild>
+                        <a
+                            href={`/audit-logs/export?${new URLSearchParams({
+                                ...(module !== 'all' ? { module } : {}),
+                                ...(action ? { action } : {}),
+                            }).toString()}`}
+                        >
+                            <Download className="size-4" />
+                            Ekspor CSV
+                        </a>
                     </Button>
                 </form>
 

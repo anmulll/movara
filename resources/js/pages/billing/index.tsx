@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import AppLayout from '@/layouts/app-layout';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router } from '@inertiajs/react';
-import { CheckCircle2, Clock, CreditCard, FileText, Receipt, Search } from 'lucide-react';
+import { CheckCircle2, Clock, CreditCard, Download, FileText, Receipt, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
 interface LatestPaymentSummary {
@@ -101,26 +101,34 @@ export default function BillingIndex({
                     title="Pembayaran & Tagihan"
                     description="Kelola tagihan sewa, pantau status pembayaran DOKU Checkout, dan lihat riwayat transaksi."
                     actions={
-                        <div className="border-border bg-muted/40 inline-flex flex-wrap gap-1 rounded-xl border p-1">
-                            <Button
-                                size="sm"
-                                className="rounded-lg"
-                                variant={statusFilter === '' ? 'default' : 'ghost'}
-                                onClick={() => applyFilter('')}
-                            >
-                                Semua
-                            </Button>
-                            {availableStatuses.map((status) => (
+                        <div className="flex flex-wrap items-center gap-2">
+                            <div className="border-border bg-muted/40 inline-flex flex-wrap gap-1 rounded-xl border p-1">
                                 <Button
-                                    key={status}
                                     size="sm"
                                     className="rounded-lg"
-                                    variant={statusFilter === status ? 'default' : 'ghost'}
-                                    onClick={() => applyFilter(status)}
+                                    variant={statusFilter === '' ? 'default' : 'ghost'}
+                                    onClick={() => applyFilter('')}
                                 >
-                                    {formatStatusLabel(status)}
+                                    Semua
                                 </Button>
-                            ))}
+                                {availableStatuses.map((status) => (
+                                    <Button
+                                        key={status}
+                                        size="sm"
+                                        className="rounded-lg"
+                                        variant={statusFilter === status ? 'default' : 'ghost'}
+                                        onClick={() => applyFilter(status)}
+                                    >
+                                        {formatStatusLabel(status)}
+                                    </Button>
+                                ))}
+                            </div>
+                            <Button size="sm" variant="outline" className="rounded-xl" asChild>
+                                <a href={`/billing/invoices/export${statusFilter ? `?status=${encodeURIComponent(statusFilter)}` : ''}`}>
+                                    <Download className="size-4" />
+                                    Ekspor CSV
+                                </a>
+                            </Button>
                         </div>
                     }
                 />

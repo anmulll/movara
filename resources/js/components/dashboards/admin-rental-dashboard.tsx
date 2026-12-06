@@ -59,13 +59,19 @@ export function AdminRentalDashboard({ userName, data }: { userName: string; dat
                 description={`Halo ${userName} — pantau antrean serah terima, sewa yang sedang berjalan, verifikasi pelanggan, dan kesiapan armada cabang.`}
                 actions={
                     <>
-                        <Button asChild size="sm" variant="outline">
+                        <Button asChild size="sm" variant="outline" className="rounded-xl">
+                            <Link href="/fleet/timeline">
+                                <Car className="size-4" />
+                                Jadwal Armada
+                            </Link>
+                        </Button>
+                        <Button asChild size="sm" variant="outline" className="rounded-xl">
                             <Link href="/admin/customers">
                                 <UserCheck className="size-4" />
                                 Verifikasi Pelanggan
                             </Link>
                         </Button>
-                        <Button asChild size="sm">
+                        <Button asChild size="sm" className="rounded-xl">
                             <Link href="/reservations/create">
                                 <CalendarPlus className="size-4" />
                                 Buat Pesanan

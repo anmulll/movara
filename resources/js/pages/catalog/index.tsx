@@ -3,6 +3,7 @@ import { MOVARA_EASE } from '@/components/motion-primitives';
 import { EmptyState, StatusBadge } from '@/components/studio-ui';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import AppLayout from '@/layouts/app-layout';
@@ -16,12 +17,15 @@ import {
     Car,
     CheckCircle2,
     Gauge,
+    GitCompareArrows,
     MapPin,
     RotateCcw,
     Search,
     SlidersHorizontal,
     Sparkles,
+    Star,
     Users,
+    X,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
@@ -45,6 +49,8 @@ interface CatalogVehicle {
     branch_id: number;
     branch_name: string;
     branch_city: string | null;
+    avg_rating?: number | null;
+    review_count?: number;
 }
 
 interface BranchOption {
@@ -96,6 +102,21 @@ export default function CatalogIndex({
     const [sortBy, setSortBy] = useState<'cheapest' | 'expensive' | 'newest'>('cheapest');
     const [days, setDays] = useState(Math.min(14, Math.max(1, Number(urlParams?.get('days') ?? 3) || 3)));
     const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+    const [compareIds, setCompareIds] = useState<number[]>([]);
+    const [compareOpen, setCompareOpen] = useState(false);
+
+    const toggleCompare = (id: number) => {
+        setCompareIds((prev) => {
+            if (prev.includes(id)) return prev.filter((item) => item !== id);
+            if (prev.length >= 3) return prev;
+            return [...prev, id];
+        });
+    };
+
+    const comparedVehicles = useMemo(
+        () => compareIds.map((id) => vehicles.find((v) => v.id === id)).filter((v): v is CatalogVehicle => Boolean(v)),
+        [compareIds, vehicles],
+    );
 
     const discountPct = customerContext.membership_discount || 0;
 
@@ -469,12 +490,20 @@ export default function CatalogIndex({
                                                     </Link>
 
                                                     <CardHeader className="pb-3">
-                                                        <Link href={`/catalog/${v.id}?days=${days}`} className="mb-2 block hover:opacity-80">
-                                                            <div className="text-muted-foreground text-xs">
-                                                                {v.brand} • Tahun {v.year}
-                                                            </div>
-                                                            <CardTitle className="text-lg font-semibold tracking-tight">{v.model}</CardTitle>
-                                                        </Link>
+                                                        <div className="mb-2 flex items-start justify-between gap-2">
+                                                            <Link href={`/catalog/${v.id}?days=${days}`} className="block hover:opacity-80">
+                                                                <div className="text-muted-foreground text-xs">
+                                                                    {v.brand} • Tahun {v.year}
+                                                                </div>
+                                                                <CardTitle className="text-lg font-semibold tracking-tight">{v.model}</CardTitle>
+                                                            </Link>
+                                                            {v.avg_rating && (
+                                                                <span className="bg-amber-500/10 border-amber-500/25 inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                                                                    <Star className="size-3 fill-amber-400 text-amber-400" />
+                                                                    {v.avg_rating.toFixed(1)}
+                                                                </span>
+                                                            )}
+                                                        </div>
                                                         <div className="text-muted-foreground grid grid-cols-2 gap-1.5 text-xs">
                                                             <span className="bg-muted/50 inline-flex items-center gap-1.5 rounded-lg px-2 py-1">
                                                                 <MapPin className="size-3.5 shrink-0" />
@@ -509,19 +538,33 @@ export default function CatalogIndex({
                                                         </div>
                                                     </div>
 
-                                                    <div>
+                                                    <div className="flex items-center gap-2">
                                                         {isAvailable ? (
-                                                            <Button asChild size="sm" className="w-full rounded-xl">
+                                                            <Button asChild size="sm" className="flex-1 rounded-xl">
                                                                 <Link href={`/catalog/${v.id}?days=${days}`}>
-                                                                    Pilih &amp; Pesan Mobil
+                                                                    Pilih &amp; Pesan
                                                                     <ArrowRight className="size-3.5" />
                                                                 </Link>
                                                             </Button>
                                                         ) : (
-                                                            <Button asChild size="sm" variant="outline" className="w-full rounded-xl">
-                                                                <Link href={`/catalog/${v.id}?days=${days}`}>Lihat Detail Unit</Link>
+                                                            <Button asChild size="sm" variant="outline" className="flex-1 rounded-xl">
+                                                                <Link href={`/catalog/${v.id}?days=${days}`}>Lihat Detail</Link>
                                                             </Button>
                                                         )}
+                                                        <Button
+                                                            type="button"
+                                                            size="sm"
+                                                            variant={compareIds.includes(v.id) ? 'secondary' : 'outline'}
+                                                            className="shrink-0 rounded-xl px-2.5"
+                                                            onClick={() => toggleCompare(v.id)}
+                                                            disabled={!compareIds.includes(v.id) && compareIds.length >= 3}
+                                                            title="Bandingkan mobil (maks. 3 unit)"
+                                                        >
+                                                            <GitCompareArrows className="size-3.5" />
+                                                            <span className="hidden sm:inline">
+                                                                {compareIds.includes(v.id) ? 'Dipilih' : 'Bandingkan'}
+                                                            </span>
+                                                        </Button>
                                                     </div>
                                                 </CardContent>
                                             </Card>
@@ -533,6 +576,128 @@ export default function CatalogIndex({
                     </div>
                 </div>
             </div>
+
+            {comparedVehicles.length > 0 && (
+                <div className="border-border bg-background/95 fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-3 rounded-2xl border p-3 shadow-xl backdrop-blur-md">
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                        <span className="font-semibold">Bandingkan ({comparedVehicles.length}/3):</span>
+                        {comparedVehicles.map((cv) => (
+                            <span key={cv.id} className="bg-muted inline-flex items-center gap-1 rounded-full px-2.5 py-1 font-medium">
+                                {cv.brand} {cv.model}
+                                <button
+                                    type="button"
+                                    onClick={() => toggleCompare(cv.id)}
+                                    className="text-muted-foreground hover:text-foreground ml-0.5"
+                                    aria-label={`Hapus ${cv.model} dari perbandingan`}
+                                >
+                                    <X className="size-3" />
+                                </button>
+                            </span>
+                        ))}
+                    </div>
+                    <div className="flex items-center gap-2">
+                        <Button type="button" size="sm" variant="ghost" className="rounded-xl" onClick={() => setCompareIds([])}>
+                            Bersihkan
+                        </Button>
+                        <Button
+                            type="button"
+                            size="sm"
+                            className="rounded-xl"
+                            disabled={comparedVehicles.length < 2}
+                            onClick={() => setCompareOpen(true)}
+                        >
+                            <GitCompareArrows className="size-3.5" />
+                            Lihat Perbandingan
+                        </Button>
+                    </div>
+                </div>
+            )}
+
+            <Dialog open={compareOpen} onOpenChange={setCompareOpen}>
+                <DialogContent className="max-w-4xl rounded-2xl">
+                    <DialogHeader>
+                        <DialogTitle>Perbandingan Armada Pilihan</DialogTitle>
+                        <DialogDescription>Bandingkan spesifikasi dan estimasi sewa {days} hari secara berdampingan.</DialogDescription>
+                    </DialogHeader>
+                    <div className="overflow-x-auto">
+                        <table className="w-full min-w-[540px] border-collapse text-xs">
+                            <thead>
+                                <tr className="border-b text-left">
+                                    <th className="text-muted-foreground py-2.5 pr-3 font-medium">Spesifikasi</th>
+                                    {comparedVehicles.map((cv) => (
+                                        <th key={cv.id} className="px-3 py-2.5">
+                                            <div className="text-muted-foreground text-[11px] font-normal">
+                                                {cv.brand} • {cv.year}
+                                            </div>
+                                            <div className="text-sm font-semibold">{cv.model}</div>
+                                        </th>
+                                    ))}
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y">
+                                <tr>
+                                    <td className="text-muted-foreground py-2.5 pr-3">Tarif Harian</td>
+                                    {comparedVehicles.map((cv) => (
+                                        <td key={cv.id} className="px-3 py-2.5 font-semibold tabular-nums">
+                                            Rp {cv.daily_rate.toLocaleString('id-ID')} /hari
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="text-muted-foreground py-2.5 pr-3">Estimasi {days} Hari</td>
+                                    {comparedVehicles.map((cv) => (
+                                        <td key={cv.id} className="px-3 py-2.5 font-semibold tabular-nums">
+                                            Rp {calcEstimate(cv.daily_rate).total.toLocaleString('id-ID')}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="text-muted-foreground py-2.5 pr-3">Kategori</td>
+                                    {comparedVehicles.map((cv) => (
+                                        <td key={cv.id} className="px-3 py-2.5">
+                                            {cv.category_name}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="text-muted-foreground py-2.5 pr-3">Transmisi &amp; Kursi</td>
+                                    {comparedVehicles.map((cv) => (
+                                        <td key={cv.id} className="px-3 py-2.5">
+                                            {formatTransmission(cv.transmission)} • {cv.seat_capacity} Kursi
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="text-muted-foreground py-2.5 pr-3">Cabang</td>
+                                    {comparedVehicles.map((cv) => (
+                                        <td key={cv.id} className="px-3 py-2.5">
+                                            {cv.branch_name}
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="text-muted-foreground py-2.5 pr-3">Status</td>
+                                    {comparedVehicles.map((cv) => (
+                                        <td key={cv.id} className="px-3 py-2.5">
+                                            <StatusBadge status={cv.status} />
+                                        </td>
+                                    ))}
+                                </tr>
+                                <tr>
+                                    <td className="py-3 pr-3" />
+                                    {comparedVehicles.map((cv) => (
+                                        <td key={cv.id} className="px-3 py-3">
+                                            <Button asChild size="sm" className="w-full rounded-xl">
+                                                <Link href={`/catalog/${cv.id}?days=${days}`}>Pilih Unit Ini</Link>
+                                            </Button>
+                                        </td>
+                                    ))}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </DialogContent>
+            </Dialog>
         </AppLayout>
     );
 }

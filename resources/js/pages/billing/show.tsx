@@ -8,9 +8,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, router, useForm } from '@inertiajs/react';
-import { ArrowLeft, CheckCircle2, CreditCard, ExternalLink, Info, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, CreditCard, ExternalLink, Info, MessageCircle, Printer, RefreshCw, RotateCcw, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 
 interface InvoiceItemRow {
@@ -315,6 +316,18 @@ export default function BillingShow({ invoice }: { invoice: InvoiceDetail }) {
                                     {payForm.processing ? 'Menyiapkan Pembayaran...' : 'Bayar Sekarang via DOKU'}
                                 </Button>
                             )}
+                            <Button variant="outline" size="sm" className="no-print mt-1 h-9 w-full rounded-xl" asChild>
+                                <a
+                                    href={buildWhatsAppUrl(
+                                        `Halo MOVARA ${invoice.branch_name}, saya butuh bantuan terkait tagihan ${invoice.invoice_number}${invoice.booking_code ? ` (Pesanan ${invoice.booking_code})` : ''}.`,
+                                    )}
+                                    target="_blank"
+                                    rel="noreferrer"
+                                >
+                                    <MessageCircle className="mr-1.5 size-4 text-emerald-600" />
+                                    Bantuan via WhatsApp
+                                </a>
+                            </Button>
                         </CardContent>
                     </Card>
                 </div>

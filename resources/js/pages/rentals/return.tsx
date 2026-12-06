@@ -1,5 +1,6 @@
 import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
+import { SignaturePad } from '@/components/signature-pad';
 import { PageHeader, PageShell } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -63,6 +64,7 @@ export default function RentalsReturn({
     const [returnBranchId, setReturnBranchId] = useState(String(rental.branch_id));
     const [notes, setNotes] = useState('');
     const [photos, setPhotos] = useState<File[]>([]);
+    const [customerSignature, setCustomerSignature] = useState('');
     const [damages, setDamages] = useState<DamageDraft[]>([]);
     const [charges, setCharges] = useState<ChargeDraft[]>([]);
     const [processing, setProcessing] = useState(false);
@@ -118,6 +120,7 @@ export default function RentalsReturn({
             return_branch_id: returnBranchId,
             notes,
             photos,
+            customer_signature: customerSignature,
         };
 
         if (damages.length > 0) {
@@ -298,6 +301,12 @@ export default function RentalsReturn({
                                 <Label htmlFor="notes">Catatan Pengembalian</Label>
                                 <Input id="notes" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Opsional" />
                             </div>
+
+                            <SignaturePad
+                                value={customerSignature}
+                                onChange={setCustomerSignature}
+                                label="Tanda Tangan Digital Pengembalian (e-BAST)"
+                            />
 
                             {severities.length > 0 && (
                                 <div className="space-y-3 border-t pt-4">

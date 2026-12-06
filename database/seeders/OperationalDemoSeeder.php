@@ -13,6 +13,7 @@ use App\Modules\Maintenance\Models\MaintenanceSchedule;
 use App\Modules\Maintenance\Models\MaintenanceWorkOrder;
 use App\Modules\Maintenance\Models\SparePart;
 use App\Modules\Notification\Models\Notification;
+use App\Modules\Pricing\Models\PromoVoucher;
 use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Risk\Models\RiskAssessment;
@@ -355,6 +356,38 @@ class OperationalDemoSeeder extends Seeder
                     'related_id' => $n['related_id'],
                 ],
             );
+        }
+
+        // 5. Voucher Promo Demo
+        $demoVouchers = [
+            [
+                'code' => 'MOVARA10',
+                'name' => 'Diskon 10% Sewa Minimal 2 Hari',
+                'discount_type' => 'percent',
+                'discount_value' => 10,
+                'min_days' => 2,
+                'max_discount' => 200000,
+                'quota' => 100,
+                'valid_from' => now()->subDay(),
+                'valid_until' => now()->addMonths(3),
+                'is_active' => true,
+            ],
+            [
+                'code' => 'HEMAT50K',
+                'name' => 'Potongan Langsung Rp 50.000',
+                'discount_type' => 'fixed',
+                'discount_value' => 50000,
+                'min_days' => 1,
+                'max_discount' => null,
+                'quota' => 50,
+                'valid_from' => now()->subDay(),
+                'valid_until' => now()->addMonths(3),
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($demoVouchers as $v) {
+            PromoVoucher::firstOrCreate(['code' => $v['code']], $v);
         }
     }
 }

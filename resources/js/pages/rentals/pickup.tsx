@@ -1,6 +1,7 @@
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
+import { SignaturePad } from '@/components/signature-pad';
 import { PageHeader, PageShell } from '@/components/studio-ui';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
@@ -34,12 +35,14 @@ export default function RentalsPickup({
         fuel_level_percent: string;
         notes: string;
         photos: File[];
+        customer_signature: string;
     }>({
         odometer_km: vehicle ? String(vehicle.odometer_km) : '0',
         condition: vehicle?.condition ?? conditions[0]?.value ?? 'good',
         fuel_level_percent: '100',
         notes: '',
         photos: [],
+        customer_signature: '',
     });
 
     const formErrors = errors as Record<string, string | undefined>;
@@ -195,6 +198,12 @@ export default function RentalsPickup({
                                         placeholder="Contoh: Baret halus di bumper belakang kiri, ban serep lengkap"
                                     />
                                 </div>
+
+                                <SignaturePad
+                                    value={data.customer_signature}
+                                    onChange={(sig) => setData('customer_signature', sig)}
+                                    label="Tanda Tangan Digital Serah Terima (e-BAST)"
+                                />
 
                                 <div className="flex flex-wrap gap-2 border-t pt-4">
                                     <Button type="submit" size="lg" className="rounded-xl" disabled={processing}>

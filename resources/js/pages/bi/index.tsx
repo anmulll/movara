@@ -10,7 +10,7 @@ import AppLayout from '@/layouts/app-layout';
 import { formatScopeLabel } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router } from '@inertiajs/react';
-import { AlertTriangle, BarChart3, CalendarCheck, Car, TrendingUp, Users } from 'lucide-react';
+import { AlertTriangle, BarChart3, CalendarCheck, Car, Download, TrendingUp, Users } from 'lucide-react';
 import { useState } from 'react';
 
 interface BranchItem {
@@ -132,6 +132,16 @@ export default function BiIndex({
                     </div>
                     <Button type="submit" className="h-10 rounded-xl">
                         Terapkan Filter
+                    </Button>
+                    <Button type="button" variant="outline" className="h-10 rounded-xl" asChild>
+                        <a
+                            href={`/bi/export?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}${
+                                branchId !== 'all' ? `&branch_id=${encodeURIComponent(branchId)}` : ''
+                            }`}
+                        >
+                            <Download className="size-4" />
+                            Ekspor CSV
+                        </a>
                     </Button>
                 </form>
 

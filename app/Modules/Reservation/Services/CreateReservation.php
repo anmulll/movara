@@ -9,6 +9,7 @@ use App\Modules\Pricing\Exceptions\PricingException;
 use App\Modules\Pricing\Services\PriceSnapshotService;
 use App\Modules\Pricing\Services\PricingCalculator;
 use App\Modules\Pricing\Services\PricingRuleService;
+use App\Modules\Pricing\Services\PromoVoucherService;
 use App\Modules\Pricing\Support\PriceInput;
 use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Exceptions\ReservationException;
@@ -42,6 +43,7 @@ class CreateReservation
         CarbonInterface $start,
         CarbonInterface $end,
         ?int $actorId = null,
+        ?string $promoCode = null,
     ): Reservation {
         if ($end->lessThanOrEqualTo($start) || $start->lt(now()->subMinute())) {
             throw ReservationException::invalidPeriod();
@@ -52,7 +54,7 @@ class CreateReservation
         }
 
         return $this->lock->transaction($vehicleId, function () use (
-            $customerId, $vehicleId, $pickupBranchId, $returnBranchId, $start, $end, $actorId
+            $customerId, $vehicleId, $pickupBranchId, $returnBranchId, $start, $end, $actorId, $promoCode
         ) {
             if (! $this->availability->isAvailable($vehicleId, $start, $end)) {
                 throw ReservationException::vehicleUnavailable();
@@ -66,6 +68,23 @@ class CreateReservation
 
             $riskLevel = $this->evaluateRisk($reservation, $customerId, $actorId);
             $this->applyPricingSnapshot($reservation, $vehicleId, $customerId, $start, $end, $riskLevel, $actorId);
+
+            if ($promoCode !== null && trim($promoCode) !== '') {
+                $reservation->refresh();
+                $durationDays = max(1, (int) ceil($start->diffInMinutes($end) / 1440));
+                $currentTotal = (float) ($reservation->quoted_total ?? 0);
+                if ($currentTotal > 0) {
+                    $result = app(PromoVoucherService::class)->evaluate($promoCode, $durationDays, $currentTotal);
+                    $voucher = $result['voucher'];
+                    $discount = $result['discount_amount'];
+                    $reservation->update([
+                        'promo_code' => $voucher->code,
+                        'promo_discount' => $discount,
+                        'quoted_total' => max(0, $currentTotal - $discount),
+                    ]);
+                    $voucher->increment('used_count');
+                }
+            }
 
             $this->audit->record(
                 'reservation.create', 'reservation', $reservation,

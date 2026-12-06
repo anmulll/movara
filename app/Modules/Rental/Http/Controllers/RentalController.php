@@ -25,6 +25,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -88,6 +89,8 @@ class RentalController extends Controller
             return back()->withErrors(['rental' => $e->getMessage()]);
         }
 
+        $this->saveCustomerSignature($rental, $request->input('customer_signature'));
+
         return to_route('rentals.show', $rental)->with('success', "Pickup berhasil. Rental {$rental->rental_code} dimulai.");
     }
 
@@ -149,6 +152,8 @@ class RentalController extends Controller
             return back()->withErrors(['rental' => $e->getMessage()]);
         }
 
+        $this->saveCustomerSignature($rental, $request->input('customer_signature'));
+
         return to_route('rentals.show', $rental)->with('success', 'Pengembalian kendaraan berhasil dicatat. Lanjutkan penyelesaian rental.');
     }
 
@@ -199,5 +204,26 @@ class RentalController extends Controller
     private function conditionOptions(): array
     {
         return array_map(fn (VehicleCondition $c) => ['value' => $c->value, 'label' => $c->label()], VehicleCondition::cases());
+    }
+
+    private function saveCustomerSignature(RentalTransaction $rental, mixed $dataUrl): void
+    {
+        if (! is_string($dataUrl) || ! str_starts_with($dataUrl, 'data:image/png;base64,')) {
+            return;
+        }
+
+        $binary = base64_decode(substr($dataUrl, strlen('data:image/png;base64,')), true);
+        if ($binary === false || strlen($binary) < 64) {
+            return;
+        }
+
+        $inspection = $rental->inspections()->latest('id')->first();
+        if (! $inspection) {
+            return;
+        }
+
+        $path = 'inspections/signatures/'.Str::uuid()->toString().'.png';
+        Storage::disk('public')->put($path, $binary);
+        $inspection->update(['signature_path' => $path]);
     }
 }

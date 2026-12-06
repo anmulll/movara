@@ -1,3 +1,4 @@
+import { AvailabilityCalendar, type BookedRange } from '@/components/availability-calendar';
 import { VehicleVisual } from '@/components/customer/vehicle-visual';
 import { FlashBanner } from '@/components/flash-banner';
 import InputError from '@/components/input-error';
@@ -9,6 +10,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/app-layout';
+import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { type BreadcrumbItem } from '@/types';
 import { Head, Link, useForm } from '@inertiajs/react';
 import { motion } from 'framer-motion';
@@ -21,14 +23,16 @@ import {
     CheckCircle2,
     Gauge,
     MapPin,
+    MessageCircle,
     Palette,
     ShieldCheck,
     SlidersHorizontal,
     Sparkles,
+    Star,
     Users,
     Wrench,
 } from 'lucide-react';
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 
 interface VehicleDetail {
     id: number;
@@ -52,6 +56,16 @@ interface VehicleDetail {
     category_name: string;
     category_description: string | null;
     daily_rate: number;
+    avg_rating?: number | null;
+    review_count?: number;
+}
+
+interface VehicleReviewItem {
+    id: number;
+    customer_name: string;
+    rating: number;
+    review_text: string | null;
+    created_at: string | null;
 }
 
 interface RelatedVehicle {
@@ -96,11 +110,15 @@ function formatCondition(value?: string): string {
 
 export default function CatalogShow({
     vehicle,
+    bookedRanges = [],
+    reviews = [],
     relatedVehicles,
     branches,
     customerContext,
 }: {
     vehicle: VehicleDetail;
+    bookedRanges?: BookedRange[];
+    reviews?: VehicleReviewItem[];
     relatedVehicles: RelatedVehicle[];
     branches: BranchOption[];
     customerContext: {
@@ -133,8 +151,15 @@ export default function CatalogShow({
         return_branch_id: String(vehicle.branch_id),
         start_at: toDatetimeLocal(defaultStart),
         end_at: toDatetimeLocal(defaultEnd),
+        promo_code: '',
         redirect_to_invoice: true,
     });
+
+    const [promoInput, setPromoInput] = useState('');
+    const [promoApplied, setPromoApplied] = useState<{ code: string; name: string; discount: number } | null>(null);
+    const [promoMessage, setPromoMessage] = useState<string | null>(null);
+    const [promoError, setPromoError] = useState<string | null>(null);
+    const [checkingPromo, setCheckingPromo] = useState(false);
 
     const formErrors = errors as Record<string, string | undefined>;
     const generalError =
@@ -181,7 +206,49 @@ export default function CatalogShow({
     const discountPct = customerContext.membership_discount || 0;
     const subtotal = vehicle.daily_rate * durationDays;
     const discountAmount = Math.round(subtotal * (discountPct / 100));
-    const estimatedTotal = subtotal - discountAmount;
+    const promoDiscount = promoApplied ? promoApplied.discount : 0;
+    const estimatedTotal = Math.max(0, subtotal - discountAmount - promoDiscount);
+
+    const handleCheckPromo = async () => {
+        const code = promoInput.trim().toUpperCase();
+        if (!code) return;
+        setCheckingPromo(true);
+        setPromoError(null);
+        setPromoMessage(null);
+        try {
+            const xsrf = document.cookie
+                .split('; ')
+                .find((row) => row.startsWith('XSRF-TOKEN='))
+                ?.split('=')[1];
+            const res = await fetch('/catalog/promo/validate', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                    ...(xsrf ? { 'X-XSRF-TOKEN': decodeURIComponent(xsrf) } : {}),
+                },
+                body: JSON.stringify({
+                    code,
+                    days: durationDays,
+                    base_total: Math.max(0, subtotal - discountAmount),
+                }),
+            });
+            const json = await res.json();
+            if (!res.ok || !json.valid) {
+                setPromoApplied(null);
+                setData('promo_code', '');
+                setPromoError(json.message ?? 'Kode promo tidak valid.');
+            } else {
+                setPromoApplied({ code: json.code, name: json.name, discount: Number(json.discount_amount ?? 0) });
+                setData('promo_code', json.code);
+                setPromoMessage(json.message);
+            }
+        } catch {
+            setPromoError('Gagal memeriksa kode promo. Silakan coba lagi.');
+        } finally {
+            setCheckingPromo(false);
+        }
+    };
     const isAvailable = vehicle.status === 'available';
     const isVerified = customerContext.verification_status === 'verified';
 
@@ -343,6 +410,78 @@ export default function CatalogShow({
                                             </div>
                                         </div>
                                     ))}
+                                </CardContent>
+                            </Card>
+                        </FadeInUp>
+
+                        {/* AVAILABILITY CALENDAR */}
+                        <FadeInUp>
+                            <Card className="rounded-2xl">
+                                <CardHeader className="pb-3">
+                                    <CardTitle className="flex items-center gap-2 text-base">
+                                        <Calendar className="size-4" />
+                                        Kalender Ketersediaan Unit
+                                    </CardTitle>
+                                    <CardDescription className="text-xs">
+                                        Tanggal berwarna merah muda sudah terpesan; pilih rentang tanggal kosong pada panel pemesanan.
+                                    </CardDescription>
+                                </CardHeader>
+                                <CardContent>
+                                    <AvailabilityCalendar
+                                        bookedRanges={bookedRanges}
+                                        selectedStartDate={data.start_at}
+                                        selectedEndDate={data.end_at}
+                                    />
+                                </CardContent>
+                            </Card>
+                        </FadeInUp>
+
+                        {/* VERIFIED REVIEWS */}
+                        <FadeInUp>
+                            <Card className="rounded-2xl">
+                                <CardHeader className="pb-3">
+                                    <div className="flex flex-wrap items-center justify-between gap-2">
+                                        <div>
+                                            <CardTitle className="flex items-center gap-2 text-base">
+                                                <Star className="size-4 fill-amber-400 text-amber-400" />
+                                                Ulasan Penyewa Terverifikasi
+                                            </CardTitle>
+                                            <CardDescription className="text-xs">
+                                                Penilaian asli dari pelanggan yang telah menyelesaikan perjalanan dengan unit ini.
+                                            </CardDescription>
+                                        </div>
+                                        {vehicle.avg_rating && (
+                                            <div className="bg-amber-500/10 border-amber-500/25 flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold text-amber-700 dark:text-amber-300 tabular-nums">
+                                                <Star className="size-3.5 fill-amber-400 text-amber-400" />
+                                                {vehicle.avg_rating.toFixed(1)} ({vehicle.review_count ?? reviews.length} ulasan)
+                                            </div>
+                                        )}
+                                    </div>
+                                </CardHeader>
+                                <CardContent className="space-y-3">
+                                    {reviews.length === 0 ? (
+                                        <p className="text-muted-foreground rounded-xl border border-dashed p-4 text-center text-xs">
+                                            Belum ada ulasan untuk unit ini. Jadilah penyewa pertama yang memberikan ulasan setelah perjalanan selesai.
+                                        </p>
+                                    ) : (
+                                        reviews.map((rev) => (
+                                            <div key={rev.id} className="bg-muted/30 space-y-1.5 rounded-xl border p-3.5 text-xs">
+                                                <div className="flex items-center justify-between gap-2">
+                                                    <span className="font-semibold">{rev.customer_name}</span>
+                                                    <span className="flex items-center gap-0.5 text-amber-500">
+                                                        {Array.from({ length: 5 }).map((_, i) => (
+                                                            <Star
+                                                                key={i}
+                                                                className={`size-3 ${i < rev.rating ? 'fill-amber-400 text-amber-400' : 'text-muted-foreground/30'}`}
+                                                            />
+                                                        ))}
+                                                    </span>
+                                                </div>
+                                                {rev.review_text && <p className="text-muted-foreground leading-relaxed">{rev.review_text}</p>}
+                                                {rev.created_at && <div className="text-muted-foreground/70 text-[11px]">{rev.created_at}</div>}
+                                            </div>
+                                        ))
+                                    )}
                                 </CardContent>
                             </Card>
                         </FadeInUp>
@@ -521,6 +660,34 @@ export default function CatalogShow({
                                             </div>
                                         )}
 
+                                        {/* PROMO CODE INPUT */}
+                                        <div className="space-y-1.5">
+                                            <Label htmlFor="promo_code" className="text-xs font-medium">
+                                                Kode Promo / Voucher (Opsional)
+                                            </Label>
+                                            <div className="flex gap-2">
+                                                <Input
+                                                    id="promo_code"
+                                                    value={promoInput}
+                                                    onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                                                    placeholder="Contoh: MOVARA10 atau HEMAT50K"
+                                                    className="h-9 rounded-xl font-mono text-xs uppercase"
+                                                />
+                                                <Button
+                                                    type="button"
+                                                    size="sm"
+                                                    variant="outline"
+                                                    className="h-9 shrink-0 rounded-xl"
+                                                    disabled={checkingPromo || !promoInput.trim()}
+                                                    onClick={handleCheckPromo}
+                                                >
+                                                    {checkingPromo ? 'Cek...' : 'Pakai'}
+                                                </Button>
+                                            </div>
+                                            {promoMessage && <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">{promoMessage}</p>}
+                                            {promoError && <p className="text-destructive text-[11px]">{promoError}</p>}
+                                        </div>
+
                                         {/* PRICE BREAKDOWN */}
                                         <div className="bg-muted/45 space-y-2 rounded-2xl border p-4 text-xs">
                                             <div className="flex justify-between">
@@ -536,6 +703,14 @@ export default function CatalogShow({
                                                     </span>
                                                     <span className="font-medium tabular-nums">
                                                         - Rp {discountAmount.toLocaleString('id-ID')}
+                                                    </span>
+                                                </div>
+                                            )}
+                                            {promoApplied && promoDiscount > 0 && (
+                                                <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
+                                                    <span>Voucher Promo ({promoApplied.code})</span>
+                                                    <span className="font-medium tabular-nums">
+                                                        - Rp {promoDiscount.toLocaleString('id-ID')}
                                                     </span>
                                                 </div>
                                             )}
@@ -583,6 +758,25 @@ export default function CatalogShow({
                                                 Unit Sedang Tidak Tersedia
                                             </Button>
                                         )}
+
+                                        <Button
+                                            type="button"
+                                            variant="outline"
+                                            size="sm"
+                                            className="h-10 w-full rounded-xl"
+                                            asChild
+                                        >
+                                            <a
+                                                href={buildWhatsAppUrl(
+                                                    `Halo MOVARA ${vehicle.branch_name}, saya ingin bertanya tentang unit ${vehicle.brand} ${vehicle.model} (${vehicle.year}) untuk sewa ${durationDays} hari.`,
+                                                )}
+                                                target="_blank"
+                                                rel="noreferrer"
+                                            >
+                                                <MessageCircle className="size-4 text-emerald-600" />
+                                                Tanya Cabang via WhatsApp
+                                            </a>
+                                        </Button>
                                     </form>
                                 </CardContent>
                             </Card>

@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ReportExportController;
 use App\Modules\Audit\Http\Controllers\AuditLogController;
 use App\Modules\Billing\Http\Controllers\BillingController;
 use App\Modules\Billing\Http\Controllers\DokuWebhookController;
 use App\Modules\Billing\Http\Controllers\RefundController;
+use App\Modules\Fleet\Http\Controllers\FleetTimelineController;
 use App\Modules\Identity\Http\Controllers\CustomerAdminController;
 use App\Modules\Identity\Http\Controllers\CustomerPortalController;
 use App\Modules\Identity\Http\Controllers\RbacController;
@@ -16,6 +18,7 @@ use App\Modules\Maintenance\Http\Controllers\PredictiveMaintenanceController;
 use App\Modules\Monitoring\Http\Controllers\MonitoringController;
 use App\Modules\Notification\Http\Controllers\NotificationController;
 use App\Modules\Pricing\Http\Controllers\PricingController;
+use App\Modules\Pricing\Http\Controllers\PromoVoucherController;
 use App\Modules\Reservation\Http\Controllers\ReservationController;
 use App\Modules\Risk\Http\Controllers\RiskController;
 use Illuminate\Support\Facades\Route;
@@ -31,7 +34,9 @@ Route::post('webhooks/doku/notification', [DokuWebhookController::class, 'handle
 Route::middleware(['auth'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('catalog', CatalogController::class)->name('catalog.index');
+    Route::post('catalog/promo/validate', [PromoVoucherController::class, 'validateCode'])->name('catalog.promo.validate');
     Route::get('catalog/{vehicle}', [CatalogController::class, 'show'])->name('catalog.show');
+    Route::get('fleet/timeline', FleetTimelineController::class)->name('fleet.timeline');
 
     Route::get('reservations', [ReservationController::class, 'index'])->name('reservations.index');
     Route::get('reservations/create', [ReservationController::class, 'create'])->name('reservations.create');
@@ -42,6 +47,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('reservations/{reservation}/invoice', [BillingController::class, 'createFromReservation'])->name('reservations.invoice.store');
 
     Route::get('billing/invoices', [BillingController::class, 'index'])->name('billing.invoices.index');
+    Route::get('billing/invoices/export', [ReportExportController::class, 'invoices'])->name('billing.invoices.export');
     Route::get('billing/invoices/{invoice}', [BillingController::class, 'show'])->name('billing.invoices.show');
     Route::post('billing/invoices/{invoice}/payments', [BillingController::class, 'createPayment'])->name('billing.invoices.payments.store');
     Route::post('billing/payments/{payment}/reconcile', [BillingController::class, 'reconcilePayment'])->name('billing.payments.reconcile');
@@ -53,6 +59,8 @@ Route::middleware(['auth'])->group(function () {
     Route::get('pricing', [PricingController::class, 'index'])->name('pricing.index');
     Route::post('pricing/rules', [PricingController::class, 'storeRule'])->name('pricing.rules.store');
     Route::post('pricing/rules/{ruleSet}/approve', [PricingController::class, 'approveRule'])->name('pricing.rules.approve');
+    Route::post('pricing/vouchers', [PromoVoucherController::class, 'store'])->name('pricing.vouchers.store');
+    Route::post('pricing/vouchers/{voucher}/toggle', [PromoVoucherController::class, 'toggle'])->name('pricing.vouchers.toggle');
 
     Route::get('risk', [RiskController::class, 'index'])->name('risk.index');
     Route::post('risk/simulate', [RiskController::class, 'simulate'])->name('risk.simulate');
@@ -60,6 +68,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('risk/rules/{ruleSet}/approve', [RiskController::class, 'approveRule'])->name('risk.rules.approve');
 
     Route::get('bi', [BiController::class, 'index'])->name('bi.index');
+    Route::get('bi/export', [ReportExportController::class, 'bi'])->name('bi.export');
     Route::get('dss', [DssController::class, 'index'])->name('dss.index');
     Route::post('dss/run', [DssController::class, 'store'])->name('dss.run');
 
@@ -92,6 +101,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('admin/rbac/users/{user}', [RbacController::class, 'updateUserAccess'])->name('rbac.users.update');
 
     Route::get('audit-logs', [AuditLogController::class, 'index'])->name('audit.index');
+    Route::get('audit-logs/export', [ReportExportController::class, 'audit'])->name('audit.export');
 
     Route::get('notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::post('notifications/read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');

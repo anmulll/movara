@@ -10,8 +10,22 @@ import AppLayout from '@/layouts/app-layout';
 import { formatFieldKey, formatFieldValue, formatPricingCode } from '@/lib/labels';
 import { type BreadcrumbItem } from '@/types';
 import { Head, router, useForm } from '@inertiajs/react';
-import { AlertTriangle, Calculator } from 'lucide-react';
+import { AlertTriangle, Calculator, Tag } from 'lucide-react';
 import { useState } from 'react';
+
+interface PromoVoucherItem {
+    id: number;
+    code: string;
+    name: string;
+    discount_type: string;
+    discount_value: number;
+    min_days: number;
+    max_discount: number | null;
+    quota: number | null;
+    used_count: number;
+    valid_until: string | null;
+    is_active: boolean;
+}
 
 interface RuleSetItem {
     id: number;
@@ -45,6 +59,7 @@ const breadcrumbs: BreadcrumbItem[] = [
 
 export default function PricingIndex({
     ruleSets,
+    vouchers = [],
     hasActiveRule,
     canManageRules,
     simulation,
@@ -52,6 +67,7 @@ export default function PricingIndex({
     filters,
 }: {
     ruleSets: RuleSetItem[];
+    vouchers?: PromoVoucherItem[];
     hasActiveRule: boolean;
     canManageRules: boolean;
     simulation: SimulationResult | null;
@@ -66,6 +82,24 @@ export default function PricingIndex({
         season_to: '',
         season_multiplier: '',
     });
+
+    const voucherForm = useForm({
+        code: '',
+        name: '',
+        discount_type: 'percent',
+        discount_value: '10',
+        min_days: '1',
+        max_discount: '',
+        quota: '50',
+        valid_until: '',
+    });
+
+    const submitVoucher = (e: React.FormEvent) => {
+        e.preventDefault();
+        voucherForm.post('/pricing/vouchers', {
+            onSuccess: () => voucherForm.reset('code', 'name', 'max_discount', 'valid_until'),
+        });
+    };
 
     const submitSimulation = (e: React.FormEvent) => {
         e.preventDefault();
@@ -333,6 +367,111 @@ export default function PricingIndex({
                         </CardContent>
                     </Card>
                 )}
+
+                <Card className="rounded-2xl">
+                    <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-base">
+                            <Tag className="size-4" />
+                            Voucher &amp; Kode Promo Pelanggan
+                        </CardTitle>
+                        <CardDescription>
+                            Kelola kode promo yang dapat digunakan pelanggan langsung di halaman pemesanan mobil.
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                        {canManageRules && (
+                            <form onSubmit={submitVoucher} className="bg-muted/35 grid gap-3 rounded-xl border p-3.5 sm:grid-cols-6 sm:items-end">
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="v_code">Kode Promo</Label>
+                                    <Input
+                                        id="v_code"
+                                        className="h-9 rounded-xl uppercase"
+                                        placeholder="LIBURAN15"
+                                        value={voucherForm.data.code}
+                                        onChange={(e) => voucherForm.setData('code', e.target.value.toUpperCase())}
+                                        required
+                                    />
+                                </div>
+                                <div className="space-y-1.5 sm:col-span-2">
+                                    <Label htmlFor="v_name">Nama Promo</Label>
+                                    <Input
+                                        id="v_name"
+                                        className="h-9 rounded-xl"
+                                        placeholder="Diskon Akhir Pekan 15%"
+                                        value={voucherForm.data.name}
+                                        onChange={(e) => voucherForm.setData('name', e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="v_type">Tipe</Label>
+                                    <select
+                                        id="v_type"
+                                        className="border-input bg-background h-9 w-full rounded-xl border px-3 text-xs"
+                                        value={voucherForm.data.discount_type}
+                                        onChange={(e) => voucherForm.setData('discount_type', e.target.value)}
+                                    >
+                                        <option value="percent">Persen (%)</option>
+                                        <option value="fixed">Nominal (Rp)</option>
+                                    </select>
+                                </div>
+                                <div className="space-y-1.5">
+                                    <Label htmlFor="v_val">Nilai Diskon</Label>
+                                    <Input
+                                        id="v_val"
+                                        type="number"
+                                        min="1"
+                                        className="h-9 rounded-xl tabular-nums"
+                                        value={voucherForm.data.discount_value}
+                                        onChange={(e) => voucherForm.setData('discount_value', e.target.value)}
+                                        required
+                                    />
+                                </div>
+                                <Button type="submit" size="sm" className="h-9 rounded-xl" disabled={voucherForm.processing}>
+                                    Tambah Voucher
+                                </Button>
+                            </form>
+                        )}
+
+                        {vouchers.length === 0 ? (
+                            <p className="text-muted-foreground text-sm">Belum ada kode promo yang dibuat.</p>
+                        ) : (
+                            <div className="grid gap-2.5 sm:grid-cols-2">
+                                {vouchers.map((v) => (
+                                    <div key={v.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border p-3.5 text-xs">
+                                        <div className="space-y-1">
+                                            <div className="flex items-center gap-2">
+                                                <span className="font-mono text-sm font-bold">{v.code}</span>
+                                                <StatusBadge status={v.is_active ? 'active' : 'inactive'} />
+                                            </div>
+                                            <div className="font-medium">{v.name}</div>
+                                            <div className="text-muted-foreground">
+                                                Potongan:{' '}
+                                                <strong>
+                                                    {v.discount_type === 'percent'
+                                                        ? `${v.discount_value}%`
+                                                        : `Rp ${v.discount_value.toLocaleString('id-ID')}`}
+                                                </strong>{' '}
+                                                • Min. {v.min_days} hari • Terpakai {v.used_count}
+                                                {v.quota ? `/${v.quota}` : ''}
+                                            </div>
+                                        </div>
+                                        {canManageRules && (
+                                            <Button
+                                                size="sm"
+                                                variant="outline"
+                                                className="rounded-xl"
+                                                onClick={() => router.post(`/pricing/vouchers/${v.id}/toggle`)}
+                                            >
+                                                {v.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+                                            </Button>
+                                        )}
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </CardContent>
+                </Card>
             </PageShell>
         </AppLayout>
     );

@@ -186,6 +186,7 @@ class ReservationController extends Controller
             'return_branch_id' => ['nullable', 'integer', 'exists:branches,id'],
             'start_at' => ['required', 'date'],
             'end_at' => ['required', 'date', 'after:start_at'],
+            'promo_code' => ['nullable', 'string', 'max:40'],
         ]);
 
         $user = $request->user();
@@ -202,6 +203,7 @@ class ReservationController extends Controller
                 start: Carbon::parse($data['start_at']),
                 end: Carbon::parse($data['end_at']),
                 actorId: $user->id,
+                promoCode: $data['promo_code'] ?? null,
             );
         } catch (ReservationException $e) {
             return back()->withErrors(['booking' => $e->getMessage()])->withInput();
