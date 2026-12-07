@@ -6,7 +6,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AnimatePresence, motion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
     ArrowRight,
     CalendarCheck,
@@ -23,7 +23,7 @@ import {
     Users,
     Wrench,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 
 const FLEET_TIERS = [
     {
@@ -143,14 +143,6 @@ export default function Welcome() {
     const [openFaq, setOpenFaq] = useState<number | null>(0);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-    const heroRef = useRef<HTMLElement>(null);
-    const { scrollYProgress } = useScroll({
-        target: heroRef,
-        offset: ['start start', 'end start'],
-    });
-    const heroImageY = useTransform(scrollYProgress, [0, 1], ['0%', '14%']);
-    const heroImageScale = useTransform(scrollYProgress, [0, 1], [1, 1.07]);
-
     const isDarkActive =
         appearance === 'dark' ||
         (appearance === 'system' && typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches);
@@ -166,7 +158,9 @@ export default function Welcome() {
 
     return (
         <>
-            <Head title="MOVARA — Rental Mobil Modern Makassar & Gowa" />
+            <Head title="MOVARA — Rental Mobil Modern Makassar & Gowa">
+                <link rel="preload" as="image" href="/images/movara/hero-showroom.webp" type="image/webp" />
+            </Head>
 
             <div className="bg-background text-foreground flex min-h-screen flex-col overflow-x-clip">
                 {/* HEADER */}
@@ -240,19 +234,20 @@ export default function Welcome() {
                 </header>
 
                 {/* EDITORIAL CINEMATIC HERO */}
-                <section
-                    ref={heroRef}
-                    className="relative flex min-h-[calc(100svh-4rem)] w-full flex-col justify-between overflow-hidden bg-neutral-950 text-neutral-50"
-                >
-                    <motion.img
-                        src="/images/movara/hero-showroom.jpg"
-                        alt="Showroom Armada MOVARA"
-                        style={{ y: heroImageY, scale: heroImageScale }}
-                        initial={{ opacity: 0, scale: 1.05 }}
-                        animate={{ opacity: 0.78, scale: 1 }}
-                        transition={{ duration: 1.0, ease: MOVARA_EASE }}
-                        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center will-change-transform"
-                    />
+                <section className="relative flex min-h-[calc(100svh-4rem)] w-full flex-col justify-between overflow-hidden bg-neutral-950 text-neutral-50">
+                    <picture>
+                        <source srcSet="/images/movara/hero-showroom.webp" type="image/webp" />
+                        <img
+                            src="/images/movara/hero-showroom.jpg"
+                            alt="Showroom Armada MOVARA"
+                            width={1376}
+                            height={768}
+                            fetchPriority="high"
+                            loading="eager"
+                            decoding="async"
+                            className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-80"
+                        />
+                    </picture>
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/92 via-neutral-950/60 to-neutral-950/20" />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-36 bg-gradient-to-t from-neutral-950 via-neutral-950/60 to-transparent" />
 
