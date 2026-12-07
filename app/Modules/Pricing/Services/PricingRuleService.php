@@ -7,6 +7,7 @@ use App\Modules\Audit\Services\AuditLogger;
 use App\Modules\Pricing\Exceptions\PricingException;
 use App\Modules\Pricing\Models\PricingRuleSet;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 
 class PricingRuleService
 {
@@ -53,7 +54,15 @@ class PricingRuleService
         }
 
         $this->validate($rules);
-        $rules->update(['is_active' => true, 'approved_by' => $approver->id, 'approved_at' => now()]);
+
+        DB::transaction(function () use ($rules, $approver) {
+            PricingRuleSet::query()
+                ->where('id', '!=', $rules->id)
+                ->where('is_active', true)
+                ->update(['is_active' => false]);
+
+            $rules->update(['is_active' => true, 'approved_by' => $approver->id, 'approved_at' => now()]);
+        });
 
         $this->audit->record('pricing.rule.approve', 'pricing', $rules, new: ['version' => $rules->version, 'formula_key' => $rules->formula_key], userId: $approver->id);
 

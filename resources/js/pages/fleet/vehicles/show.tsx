@@ -36,7 +36,7 @@ interface VehicleDetail {
     status: string;
     condition: string;
     current_location: string | null;
-    category?: { id: number; name: string } | null;
+    category?: { id: number; name: string; code?: string } | null;
     branch?: { id: number; name: string } | null;
     status_histories?: StatusHistoryItem[];
 }

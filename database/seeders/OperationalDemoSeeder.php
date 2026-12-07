@@ -13,10 +13,12 @@ use App\Modules\Maintenance\Models\MaintenanceSchedule;
 use App\Modules\Maintenance\Models\MaintenanceWorkOrder;
 use App\Modules\Maintenance\Models\SparePart;
 use App\Modules\Notification\Models\Notification;
+use App\Modules\Pricing\Models\PricingRuleSet;
 use App\Modules\Pricing\Models\PromoVoucher;
 use App\Modules\Reservation\Enums\ReservationStatus;
 use App\Modules\Reservation\Models\Reservation;
 use App\Modules\Risk\Models\RiskAssessment;
+use App\Modules\Risk\Models\RiskAssessmentFactor;
 use App\Modules\Risk\Models\RiskRuleSet;
 use Illuminate\Database\Seeder;
 
@@ -285,10 +287,10 @@ class OperationalDemoSeeder extends Seeder
             ],
         );
 
-        // 3. Pemeriksaan Risiko Demo (1 item menunggu tinjauan manual)
+        // 3. Pemeriksaan Risiko Demo (1 item menunggu tinjauan manual lengkap dengan 5 faktor)
         $activeRiskRule = RiskRuleSet::where('is_active', true)->first();
         if ($activeRiskRule && ! RiskAssessment::where('reservation_id', $resPending->id)->exists()) {
-            RiskAssessment::create([
+            $assessment = RiskAssessment::create([
                 'customer_id' => $customer->id,
                 'reservation_id' => $resPending->id,
                 'risk_rule_set_id' => $activeRiskRule->id,
@@ -299,7 +301,116 @@ class OperationalDemoSeeder extends Seeder
                 'status' => 'pending_review',
                 'assessed_at' => now()->subHour(),
             ]);
+
+            $demoFactors = [
+                ['code' => 'multiple_rental_pattern', 'weight' => 25, 'raw' => ['value' => 80, 'available' => true, 'note' => '3 pemesanan aktif dalam 7 hari'], 'norm' => '80.00', 'weighted' => '20.0000'],
+                ['code' => 'identity_inconsistency', 'weight' => 30, 'raw' => ['value' => 70, 'available' => true, 'note' => 'Perlu verifikasi ulang domisili'], 'norm' => '70.00', 'weighted' => '21.0000'],
+                ['code' => 'late_return_history', 'weight' => 15, 'raw' => ['value' => 60, 'available' => true, 'note' => '1 riwayat keterlambatan pengembalian'], 'norm' => '60.00', 'weighted' => '9.0000'],
+                ['code' => 'damage_history', 'weight' => 15, 'raw' => ['value' => 50, 'available' => true, 'note' => '1 catatan goresan ringan'], 'norm' => '50.00', 'weighted' => '7.5000'],
+                ['code' => 'suspicious_payment', 'weight' => 15, 'raw' => ['value' => 70, 'available' => true, 'note' => '2 percobaan pembayaran gagal'], 'norm' => '70.00', 'weighted' => '10.5000'],
+            ];
+            foreach ($demoFactors as $f) {
+                RiskAssessmentFactor::create([
+                    'risk_assessment_id' => $assessment->id,
+                    'factor_code' => $f['code'],
+                    'weight' => $f['weight'],
+                    'raw_value_json' => $f['raw'],
+                    'normalized_score' => $f['norm'],
+                    'weighted_score' => $f['weighted'],
+                ]);
+            }
         }
+
+        // 3b. Histori operasional nyata untuk Vehicle B Predictive Maintenance (MKS-0004 Xpander -> HIGH 70/100)
+        for ($i = 1; $i <= 5; $i++) {
+            Reservation::firstOrCreate(
+                ['booking_code' => "MVR-HIST-XP-0{$i}"],
+                [
+                    'customer_id' => $customer->id,
+                    'vehicle_id' => $xpander->id,
+                    'branch_id' => $mks->id,
+                    'return_branch_id' => $mks->id,
+                    'created_by' => $customerUser->id,
+                    'start_at' => now()->subDays(12 * $i),
+                    'end_at' => now()->subDays(12 * $i - 2),
+                    'status' => ReservationStatus::Confirmed,
+                    'quoted_total' => 700000,
+                    'currency' => 'IDR',
+                ],
+            );
+        }
+
+        MaintenanceWorkOrder::firstOrCreate(
+            ['work_order_number' => 'WO-HIST-XP-001'],
+            [
+                'vehicle_id' => $xpander->id,
+                'branch_id' => $mks->id,
+                'maintenance_type' => 'corrective',
+                'source_type' => 'manual',
+                'title' => 'Penggantian Kampas Rem & Cek Suspensi Depan',
+                'description' => 'Getaran saat pengereman pada kecepatan tinggi.',
+                'priority' => 'high',
+                'status' => 'verified',
+                'assigned_technician_id' => $teknisiUser?->id,
+                'opened_by' => $adminUser?->id,
+                'verified_by' => $managerUser?->id,
+                'opened_at' => now()->subDays(95),
+                'started_at' => now()->subDays(95)->addHour(),
+                'completed_at' => now()->subDays(94),
+                'verified_at' => now()->subDays(94)->addHours(2),
+                'odometer_at_service' => 56500,
+                'labor_cost' => 450000,
+                'parts_cost' => 1250000,
+                'total_cost' => 1700000,
+                'downtime_minutes' => 360,
+                'inspection_passed' => true,
+                'result_notes' => 'Kampas rem diganti, suspensi disetel ulang.',
+            ],
+        );
+
+        MaintenanceWorkOrder::firstOrCreate(
+            ['work_order_number' => 'WO-HIST-XP-002'],
+            [
+                'vehicle_id' => $xpander->id,
+                'branch_id' => $mks->id,
+                'maintenance_type' => 'corrective',
+                'source_type' => 'manual',
+                'title' => 'Perbaikan Alternator & Penggantian Aki',
+                'description' => 'Tegangan pengisian tidak stabil saat perjalanan jauh.',
+                'priority' => 'high',
+                'status' => 'verified',
+                'assigned_technician_id' => $teknisiUser?->id,
+                'opened_by' => $adminUser?->id,
+                'verified_by' => $managerUser?->id,
+                'opened_at' => now()->subDays(35),
+                'started_at' => now()->subDays(35)->addHour(),
+                'completed_at' => now()->subDays(34),
+                'verified_at' => now()->subDays(34)->addHours(2),
+                'odometer_at_service' => 59800,
+                'labor_cost' => 350000,
+                'parts_cost' => 1150000,
+                'total_cost' => 1500000,
+                'downtime_minutes' => 300,
+                'inspection_passed' => true,
+                'result_notes' => 'Aki dan regulator alternator diganti baru.',
+            ],
+        );
+
+        // 3c. Draft Pricing Rule Set Scenario B (High Demand 1.25x) untuk demo Dynamic Pricing
+        PricingRuleSet::firstOrCreate(
+            ['code' => 'demo_high_demand', 'version' => 1],
+            [
+                'formula_key' => 'multiplicative_v1',
+                'config_json' => [
+                    'demand_multiplier' => '1.2500',
+                    'season_multipliers' => [],
+                    'risk_multiplier_enabled' => false,
+                    'risk_multipliers' => ['LOW' => '1.0000', 'MEDIUM' => '1.0000', 'HIGH' => '1.0000', 'CRITICAL' => '1.0000'],
+                ],
+                'is_active' => false,
+                'approved_at' => null,
+            ],
+        );
 
         // 4. Notifikasi In-App Demo (agar badge lonceng aktif saat preview)
         $demoNotifications = [

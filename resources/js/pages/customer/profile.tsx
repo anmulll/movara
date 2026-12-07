@@ -218,8 +218,8 @@ export default function CustomerProfilePage({
         });
     };
 
-    const hasKtp = documents.some((d) => d.document_type === 'identity_card' && d.status !== 'rejected');
-    const hasSim = documents.some((d) => d.document_type === 'driver_license' && d.status !== 'rejected');
+    const hasKtp = documents.some((d) => d.document_type === 'identity_card' && d.verification_status !== 'rejected');
+    const hasSim = documents.some((d) => d.document_type === 'driver_license' && d.verification_status !== 'rejected');
 
     const tabs = [
         { id: 'profile' as const, label: 'Data Pribadi', icon: UserCheck },

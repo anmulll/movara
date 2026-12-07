@@ -21,6 +21,7 @@ use App\Modules\Maintenance\Models\MaintenancePrediction;
 use App\Modules\Maintenance\Models\MaintenanceSchedule;
 use App\Modules\Maintenance\Models\MaintenanceWorkOrder;
 use App\Modules\Maintenance\Models\SparePart;
+use App\Modules\Maintenance\Services\PredictiveMaintenanceService;
 use App\Modules\Monitoring\Models\Geofence;
 use App\Modules\Monitoring\Models\GeofenceEvent;
 use App\Modules\Monitoring\Models\GpsDevice;
@@ -381,63 +382,11 @@ class FullSystemDemoSeeder extends Seeder
             ]);
         }
 
-        if ($mks4) {
-            MaintenancePrediction::updateOrCreate(
-                ['vehicle_id' => $mks4->id, 'status' => 'pending'],
-                [
-                    'branch_id' => $mks4->branch_id,
-                    'model_version' => 'rule_baseline_v1',
-                    'predicted_risk' => 'HIGH',
-                    'risk_score' => 78,
-                    'recommended_action' => 'Jadwalkan inspeksi kaki-kaki dan penggantian kampas rem dalam 7 hari.',
-                    'recommended_due_date' => now()->addDays(7)->toDateString(),
-                    'input_snapshot_json' => [
-                        'odometer_km' => 61000,
-                        'vehicle_age_years' => 5,
-                        'recent_bookings_90d' => 12,
-                        'work_orders_180d' => 3,
-                        'corrective_orders_180d' => 2,
-                        'total_cost_180d' => 1850000,
-                        'downtime_minutes_180d' => 420,
-                        'triggered_factors' => [
-                            ['code' => 'high_odometer', 'label' => 'Odometer Tinggi (>50.000 km)', 'points' => 30, 'value' => 61000],
-                            ['code' => 'minor_damage', 'label' => 'Kondisi Kerusakan Ringan', 'points' => 25, 'value' => 'minor_damage'],
-                            ['code' => 'corrective_history', 'label' => 'Riwayat Perbaikan Corrective', 'points' => 23, 'value' => 2],
-                        ],
-                    ],
-                    'generated_by' => $admin->id,
-                    'generated_at' => now()->subHours(2),
-                ],
-            );
-        }
-
-        if ($mks2) {
-            MaintenancePrediction::updateOrCreate(
-                ['vehicle_id' => $mks2->id, 'status' => 'pending'],
-                [
-                    'branch_id' => $mks2->branch_id,
-                    'model_version' => 'rule_baseline_v1',
-                    'predicted_risk' => 'MEDIUM',
-                    'risk_score' => 52,
-                    'recommended_action' => 'Persiapkan servis berkala 40.000 km.',
-                    'recommended_due_date' => now()->addDays(14)->toDateString(),
-                    'input_snapshot_json' => [
-                        'odometer_km' => 40150,
-                        'vehicle_age_years' => 4,
-                        'recent_bookings_90d' => 9,
-                        'work_orders_180d' => 1,
-                        'corrective_orders_180d' => 0,
-                        'total_cost_180d' => 660000,
-                        'downtime_minutes_180d' => 180,
-                        'triggered_factors' => [
-                            ['code' => 'service_milestone', 'label' => 'Mendekati Interval Servis 40.000 km', 'points' => 32, 'value' => 40150],
-                            ['code' => 'usage_frequency', 'label' => 'Frekuensi Penggunaan Tinggi', 'points' => 20, 'value' => 9],
-                        ],
-                    ],
-                    'generated_by' => $admin->id,
-                    'generated_at' => now()->subHours(2),
-                ],
-            );
+        $predictiveService = app(PredictiveMaintenanceService::class);
+        foreach ([$mks1, $mks4] as $targetVehicle) {
+            if ($targetVehicle && ! MaintenancePrediction::where('vehicle_id', $targetVehicle->id)->where('status', 'pending')->exists()) {
+                $predictiveService->evaluateVehicle($targetVehicle, $admin);
+            }
         }
 
         // 6. GPS Monitoring: Devices, Geofence, Locations & Events

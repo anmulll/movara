@@ -43,7 +43,7 @@ export default function FleetCategoriesIndex({
         name: '',
         description: '',
         base_daily_rate: '',
-        is_active: true,
+        is_active: true as boolean,
     });
 
     const editForm = useForm({
@@ -51,7 +51,7 @@ export default function FleetCategoriesIndex({
         name: '',
         description: '',
         base_daily_rate: '',
-        is_active: true,
+        is_active: true as boolean,
     });
 
     const openEdit = (cat: CategoryItem) => {
