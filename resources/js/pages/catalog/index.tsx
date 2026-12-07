@@ -538,16 +538,16 @@ export default function CatalogIndex({
                                                         </div>
                                                     </div>
 
-                                                    <div className="flex items-center gap-2">
+                                                    <div className="flex flex-col gap-2 pt-1">
                                                         {isAvailable ? (
-                                                            <Button asChild size="sm" className="flex-1 rounded-xl">
+                                                            <Button asChild size="sm" className="h-10 w-full rounded-xl font-medium">
                                                                 <Link href={`/catalog/${v.id}?days=${days}`}>
                                                                     Pilih &amp; Pesan
                                                                     <ArrowRight className="size-3.5" />
                                                                 </Link>
                                                             </Button>
                                                         ) : (
-                                                            <Button asChild size="sm" variant="outline" className="flex-1 rounded-xl">
+                                                            <Button asChild size="sm" variant="outline" className="h-10 w-full rounded-xl">
                                                                 <Link href={`/catalog/${v.id}?days=${days}`}>Lihat Detail</Link>
                                                             </Button>
                                                         )}
@@ -555,14 +555,14 @@ export default function CatalogIndex({
                                                             type="button"
                                                             size="sm"
                                                             variant={compareIds.includes(v.id) ? 'secondary' : 'outline'}
-                                                            className="shrink-0 rounded-xl px-2.5"
+                                                            className="h-9 w-full rounded-xl text-xs"
                                                             onClick={() => toggleCompare(v.id)}
                                                             disabled={!compareIds.includes(v.id) && compareIds.length >= 3}
                                                             title="Bandingkan mobil (maks. 3 unit)"
                                                         >
                                                             <GitCompareArrows className="size-3.5" />
-                                                            <span className="hidden sm:inline">
-                                                                {compareIds.includes(v.id) ? 'Dipilih' : 'Bandingkan'}
+                                                            <span>
+                                                                {compareIds.includes(v.id) ? 'Dipilih untuk Dibandingkan' : 'Bandingkan Unit'}
                                                             </span>
                                                         </Button>
                                                     </div>
