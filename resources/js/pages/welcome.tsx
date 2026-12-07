@@ -6,7 +6,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { buildWhatsAppUrl } from '@/lib/whatsapp';
 import { type SharedData } from '@/types';
 import { Head, Link, usePage } from '@inertiajs/react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion, useScroll, useSpring, useTransform } from 'framer-motion';
 import {
     ArrowDown,
     ArrowRight,
@@ -24,7 +24,7 @@ import {
     Users,
     Wrench,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const FLEET_TIERS = [
     {
@@ -144,6 +144,17 @@ export default function Welcome() {
     const [openFaq, setOpenFaq] = useState<number | null>(0);
     const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [scrolled, setScrolled] = useState(false);
+    const heroRef = useRef<HTMLElement>(null);
+
+    const { scrollYProgress } = useScroll();
+    const smoothProgress = useSpring(scrollYProgress, { stiffness: 180, damping: 28, restDelta: 0.001 });
+    const { scrollYProgress: heroScroll } = useScroll({
+        target: heroRef,
+        offset: ['start start', 'end start'],
+    });
+    const heroImageY = useTransform(heroScroll, [0, 1], ['0%', '18%']);
+    const heroContentOpacity = useTransform(heroScroll, [0, 0.75], [1, 0.25]);
+    const heroContentY = useTransform(heroScroll, [0, 0.75], [0, -28]);
 
     useEffect(() => {
         const onScroll = () => setScrolled(window.scrollY > 40);
@@ -168,7 +179,7 @@ export default function Welcome() {
     const secondaryTiers = FLEET_TIERS.slice(1);
 
     return (
-        <>
+        <MotionConfig reducedMotion="user">
             <Head title="MOVARA — Rental Mobil Modern Makassar & Gowa" />
 
             <div className="bg-background text-foreground flex min-h-screen flex-col overflow-x-clip">
@@ -180,6 +191,11 @@ export default function Welcome() {
                             : 'border-b border-white/10 bg-neutral-950/25 text-white backdrop-blur-xs'
                     }`}
                 >
+                    <motion.div
+                        aria-hidden="true"
+                        style={{ scaleX: smoothProgress }}
+                        className="bg-primary pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left"
+                    />
                     <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4 sm:gap-4 sm:px-6">
                         <Link href="/" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
                             <div className="text-primary relative flex size-7 shrink-0 items-center justify-center">
@@ -260,41 +276,81 @@ export default function Welcome() {
                     </div>
                 </header>
 
-                {/* TRUE FULL-SCREEN 100SVH HERO (ZERO BLINK, ZERO FADE DELAY) */}
-                <section className="relative flex h-svh min-h-[600px] w-full flex-col justify-between overflow-hidden bg-neutral-950 pt-16 text-neutral-50">
-                    <picture className="pointer-events-none absolute inset-0 h-full w-full">
-                        <source srcSet="/images/movara/hero-showroom.webp" type="image/webp" />
-                        <img
-                            src="/images/movara/hero-showroom.jpg"
-                            alt="Showroom Armada MOVARA"
-                            width={1376}
-                            height={768}
-                            fetchPriority="high"
-                            loading="eager"
-                            decoding="sync"
-                            className="h-full w-full object-cover object-center opacity-80"
-                        />
-                    </picture>
+                {/* TRUE FULL-SCREEN 100SVH HERO (ZERO IMAGE BLINK + SMOOTH MOTION) */}
+                <section
+                    ref={heroRef}
+                    className="relative flex h-svh min-h-[600px] w-full flex-col justify-between overflow-hidden bg-neutral-950 pt-16 text-neutral-50"
+                >
+                    <motion.div
+                        aria-hidden="true"
+                        style={{ y: heroImageY }}
+                        initial={{ scale: 1.06 }}
+                        animate={{ scale: 1 }}
+                        transition={{ duration: 1.35, ease: MOVARA_EASE }}
+                        className="pointer-events-none absolute inset-0 h-full w-full will-change-transform"
+                    >
+                        <picture className="block h-full w-full">
+                            <source srcSet="/images/movara/hero-showroom.webp" type="image/webp" />
+                            <img
+                                src="/images/movara/hero-showroom.jpg"
+                                alt="Showroom Armada MOVARA"
+                                width={1376}
+                                height={768}
+                                fetchPriority="high"
+                                loading="eager"
+                                decoding="sync"
+                                className="h-full w-full object-cover object-center opacity-80"
+                            />
+                        </picture>
+                    </motion.div>
                     <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-neutral-950/90 via-neutral-950/55 to-neutral-950/20" />
                     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-neutral-950 via-neutral-950/70 to-transparent" />
 
-                    <div className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6">
+                    <motion.div
+                        style={{ opacity: heroContentOpacity, y: heroContentY }}
+                        className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6"
+                    >
                         <div className="max-w-2xl space-y-6">
-                            <div className="flex items-center gap-3 text-xs font-medium tracking-widest text-neutral-300 uppercase">
-                                <span className="bg-primary inline-block h-0.5 w-8 rounded-full" />
+                            <motion.div
+                                initial={{ opacity: 0, y: 14 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.5, delay: 0.05, ease: MOVARA_EASE }}
+                                className="flex items-center gap-3 text-xs font-medium tracking-widest text-neutral-300 uppercase"
+                            >
+                                <motion.span
+                                    initial={{ scaleX: 0 }}
+                                    animate={{ scaleX: 1 }}
+                                    transition={{ duration: 0.6, delay: 0.12, ease: MOVARA_EASE }}
+                                    className="bg-primary inline-block h-0.5 w-8 origin-left rounded-full"
+                                />
                                 <span>Makassar &amp; Gowa</span>
-                            </div>
+                            </motion.div>
 
-                            <h1 className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[60px] lg:leading-[1.05]">
+                            <motion.h1
+                                initial={{ opacity: 0, y: 20 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.6, delay: 0.14, ease: MOVARA_EASE }}
+                                className="text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[60px] lg:leading-[1.05]"
+                            >
                                 Sewa Mobil Modern, Siap Jalan Tanpa Ribet.
-                            </h1>
+                            </motion.h1>
 
-                            <p className="max-w-lg text-base leading-relaxed text-neutral-200 sm:text-lg">
+                            <motion.p
+                                initial={{ opacity: 0, y: 18 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.55, delay: 0.24, ease: MOVARA_EASE }}
+                                className="max-w-lg text-base leading-relaxed text-neutral-200 sm:text-lg"
+                            >
                                 Pilih armada terawat, cek kalender ketersediaan secara langsung, dan selesaikan pembayaran online dalam satu alur transparan.
-                            </p>
+                            </motion.p>
 
-                            <div className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center">
-                                <Button asChild size="lg" className="h-12 w-full rounded-xl px-7 text-sm font-semibold shadow-lg sm:w-auto">
+                            <motion.div
+                                initial={{ opacity: 0, y: 18 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{ duration: 0.55, delay: 0.34, ease: MOVARA_EASE }}
+                                className="flex flex-col items-stretch gap-3 pt-2 sm:flex-row sm:items-center"
+                            >
+                                <Button asChild size="lg" className="h-12 w-full rounded-xl px-7 text-sm font-semibold shadow-lg transition-transform hover:-translate-y-0.5 sm:w-auto">
                                     <Link href={primaryHref}>
                                         {auth.user ? 'Jelajahi Katalog Armada' : 'Daftar & Mulai Sewa'}
                                         <ArrowRight className="size-4" />
@@ -304,16 +360,21 @@ export default function Welcome() {
                                     asChild
                                     variant="outline"
                                     size="lg"
-                                    className="h-12 w-full rounded-xl border-white/30 bg-white/10 px-6 text-sm text-white backdrop-blur-md hover:bg-white/20 hover:text-white sm:w-auto"
+                                    className="h-12 w-full rounded-xl border-white/30 bg-white/10 px-6 text-sm text-white backdrop-blur-md transition-transform hover:-translate-y-0.5 hover:bg-white/20 hover:text-white sm:w-auto"
                                 >
                                     <a href="#simulasi">Hitung Perkiraan Biaya</a>
                                 </Button>
-                            </div>
+                            </motion.div>
                         </div>
-                    </div>
+                    </motion.div>
 
                     {/* ARCHITECTURAL BOTTOM BAR INSIDE 100SVH */}
-                    <div className="relative z-10 border-t border-white/15 bg-neutral-950/60 backdrop-blur-md">
+                    <motion.div
+                        initial={{ opacity: 0, y: 16 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.6, delay: 0.44, ease: MOVARA_EASE }}
+                        className="relative z-10 border-t border-white/15 bg-neutral-950/60 backdrop-blur-md"
+                    >
                         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 text-xs text-neutral-200 sm:px-6">
                             <div className="grid flex-1 gap-3 sm:grid-cols-3">
                                 <div className="flex items-center gap-2">
@@ -342,10 +403,16 @@ export default function Welcome() {
                                 className="inline-flex shrink-0 items-center gap-1.5 text-neutral-300 transition-colors hover:text-white"
                             >
                                 <span className="hidden sm:inline">Jelajahi</span>
-                                <ArrowDown className="size-4" />
+                                <motion.span
+                                    animate={{ y: [0, 4, 0] }}
+                                    transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                                    className="inline-flex"
+                                >
+                                    <ArrowDown className="size-4" />
+                                </motion.span>
                             </a>
                         </div>
-                    </div>
+                    </motion.div>
                 </section>
 
                 {/* SECTION 1: ASYMMETRIC EDITORIAL FLEET SHOWCASE */}
@@ -369,14 +436,18 @@ export default function Welcome() {
 
                     {/* Flagship Horizontal Showcase Card */}
                     <FadeInUp>
-                        <div className="bg-card border-primary/40 mb-6 grid overflow-hidden rounded-3xl border shadow-xs lg:grid-cols-12">
-                            <div className="relative lg:col-span-7">
+                        <motion.div
+                            whileHover={{ y: -4 }}
+                            transition={{ duration: 0.25, ease: MOVARA_EASE }}
+                            className="bg-card border-primary/40 group mb-6 grid overflow-hidden rounded-3xl border shadow-xs transition-shadow hover:shadow-lg lg:grid-cols-12"
+                        >
+                            <div className="relative overflow-hidden lg:col-span-7">
                                 <VehicleVisual
                                     categoryCode={flagshipTier.id}
                                     alt={flagshipTier.label}
-                                    className="h-60 w-full rounded-none sm:h-72 lg:h-full lg:min-h-[320px]"
+                                    className="h-60 w-full rounded-none transition-transform duration-500 ease-out group-hover:scale-105 sm:h-72 lg:h-full lg:min-h-[320px]"
                                 />
-                                <span className="bg-primary text-primary-foreground absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-medium">
+                                <span className="bg-primary text-primary-foreground absolute top-4 left-4 rounded-full px-3 py-1 text-xs font-medium shadow-xs">
                                     Pilihan Terpopuler
                                 </span>
                             </div>
@@ -420,16 +491,26 @@ export default function Welcome() {
                                     </Button>
                                 </div>
                             </div>
-                        </div>
+                        </motion.div>
                     </FadeInUp>
 
                     {/* Two Secondary Tiers Side-by-Side */}
                     <div className="grid gap-6 md:grid-cols-2">
                         {secondaryTiers.map((tier, idx) => (
-                            <FadeInUp key={tier.id} delay={idx * 0.06}>
-                                <div className="bg-card border-border flex h-full flex-col justify-between overflow-hidden rounded-3xl border transition-shadow hover:shadow-md">
+                            <FadeInUp key={tier.id} delay={idx * 0.1}>
+                                <motion.div
+                                    whileHover={{ y: -4 }}
+                                    transition={{ duration: 0.25, ease: MOVARA_EASE }}
+                                    className="bg-card border-border group flex h-full flex-col justify-between overflow-hidden rounded-3xl border transition-shadow hover:shadow-lg"
+                                >
                                     <div>
-                                        <VehicleVisual categoryCode={tier.id} alt={tier.label} className="h-52 w-full rounded-none" />
+                                        <div className="overflow-hidden">
+                                            <VehicleVisual
+                                                categoryCode={tier.id}
+                                                alt={tier.label}
+                                                className="h-52 w-full rounded-none transition-transform duration-500 ease-out group-hover:scale-105"
+                                            />
+                                        </div>
                                         <div className="space-y-3 p-6">
                                             <div>
                                                 <h3 className="text-xl font-semibold tracking-tight">{tier.label}</h3>
@@ -468,7 +549,7 @@ export default function Welcome() {
                                             Hitung Biaya
                                         </Button>
                                     </div>
-                                </div>
+                                </motion.div>
                             </FadeInUp>
                         ))}
                     </div>
@@ -492,9 +573,10 @@ export default function Welcome() {
                                             <div className="text-xs font-medium text-muted-foreground">Kelas Kendaraan</div>
                                             <div className="grid gap-2.5 sm:grid-cols-3">
                                                 {FLEET_TIERS.map((tier) => (
-                                                    <button
+                                                    <motion.button
                                                         key={tier.id}
                                                         type="button"
+                                                        whileTap={{ scale: 0.97 }}
                                                         onClick={() => setSelectedTierId(tier.id)}
                                                         className={`bg-card min-h-14 rounded-2xl border p-3.5 text-left transition-colors ${
                                                             selectedTierId === tier.id
@@ -504,7 +586,7 @@ export default function Welcome() {
                                                     >
                                                         <div className="text-sm font-semibold">{tier.label}</div>
                                                         <div className="text-xs tabular-nums">Rp {tier.rate.toLocaleString('id-ID')}/hari</div>
-                                                    </button>
+                                                    </motion.button>
                                                 ))}
                                             </div>
                                         </div>
@@ -514,9 +596,10 @@ export default function Welcome() {
                                                 <div className="text-xs font-medium text-muted-foreground">Durasi Sewa</div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {DURATION_PRESETS.map((d) => (
-                                                        <button
+                                                        <motion.button
                                                             key={d}
                                                             type="button"
+                                                            whileTap={{ scale: 0.95 }}
                                                             onClick={() => setDays(d)}
                                                             className={`min-h-11 rounded-xl border px-4 py-2 text-xs font-medium tabular-nums transition-colors ${
                                                                 days === d
@@ -525,7 +608,7 @@ export default function Welcome() {
                                                             }`}
                                                         >
                                                             {d} Hari
-                                                        </button>
+                                                        </motion.button>
                                                     ))}
                                                 </div>
                                             </div>
@@ -534,9 +617,10 @@ export default function Welcome() {
                                                 <div className="text-xs font-medium text-muted-foreground">Tingkat Member</div>
                                                 <div className="flex flex-wrap gap-2">
                                                     {MEMBER_TIERS.map((m) => (
-                                                        <button
+                                                        <motion.button
                                                             key={m.id}
                                                             type="button"
+                                                            whileTap={{ scale: 0.95 }}
                                                             onClick={() => setMemberTierId(m.id)}
                                                             className={`min-h-11 rounded-xl border px-3.5 py-2 text-xs font-medium transition-colors ${
                                                                 memberTierId === m.id
@@ -545,7 +629,7 @@ export default function Welcome() {
                                                             }`}
                                                         >
                                                             {m.label}
-                                                        </button>
+                                                        </motion.button>
                                                     ))}
                                                 </div>
                                             </div>
@@ -575,9 +659,18 @@ export default function Welcome() {
                                         )}
                                         <div className="flex items-baseline justify-between border-t pt-3.5">
                                             <span className="font-semibold">Perkiraan Total</span>
-                                            <span className="text-2xl font-semibold tracking-tight">
-                                                Rp {estimatedTotal.toLocaleString('id-ID')}
-                                            </span>
+                                            <AnimatePresence mode="wait" initial={false}>
+                                                <motion.span
+                                                    key={estimatedTotal}
+                                                    initial={{ opacity: 0, y: 6 }}
+                                                    animate={{ opacity: 1, y: 0 }}
+                                                    exit={{ opacity: 0, y: -6 }}
+                                                    transition={{ duration: 0.18, ease: MOVARA_EASE }}
+                                                    className="text-2xl font-semibold tracking-tight"
+                                                >
+                                                    Rp {estimatedTotal.toLocaleString('id-ID')}
+                                                </motion.span>
+                                            </AnimatePresence>
                                         </div>
                                     </div>
 
@@ -618,12 +711,26 @@ export default function Welcome() {
                         </div>
 
                         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                            {STEPS.map((step) => (
-                                <div key={step.num} className="border-border space-y-3 border-t-2 pt-5">
+                            {STEPS.map((step, idx) => (
+                                <motion.div
+                                    key={step.num}
+                                    initial={{ opacity: 0, y: 20 }}
+                                    whileInView={{ opacity: 1, y: 0 }}
+                                    viewport={{ once: true, amount: 0.2 }}
+                                    transition={{ duration: 0.45, delay: idx * 0.09, ease: MOVARA_EASE }}
+                                    className="relative space-y-3 pt-5"
+                                >
+                                    <motion.div
+                                        initial={{ scaleX: 0 }}
+                                        whileInView={{ scaleX: 1 }}
+                                        viewport={{ once: true, amount: 0.2 }}
+                                        transition={{ duration: 0.55, delay: idx * 0.09, ease: MOVARA_EASE }}
+                                        className="bg-border absolute inset-x-0 top-0 h-[2px] origin-left"
+                                    />
                                     <span className="text-primary font-mono text-sm font-bold">{step.num}</span>
                                     <h3 className="text-base font-semibold">{step.title}</h3>
                                     <p className="text-muted-foreground text-sm leading-relaxed">{step.desc}</p>
-                                </div>
+                                </motion.div>
                             ))}
                         </div>
                     </FadeInUp>
@@ -640,8 +747,15 @@ export default function Welcome() {
                                 </p>
                             </div>
                             <div className="space-y-4">
-                                {PILLARS.map((p) => (
-                                    <div key={p.title} className="flex items-start gap-3.5">
+                                {PILLARS.map((p, idx) => (
+                                    <motion.div
+                                        key={p.title}
+                                        initial={{ opacity: 0, x: -14 }}
+                                        whileInView={{ opacity: 1, x: 0 }}
+                                        viewport={{ once: true, amount: 0.2 }}
+                                        transition={{ duration: 0.4, delay: idx * 0.08, ease: MOVARA_EASE }}
+                                        className="flex items-start gap-3.5"
+                                    >
                                         <div className="bg-primary/10 text-primary mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl">
                                             <p.icon className="size-4" />
                                         </div>
@@ -649,7 +763,7 @@ export default function Welcome() {
                                             <h3 className="text-sm font-semibold">{p.title}</h3>
                                             <p className="text-muted-foreground text-xs leading-relaxed">{p.desc}</p>
                                         </div>
-                                    </div>
+                                    </motion.div>
                                 ))}
                             </div>
                         </FadeInUp>
@@ -798,6 +912,6 @@ export default function Welcome() {
                     </SheetContent>
                 </Sheet>
             </div>
-        </>
+        </MotionConfig>
     );
 }
